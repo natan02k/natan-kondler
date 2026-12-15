@@ -18,7 +18,7 @@
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   body{background:#000;color:#f5f1ea;font-family:"Plus Jakarta Sans",system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-  .scroll-track{height:450vh;position:relative}
+  .scroll-track{height:750vh;position:relative}
   .stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#000}
   canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 90% 70% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
@@ -97,6 +97,8 @@
   var canvas=document.getElementById("scene"),ctx=canvas.getContext("2d");
   var nameEl=document.getElementById("name"),hintEl=document.getElementById("hint");
   var W=0,H=0,DPR=1,particles=[],ambient=[],glowGrad=null;
+  var boardHalfW=300,boardHalfH=200,boardCols=60,boardRows=30;
+  var BOARD_Z=-1900;
   var CHARS="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+-=<>∑π√∞λΔx";
   function rand(a,b){return a+Math.random()*(b-a);}
   function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
@@ -109,7 +111,7 @@
      Vielfaches billiger als fillText + shadowBlur pro Partikel. */
   var ATLAS_CELL=32,atlas=[];
   function buildAtlas(){
-    var tones=["#7dd3fc","#cfeaff","#ffffff"];
+    var tones=["#7dd3fc","#cfeaff","#ffffff","#8fc7ab","#4d8a6c"];
     atlas=tones.map(function(color){
       var c=document.createElement("canvas");
       c.width=ATLAS_CELL*CHARS.length;c.height=ATLAS_CELL;
@@ -194,6 +196,27 @@
       lp.laneX=(col-(cols-1)/2)*spacingX+rand(-5,5);
       lp.laneY=(row-7.5)*38+rand(-5,5);
     }
+    /* Tafel-Geometrie: offene Tafel passt auf Monitor und Handy,
+       zugeklappt ist sie halb so breit (Mitte + zwei Fluegel).
+       Jedes Partikel bekommt einen festen Platz auf der Tafelflaeche,
+       damit die Datenzeilen sich zur Flaeche verdichten koennen. */
+    var openW=Math.min(W*0.88,1120),openH=Math.min(H*0.60,600);
+    var endScale=700/800;
+    boardHalfW=(openW/2)/endScale;
+    boardHalfH=(openH/2)/endScale;
+    var aspect=(boardHalfW*2)/(boardHalfH*2);
+    boardCols=Math.max(24,Math.round(Math.sqrt(particles.length*aspect)));
+    boardRows=Math.max(12,Math.ceil(particles.length/boardCols));
+    var slotIdx=particles.map(function(_,i){return i;});
+    for(var si=slotIdx.length-1;si>0;si--){var sj=Math.floor(Math.random()*(si+1));var st=slotIdx[si];slotIdx[si]=slotIdx[sj];slotIdx[sj]=st;}
+    for(var bi=0;bi<particles.length;bi++){
+      var bp=particles[slotIdx[bi]];
+      var bc=bi%boardCols,br=Math.floor(bi/boardCols)%boardRows;
+      bp.bu=-1+2*(bc+0.5)/boardCols+rand(-0.004,0.004);
+      bp.bv=-1+2*(br+0.5)/boardRows+rand(-0.004,0.004);
+      bp.speckle=(bi%7===0);
+      bp.formDelay=((bp.bv+1)/2)*0.14+Math.random()*0.05;
+    }
     ambient=[];
     var nAmb=W<600?26:44;
     for(var k=0;k<nAmb;k++)ambient.push({
@@ -219,8 +242,15 @@
     var intro=reduced?1:clamp((now-introStart)/introDur,0,1);
     scrollSmooth+=(scrollTarget-scrollSmooth)*0.09;
     if(Math.abs(scrollTarget-scrollSmooth)<0.0004)scrollSmooth=scrollTarget;
-    var sp=scrollSmooth,cx=W/2,cy=H*0.46;
-    /* Scroll-Film, Phasen (sp = Scroll-Fortschritt 0-1, Strecke 450vh):
+    var cx=W/2,cy=H*0.46;
+    /* Strecke 750vh: Die ersten 350vh Scrollweg sind der abgenommene
+       Hero + Kamera-Uebergang (sp laeuft dort wie bisher 0-1, pro
+       Scrollpixel unveraendert), danach beginnt der Tafel-Abschnitt
+       (bt 0-1). */
+    var OLD_FRAC=350/650;
+    var sp=clamp(scrollSmooth/OLD_FRAC,0,1);
+    var bt=clamp((scrollSmooth-OLD_FRAC)/(1-OLD_FRAC),0,1);
+    /* Scroll-Film, Phasen (sp = Scroll-Fortschritt 0-1):
        A 0.00-0.16: Der Name wird wieder zu Fragmenten (umgekehrte
          Verwandlung des Intros, deckungsgleich, nichts fliegt).
        B 0.16-0.44: Fragmente fliegen auf die Kamera zu und an ihr vorbei.
@@ -251,6 +281,33 @@
     fwdX/=fwdLen;fwdZ/=fwdLen;
     var rightX=fwdZ,rightZ=-fwdX;
 
+    /* Tafel-Abschnitt (bt 0-1):
+       0.00-0.45: Strom verlangsamt sich, Reihen werden zu Zeilen,
+         Zeilen verdichten sich zur Flaeche der zugeklappten Tafel,
+         Farbe Hellblau -> Tafelgruen, Kamera faehrt langsam heran.
+       0.30-0.55: Flaeche materialisiert sich aus den Partikeln,
+         Rahmen und Scharniere treten heraus.
+       0.48-0.92: Fluegel klappen ruhig auf, Kamera faehrt zurueck,
+         bis die offene Tafel vor ihr schwebt. Danach Halten. */
+    var unfold=easeInOut(clamp((bt-0.48)/0.44,0,1));
+    var wingAngle=(176*Math.PI/180)*(1-unfold);
+    var boardDist=609-(609-575)*smooth(0,0.45,bt);
+    boardDist+=(800-boardDist)*smooth(0.48,0.92,bt);
+    var boardCamZ=BOARD_Z+boardDist;
+    var surface=smooth(0.30,0.55,bt);
+    var frameIn=smooth(0.35,0.58,bt);
+    function boardPoint(u,v){
+      var lx=u*boardHalfW,ly=v*boardHalfH,centerHalf=boardHalfW/2;
+      if(Math.abs(lx)<=centerHalf)return[lx,ly,BOARD_Z];
+      var hinge=lx<0?-centerHalf:centerHalf,dx=lx-hinge;
+      var z=BOARD_Z+(lx<0?-dx:dx)*Math.sin(wingAngle);
+      return[hinge+dx*Math.cos(wingAngle),ly,z];
+    }
+    function projectBoard(pt){
+      var depth=boardCamZ-pt[2],scale=focal/depth;
+      return[cx+pt[0]*scale,H*0.47+pt[1]*scale,scale,depth];
+    }
+
     /* Verwandlung statt Crossfade: Partikel bilden die Namensform dicht
        (bis intro ~0.8), erst dann tritt der DOM-Name heraus (0.8-0.97),
        Partikel bleiben voll sichtbar, bis der Name fast steht, und
@@ -263,8 +320,62 @@
     var nameAlpha=nameIn*(1-smooth(0.22,1,transform));
 
     ctx.clearRect(0,0,W,H);
-    ctx.globalAlpha=1-yawP*0.4-follow*0.2;
+    ctx.globalAlpha=(1-yawP*0.4-follow*0.2)*(1-bt*0.45);
     ctx.fillStyle=glowGrad;ctx.fillRect(0,0,W,H);
+
+    /* Tafel-Panels: Mitte zuerst, Fluegel davor (zugeklappt decken
+       sie die Mitte, beim Aufklappen schwingen sie zur Kamera und
+       dann nach aussen). Schattierung ueber den Klappwinkel: Rueck-
+       seite dunkler, Vorderseite sattes, ruhiges Tafelgruen. */
+    if(bt>0.02){
+      var panels=[[-0.5,0.5],[-1,-0.5],[0.5,1]];
+      for(var pi=0;pi<panels.length;pi++){
+        var u0=panels[pi][0],u1=panels[pi][1],isWing=pi>0;
+        var corners=[boardPoint(u0,-1),boardPoint(u1,-1),boardPoint(u1,1),boardPoint(u0,1)]
+          .map(projectBoard);
+        var front=isWing?clamp((Math.cos(wingAngle)+1)/2,0,1):1;
+        var shade=isWing?(0.55+0.45*front):1;
+        var topY=Math.min(corners[0][1],corners[1][1]);
+        var botY=Math.max(corners[2][1],corners[3][1]);
+        var grad=ctx.createLinearGradient(0,topY,0,botY);
+        grad.addColorStop(0,"rgba("+Math.round(24*shade)+","+Math.round(66*shade)+","+Math.round(50*shade)+","+(0.96*surface)+")");
+        grad.addColorStop(1,"rgba("+Math.round(15*shade)+","+Math.round(46*shade)+","+Math.round(35*shade)+","+(0.96*surface)+")");
+        ctx.beginPath();
+        ctx.moveTo(corners[0][0],corners[0][1]);
+        for(var ci=1;ci<4;ci++)ctx.lineTo(corners[ci][0],corners[ci][1]);
+        ctx.closePath();
+        ctx.fillStyle=grad;ctx.fill();
+        if(frameIn>0){
+          ctx.lineJoin="round";
+          ctx.lineWidth=Math.max(3,corners[0][2]*7);
+          ctx.strokeStyle="rgba(104,80,56,"+(0.9*frameIn)+")";
+          ctx.stroke();
+          ctx.lineWidth=1;
+          ctx.strokeStyle="rgba(220,240,228,"+(0.10*frameIn)+")";
+          ctx.stroke();
+        }
+      }
+      /* Kreideablage unter der Mitte und Scharniere an den Fugen */
+      if(frameIn>0){
+        var trayL=projectBoard([-boardHalfW/2,boardHalfH,BOARD_Z]);
+        var trayR=projectBoard([boardHalfW/2,boardHalfH,BOARD_Z]);
+        var trayLo=projectBoard([-boardHalfW/2,boardHalfH+10,BOARD_Z+26]);
+        var trayRo=projectBoard([boardHalfW/2,boardHalfH+10,BOARD_Z+26]);
+        ctx.beginPath();
+        ctx.moveTo(trayL[0],trayL[1]);ctx.lineTo(trayR[0],trayR[1]);
+        ctx.lineTo(trayRo[0],trayRo[1]);ctx.lineTo(trayLo[0],trayLo[1]);
+        ctx.closePath();
+        ctx.fillStyle="rgba(88,68,48,"+(0.85*frameIn)+")";ctx.fill();
+        ctx.fillStyle="rgba(170,180,186,"+(0.75*frameIn)+")";
+        [-0.5,0.5].forEach(function(hu){
+          [-0.55,0.55].forEach(function(hv){
+            var hp=projectBoard(boardPoint(hu,hv));
+            var hs=Math.max(3,hp[2]*9);
+            ctx.fillRect(hp[0]-hs/2,hp[1]-hs/2,hs*0.55,hs);
+          });
+        });
+      }
+    }
 
     for(var i=0;i<ambient.length;i++){
       var a=ambient[i];
@@ -273,7 +384,7 @@
       var sc=1+travelFactor*1.7*a.depth;
       drawChar(a.ch,0,cx+(ax-cx)*sc,cy+(ay-cy)*sc,
         a.size*(1+travelFactor*a.depth*1.6),
-        (0.02+0.07*a.depth)*intro*(1-yawP)*(1-travelFactor*0.4));
+        (0.02+0.07*a.depth)*intro*(1-yawP)*(1-travelFactor*0.4)*(1-smooth(0,0.3,bt)));
     }
 
     for(var j=0;j<particles.length;j++){
@@ -297,6 +408,43 @@
         wx+=(p.laneX-wx)*order*0.88;
         wy+=(p.laneY-wy)*order*0.88;
         wz+=(Math.round(wz/170)*170-wz)*order*0.55;
+      }
+      if(bt>0){
+        /* Verwandlung Daten -> Tafel: Reihen werden zu Zeilen (y
+           rastet zuerst ein), Zeilen zur Flaeche (x, dann z).
+           Startpunkt ist die exakte Bildschirmposition am Ende des
+           Kamera-Uebergangs (dort war die Ansicht gespiegelt, daher
+           -wx), Zielpunkt der feste Platz auf der Tafelflaeche,
+           Fluegel-Position inklusive Klappwinkel. */
+        var lf=easeInOut(clamp((bt-p.formDelay)/0.34,0,1));
+        var bp2=boardPoint(p.bu,p.bv);
+        var ex=lf,ey=clamp(lf*1.3,0,1),ez=lf*lf*(3-2*lf);
+        var px=-wx+(bp2[0]+wx)*ex;
+        var py=wy+(bp2[1]-wy)*ey;
+        var pz=wz+(bp2[2]-wz)*ez;
+        var bDepth=boardCamZ-pz;
+        if(bDepth<46)continue;
+        var bScale=focal/bDepth;
+        var bx2=cx+px*bScale;
+        var by2=(cy+(H*0.47-cy)*lf)+py*bScale;
+        if(bx2<-60||bx2>W+60||by2<-60||by2>H+60)continue;
+        var bAlpha=(0.25+0.75*p.depth)*smooth(46,240,bDepth);
+        bAlpha*=1-smooth(2400,3400,bDepth)*0.75;
+        if(lf>0.55){
+          var sq=smooth(0.55,1,lf);
+          var cellW=(boardHalfW*2/boardCols)*bScale*1.25*sq;
+          var cellH=(boardHalfH*2/boardRows)*bScale*1.25*sq;
+          ctx.globalAlpha=Math.min(1,bAlpha)*sq*(1-surface*0.5);
+          ctx.fillStyle="#1c4a37";
+          ctx.fillRect(bx2-cellW/2,by2-cellH/2,cellW,cellH);
+        }
+        var bTone=lf<0.4?0:(lf<0.78?3:4);
+        var gAlpha=bAlpha*(1-surface*(p.speckle?0.72:0.97));
+        if(p.speckle&&lf>=1)gAlpha=Math.max(gAlpha,surface*0.10);
+        var bSize=p.size*(0.72+lf*0.03)*bScale;
+        if(bSize>44)bSize=44;
+        drawChar(p.ch,bTone,bx2,by2,bSize,gAlpha);
+        continue;
       }
       var dx=wx-camXpos,dy=wy,dz=wz-camZpos;
       var camX=dx*rightX+dz*rightZ;
@@ -332,7 +480,7 @@
     sentenceEl.style.opacity=(sentIn*(1-clamp(sp/0.05,0,1))).toFixed(3);
     sentenceEl.style.transform="translateY("+((1-sentIn)*14-sp*28)+"px)";
     hintEl.style.opacity=(smooth(0.94,1,intro)*(1-clamp(sp/0.035,0,1))).toFixed(3);
-    var chapterIn=smooth(0.88,0.99,sp);
+    var chapterIn=smooth(0.88,0.99,sp)*(1-smooth(0.08,0.28,bt));
     chapterEl.style.opacity=chapterIn.toFixed(3);
     chapterEl.style.transform="translate(-50%,"+((1-chapterIn)*10)+"px)";
     requestAnimationFrame(frame);
