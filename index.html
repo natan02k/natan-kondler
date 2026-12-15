@@ -3,45 +3,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#F7F6F2" />
+  <meta name="theme-color" content="#FAFAFA" />
   <meta name="color-scheme" content="light" />
-  <title>Natan Kondler — Data Engineering &amp; Business Intelligence</title>
-  <meta name="description" content="Natan Kondler — B.Sc. Informatik (THM, Abschluss März 2027). Schwerpunkt Data Engineering &amp; Business Intelligence: Python, SQL, Power BI, SAP S/4HANA &amp; ABAP, Software &amp; Design." />
+  <title>Natan Kondler — Data Engineering &amp; Systemarchitektur</title>
+  <meta name="description" content="Natan Kondler — B.Sc. Informatik (THM, Abschluss März 2027). Schwerpunkt Data Engineering, Business Intelligence &amp; Systemarchitektur: Python, SQL, PostgreSQL/PostGIS, Power BI, SAP S/4HANA &amp; ABAP." />
 
   <!-- Open Graph & Social Card -->
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="de_DE" />
   <meta property="og:url" content="https://natan02k.github.io/natan-kondler/" />
-  <meta property="og:title" content="Natan Kondler — Data Engineering &amp; Business Intelligence" />
-  <meta property="og:description" content="B.Sc. Informatik (THM, März 2027) · Data Engineering, Business Intelligence, Software &amp; Design. Offen für Junior Data Engineer, Data &amp; BI-Analyst." />
+  <meta property="og:title" content="Natan Kondler — Data Engineering &amp; Systemarchitektur" />
+  <meta property="og:description" content="B.Sc. Informatik (THM, März 2027) · Data Engineering, Business Intelligence &amp; Systemarchitektur. Offen für Junior Data Engineer, Data &amp; BI-Analyst." />
   <meta property="og:image" content="https://natan02k.github.io/natan-kondler/og.png" />
   <meta property="og:image:secure_url" content="https://natan02k.github.io/natan-kondler/og.png" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Natan Kondler — Data Engineering &amp; Business Intelligence Portfolio" />
+  <meta property="og:image:alt" content="Natan Kondler — Data Engineering &amp; Systemarchitektur Portfolio" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Natan Kondler — Data Engineering &amp; Business Intelligence" />
-  <meta name="twitter:description" content="B.Sc. Informatik (THM, März 2027) · Daten · Code · Design." />
+  <meta name="twitter:title" content="Natan Kondler — Data Engineering &amp; Systemarchitektur" />
+  <meta name="twitter:description" content="B.Sc. Informatik (THM, März 2027) · Daten · Architektur · Systeme." />
   <meta name="twitter:image" content="https://natan02k.github.io/natan-kondler/og.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
   <style>
     :root {
-      --studio: #F7F6F2;
-      --studio-warm: #EFECE5;
-      --ink: #141413;
-      --ink-soft: #3D3B37;
-      --ink-muted: #76726A;
-      --gold: #9A7A36;
-      --gold-bright: #C4A355;
-      --hairline: rgba(20, 20, 19, 0.11);
-      --hairline-gold: rgba(154, 122, 54, 0.36);
+      --paper: #FAFAFA;
+      --paper-cool: #EFEFF2;
+      --ink: #111113;
+      --ink-soft: #3F3F46;
+      --ink-muted: #71717A;
+      --accent: #1D4ED8;
+      --accent-cyan: #0284C7;
+      --hairline: rgba(17, 17, 19, 0.10);
+      --hairline-accent: rgba(29, 78, 216, 0.34);
 
-      --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+      --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
@@ -62,7 +62,7 @@
     }
 
     html {
-      background: var(--studio);
+      background: var(--paper);
       color: var(--ink);
       font-family: var(--font-sans);
       font-size: 16px;
@@ -73,14 +73,14 @@
     }
 
     body {
-      background: var(--studio);
+      background: var(--paper);
       color: var(--ink);
       overflow-x: clip;
       -webkit-tap-highlight-color: transparent;
     }
 
     ::selection {
-      background: rgba(196, 163, 85, 0.28);
+      background: rgba(29, 78, 216, 0.18);
       color: var(--ink);
     }
 
@@ -98,7 +98,7 @@
 
     a:focus-visible,
     button:focus-visible {
-      outline: 1.5px solid var(--gold);
+      outline: 1.5px solid var(--accent);
       outline-offset: 5px;
     }
 
@@ -120,18 +120,18 @@
       display: none;
     }
 
-    /* Fixed studio cyclorama backdrop (iOS Safari friendly, zero scroll repaint) */
+    /* Fixed Swiss Technical Editorial backdrop (iOS Safari friendly, zero scroll repaint) */
     .studio-vignette {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
       background:
-        radial-gradient(ellipse 80% 62% at 64% 22%, #FFFFFF 0%, #F7F6F2 56%, #ECE8DE 100%);
+        radial-gradient(ellipse 80% 62% at 64% 22%, #FFFFFF 0%, #FAFAFA 56%, #EFEFF2 100%);
     }
 
     /* =========================================================================
-       MINIMAL GALLERY CHROME (HUD, STATION RAIL, PROGRESS HAIRLINE)
+       MINIMAL TECHNICAL CHROME (HUD, STATION RAIL, PROGRESS HAIRLINE)
        ========================================================================= */
     .hud-top {
       position: fixed;
@@ -156,6 +156,7 @@
       color: var(--ink);
       font-family: var(--font-mono);
       font-size: 0.7rem;
+      font-weight: 500;
       letter-spacing: 0.18em;
       text-transform: uppercase;
     }
@@ -164,7 +165,7 @@
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: var(--gold);
+      background: var(--accent);
     }
 
     .hud-meta {
@@ -180,8 +181,8 @@
     }
 
     .hud-meta__state {
-      color: var(--gold);
-      min-width: 112px;
+      color: var(--accent);
+      min-width: 118px;
       text-align: right;
     }
 
@@ -230,7 +231,7 @@
     .rail-btn__tick {
       width: 14px;
       height: 1px;
-      background: rgba(20, 20, 19, 0.22);
+      background: rgba(17, 17, 19, 0.22);
       transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease;
     }
 
@@ -240,7 +241,7 @@
 
     .rail-btn.is-active .rail-btn__tick {
       width: 28px;
-      background: var(--gold);
+      background: var(--accent);
     }
 
     /* Bottom Progress Hairline */
@@ -251,21 +252,21 @@
       bottom: 0;
       height: 2px;
       z-index: 45;
-      background: rgba(20, 20, 19, 0.05);
+      background: rgba(17, 17, 19, 0.06);
       pointer-events: none;
     }
 
     .progress-bar__fill {
       width: 100%;
       height: 100%;
-      background: linear-gradient(90deg, var(--ink) 0%, var(--gold) 65%, var(--gold-bright) 100%);
+      background: linear-gradient(90deg, var(--ink) 0%, var(--accent) 62%, var(--accent-cyan) 100%);
       transform-origin: left center;
       transform: scaleX(0);
       will-change: transform;
     }
 
     /* =========================================================================
-       SHARED EDITORIAL TYPOGRAPHY & ARCHITECTURAL ELEMENTS
+       SHARED SWISS TECHNICAL EDITORIAL TYPOGRAPHY & ARCHITECTURAL ELEMENTS
        ========================================================================= */
     .page-main {
       position: relative;
@@ -278,40 +279,42 @@
       font-weight: 500;
       letter-spacing: 0.22em;
       text-transform: uppercase;
-      color: var(--gold);
+      color: var(--accent);
       margin-bottom: clamp(14px, 2vh, 22px);
     }
 
     .display {
       font-family: var(--font-display);
-      font-weight: 400;
-      font-size: clamp(3.3rem, 8.2vw, 7.6rem);
-      line-height: 0.92;
-      letter-spacing: -0.025em;
+      font-weight: 600;
+      font-size: clamp(2.9rem, 7.2vw, 6.6rem);
+      line-height: 0.95;
+      letter-spacing: -0.03em;
       color: var(--ink);
     }
 
     .display--sub {
-      font-size: clamp(2.55rem, 5.8vw, 5.3rem);
-      line-height: 0.95;
+      font-size: clamp(2.25rem, 5.1vw, 4.65rem);
+      line-height: 0.98;
+      letter-spacing: -0.03em;
     }
 
     .display em {
-      font-style: italic;
-      color: var(--gold);
+      font-style: normal;
+      color: var(--accent);
     }
 
     .fact {
       margin-top: clamp(16px, 2.3vh, 26px);
       font-family: var(--font-sans);
-      font-size: clamp(0.96rem, 1.25vw, 1.15rem);
+      font-size: clamp(0.96rem, 1.22vw, 1.12rem);
       font-weight: 400;
+      letter-spacing: -0.03em;
       line-height: 1.5;
       color: var(--ink-soft);
     }
 
     .fact strong {
-      font-weight: 500;
+      font-weight: 600;
       color: var(--ink);
     }
 
@@ -319,7 +322,7 @@
       margin-top: clamp(10px, 1.5vh, 18px);
       font-family: var(--font-mono);
       font-size: clamp(0.66rem, 0.88vw, 0.76rem);
-      letter-spacing: 0.16em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--ink-muted);
       font-variant-numeric: tabular-nums;
@@ -327,7 +330,7 @@
     }
 
     .fact-mono span {
-      color: var(--gold);
+      color: var(--accent-cyan);
     }
 
     .hairline-divider {
@@ -376,11 +379,11 @@
     }
 
     /* =========================================================================
-       ACT 01 — HERO: IDENTITY SCULPTURE ASSEMBLY (290vh STICKY STAGE)
+       ACT 01 — HERO: SPATIAL & DATA ARCHITECTURE ASSEMBLY (200vh STICKY STAGE)
        ========================================================================= */
     .act-hero {
       position: relative;
-      height: 290vh;
+      height: 200vh;
     }
 
     .act-hero__sticky {
@@ -439,7 +442,7 @@
       gap: 16px;
       font-family: var(--font-mono);
       font-size: 0.63rem;
-      letter-spacing: 0.18em;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--ink-muted);
       font-variant-numeric: tabular-nums;
@@ -457,14 +460,14 @@
     .assembly-meter__fill {
       position: absolute;
       inset: 0;
-      background: var(--gold);
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent-cyan) 100%);
       transform-origin: left center;
       transform: scaleX(0);
       will-change: transform;
     }
 
     .assembly-meter__pct {
-      color: var(--gold);
+      color: var(--accent);
       min-width: 34px;
       text-align: right;
     }
@@ -485,7 +488,7 @@
     .scroll-cue__line {
       width: 44px;
       height: 1px;
-      background: var(--hairline-gold);
+      background: var(--hairline-accent);
       position: relative;
       overflow: hidden;
     }
@@ -493,7 +496,7 @@
     .scroll-cue__pulse {
       position: absolute;
       inset: 0;
-      background: var(--gold);
+      background: var(--accent);
       transform-origin: left center;
       animation: cueSlide 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
     }
@@ -507,21 +510,21 @@
     .scroll-cue__text {
       font-family: var(--font-mono);
       font-size: 0.64rem;
-      letter-spacing: 0.2em;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
       color: var(--ink-muted);
     }
 
     /* =========================================================================
-       DEDICATED STICKY 3D CHAPTER ACTS (ETL, CODE-SCHICHTEN, WERKAUSWAHL)
+       DEDICATED STICKY 3D CHAPTER ACTS (ETL 185vh, CODE 185vh, WORKS 210vh)
        ========================================================================= */
     .act-sticky-band {
       position: relative;
-      height: 235vh;
+      height: 185vh;
     }
 
     .act-sticky-band--works {
-      height: 265vh;
+      height: 210vh;
     }
 
     .act-sticky-band__pin {
@@ -589,7 +592,7 @@
     }
 
     .stage-caption strong {
-      color: var(--gold);
+      color: var(--accent);
       font-weight: 500;
     }
 
@@ -616,7 +619,7 @@
     }
 
     .phase-step__idx {
-      color: rgba(154, 122, 54, 0.55);
+      color: rgba(2, 132, 199, 0.55);
       transition: color 0.3s ease;
     }
 
@@ -625,7 +628,7 @@
     }
 
     .phase-step.is-active .phase-step__idx {
-      color: var(--gold);
+      color: var(--accent);
     }
 
     /* =========================================================================
@@ -658,14 +661,16 @@
       font-family: var(--font-mono);
       font-size: 0.65rem;
       letter-spacing: 0.14em;
-      color: var(--gold);
+      color: var(--accent);
       font-variant-numeric: tabular-nums;
     }
 
     .layer-row__title {
       font-family: var(--font-display);
-      font-size: clamp(1.45rem, 2.5vw, 2.1rem);
-      line-height: 1.05;
+      font-weight: 600;
+      font-size: clamp(1.25rem, 2.1vw, 1.75rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
       color: var(--ink);
       transition: color 0.25s ease;
     }
@@ -683,13 +688,13 @@
 
     .layer-row.is-active,
     .layer-row:hover {
-      border-top-color: var(--hairline-gold);
+      border-top-color: var(--hairline-accent);
       transform: translateX(6px);
     }
 
     .layer-row.is-active .layer-row__title,
     .layer-row:hover .layer-row__title {
-      color: var(--gold);
+      color: var(--accent);
     }
 
     .layer-row.is-active .layer-row__skills {
@@ -726,7 +731,7 @@
       font-family: var(--font-mono);
       font-size: 0.64rem;
       letter-spacing: 0.15em;
-      color: var(--gold);
+      color: var(--accent);
       font-variant-numeric: tabular-nums;
     }
 
@@ -740,9 +745,10 @@
 
     .work-item__title {
       font-family: var(--font-display);
-      font-size: clamp(1.55rem, 2.9vw, 2.45rem);
-      line-height: 1.02;
-      letter-spacing: -0.015em;
+      font-weight: 600;
+      font-size: clamp(1.25rem, 2.25vw, 1.92rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
       color: var(--ink);
       transition: color 0.28s ease;
     }
@@ -752,15 +758,15 @@
       font-size: 0.59rem;
       letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: var(--gold);
-      opacity: 0.72;
+      color: var(--accent-cyan);
+      opacity: 0.9;
     }
 
     .work-item__meta {
       grid-column: 2;
       font-family: var(--font-mono);
       font-size: clamp(0.61rem, 0.76vw, 0.69rem);
-      letter-spacing: 0.11em;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--ink-muted);
       line-height: 1.45;
@@ -769,13 +775,13 @@
 
     .work-item.is-active,
     .work-item:hover {
-      border-top-color: var(--hairline-gold);
+      border-top-color: var(--hairline-accent);
       transform: translateX(7px);
     }
 
     .work-item.is-active .work-item__title,
     .work-item:hover .work-item__title {
-      color: var(--gold);
+      color: var(--accent);
     }
 
     .work-item.is-active .work-item__meta {
@@ -783,7 +789,7 @@
     }
 
     /* =========================================================================
-       ACT 05 — KONTAKT & VERFÜGBARKEIT (EDITORIAL FINALE + 3D GOLDEN SEAL)
+       ACT 05 — KONTAKT & VERFÜGBARKEIT (EDITORIAL FINALE + 3D COMPASS RING)
        ========================================================================= */
     .act-contact {
       position: relative;
@@ -829,13 +835,14 @@
       font-size: 0.6rem;
       letter-spacing: 0.18em;
       text-transform: uppercase;
-      color: var(--gold);
+      color: var(--accent);
       margin-bottom: 6px;
     }
 
     .avail-cell__val {
       font-family: var(--font-sans);
       font-size: clamp(0.84rem, 1.02vw, 0.94rem);
+      letter-spacing: -0.02em;
       line-height: 1.45;
       color: var(--ink);
     }
@@ -864,7 +871,7 @@
       min-height: 48px;
       border: 1px solid var(--ink);
       background: var(--ink);
-      color: var(--studio);
+      color: var(--paper);
       font-family: var(--font-mono);
       font-size: clamp(0.76rem, 1vw, 0.86rem);
       letter-spacing: 0.08em;
@@ -873,26 +880,26 @@
     }
 
     .email-cta:hover {
-      background: var(--gold);
-      border-color: var(--gold);
-      color: var(--studio);
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--paper);
       transform: translateY(-2px);
     }
 
     .email-cta__arrow {
-      color: var(--gold-bright);
+      color: var(--accent-cyan);
       transition: transform 0.28s ease, color 0.28s ease;
     }
 
     .email-cta:hover .email-cta__arrow {
-      color: var(--studio);
+      color: var(--paper);
       transform: translate(3px, -3px);
     }
 
     .copy-email-btn {
       padding: 10px 14px;
       min-height: 44px;
-      border-bottom: 1px solid var(--hairline-gold);
+      border-bottom: 1px solid var(--hairline-accent);
       font-family: var(--font-mono);
       font-size: 0.65rem;
       letter-spacing: 0.16em;
@@ -903,8 +910,8 @@
     }
 
     .copy-email-btn:hover {
-      color: var(--gold);
-      border-bottom-color: var(--gold);
+      color: var(--accent);
+      border-bottom-color: var(--accent);
     }
 
     .contact-links {
@@ -921,7 +928,9 @@
       padding: 10px 0;
       min-height: 44px;
       font-family: var(--font-display);
-      font-size: clamp(1.8rem, 3.2vw, 2.7rem);
+      font-weight: 600;
+      font-size: clamp(1.5rem, 2.7vw, 2.25rem);
+      letter-spacing: -0.03em;
       line-height: 1;
       color: var(--ink);
       transition: color 0.3s ease;
@@ -934,24 +943,24 @@
       right: 0;
       bottom: 4px;
       height: 1px;
-      background: var(--hairline-gold);
+      background: var(--hairline-accent);
       transform-origin: left center;
       transition: background-color 0.3s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .editorial-link__arrow {
-      font-family: var(--font-sans);
+      font-family: var(--font-mono);
       font-size: 0.56em;
-      color: var(--gold);
+      color: var(--accent);
       transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .editorial-link:hover {
-      color: var(--gold);
+      color: var(--accent);
     }
 
     .editorial-link:hover::after {
-      background: var(--gold);
+      background: var(--accent);
       transform: scaleX(1.06);
     }
 
@@ -994,7 +1003,7 @@
         font-size: 0.62rem;
       }
 
-      /* Hero mobile: sculpture in upper half, text anchored in lower half over soft studio mist */
+      /* Hero mobile: sculpture in upper half, text anchored in lower half over crisp paper mist */
       .hero-beat {
         padding:
           calc(var(--safe-t) + 74px)
@@ -1015,9 +1024,9 @@
         pointer-events: none;
         background: linear-gradient(
           to top,
-          rgba(247, 246, 242, 0.94) 0%,
-          rgba(247, 246, 242, 0.66) 54%,
-          rgba(247, 246, 242, 0) 100%
+          rgba(250, 250, 250, 0.94) 0%,
+          rgba(250, 250, 250, 0.66) 54%,
+          rgba(250, 250, 250, 0) 100%
         );
       }
 
@@ -1038,11 +1047,11 @@
 
       /* Sticky 3D Chapter Bands on Mobile: 3D Stage top, Editorial bottom */
       .act-sticky-band {
-        height: 225vh;
+        height: 185vh;
       }
 
       .act-sticky-band--works {
-        height: 255vh;
+        height: 210vh;
       }
 
       .act-sticky-band__pin,
@@ -1071,7 +1080,7 @@
       }
 
       .display--sub {
-        font-size: clamp(2.1rem, 9.2vw, 3.1rem);
+        font-size: clamp(1.95rem, 8.2vw, 2.85rem);
       }
 
       .layer-row {
@@ -1079,7 +1088,7 @@
       }
 
       .layer-row__title {
-        font-size: 1.28rem;
+        font-size: 1.15rem;
       }
 
       .work-item {
@@ -1087,7 +1096,7 @@
       }
 
       .work-item__title {
-        font-size: 1.32rem;
+        font-size: 1.18rem;
       }
 
       .act-contact {
@@ -1133,22 +1142,22 @@
   <canvas id="webgl-canvas" aria-hidden="true"></canvas>
   <div class="studio-vignette" aria-hidden="true"></div>
 
-  <!-- Minimal Gallery HUD -->
+  <!-- Minimal Technical HUD -->
   <header class="hud-top">
     <button type="button" class="brand-mark" id="brand-home" aria-label="Zum Anfang scrollen">
       <span class="brand-mark__dot" aria-hidden="true"></span>
       <span>NK</span>
     </button>
     <div class="hud-meta" aria-live="polite">
-      <span class="hud-meta__state" id="hud-state">IDENTITÄT</span>
+      <span class="hud-meta__state" id="hud-state">ARCHITEKTUR</span>
       <span id="hud-index">01 / 05</span>
     </div>
   </header>
 
   <!-- Right-Edge Architectural Station Rail -->
   <nav class="station-rail" aria-label="Sektionen">
-    <button type="button" class="rail-btn is-active" data-jump="act-hero" aria-label="01 Identität">
-      <span class="rail-btn__label">01 Identität</span>
+    <button type="button" class="rail-btn is-active" data-jump="act-hero" aria-label="01 Architektur">
+      <span class="rail-btn__label">01 Architektur</span>
       <span class="rail-btn__tick"></span>
     </button>
     <button type="button" class="rail-btn" data-jump="act-etl" aria-label="02 ETL-Fluss">
@@ -1173,35 +1182,42 @@
   <main class="page-main">
 
     <!-- =======================================================================
-         ACT 01: HERO — IDENTITY SCULPTURE ASSEMBLY (DATEN · CODE · DESIGN)
+         ACT 01: HERO — SPATIAL & DATA ARCHITECTURE ASSEMBLY
          ======================================================================= -->
-    <section class="act-hero" id="act-hero" data-act="hero" aria-label="Profil und Identitäts-Skulptur">
+    <section class="act-hero" id="act-hero" data-act="hero" aria-label="Profil und Spatial- und Datenarchitektur">
       <div class="act-hero__sticky">
         <div class="act-hero__stage">
-          <div class="scene-slot" data-scene="hero" aria-label="3D-Skulptur aus Daten, Code und Design, die sich beim Scrollen zusammensetzt">
-            <!-- Scroll-Scrubbed Architectural SVG Fallback (Hero Triad) -->
+          <div class="scene-slot" data-scene="hero" aria-label="3D-Daten- und Systemarchitektur, die sich beim Scrollen präzise zusammensetzt">
+            <!-- Scroll-Scrubbed Technical SVG Fallback (Spatial & Data Architecture Assembly) -->
             <svg class="fallback-svg" id="fb-hero" viewBox="-260 -300 520 600" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <defs>
-                <linearGradient id="gGold1" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#D8BC76" />
-                  <stop offset="50%" stop-color="#9A7A36" />
-                  <stop offset="100%" stop-color="#6E5520" />
+                <linearGradient id="gBlue1" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#0284C7" />
+                  <stop offset="55%" stop-color="#1D4ED8" />
+                  <stop offset="100%" stop-color="#1E3A8A" />
+                </linearGradient>
+                <linearGradient id="gAlu1" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#E4E4E7" />
+                  <stop offset="50%" stop-color="#D4D4D8" />
+                  <stop offset="100%" stop-color="#A1A1AA" />
                 </linearGradient>
               </defs>
               <g id="fb-hero-code">
-                <ellipse cx="0" cy="145" rx="116" ry="30" fill="#181817" />
-                <ellipse cx="0" cy="135" rx="116" ry="30" fill="#232220" stroke="#9A7A36" stroke-width="1.4" />
-                <line x1="-82" y1="-110" x2="-82" y2="135" stroke="url(#gGold1)" stroke-width="1.6" />
-                <line x1="82" y1="-110" x2="82" y2="135" stroke="url(#gGold1)" stroke-width="1.6" />
+                <polygon points="0,104 128,144 0,184 -128,144" fill="#141416" stroke="#D4D4D8" stroke-width="1.4" />
+                <polygon points="0,34 124,72 0,110 -124,72" fill="#FAFAFA" stroke="#111113" stroke-opacity="0.22" stroke-width="1.4" />
+                <line x1="-88" y1="-122" x2="-88" y2="132" stroke="url(#gAlu1)" stroke-width="2.2" />
+                <line x1="88" y1="-122" x2="88" y2="132" stroke="url(#gAlu1)" stroke-width="2.2" />
               </g>
               <g id="fb-hero-data">
-                <polygon points="0,-62 52,-12 0,38 -52,-12" fill="url(#gGold1)" />
-                <polygon points="0,-62 52,-12 0,-12" fill="#E6CF95" opacity="0.55" />
-                <ellipse cx="0" cy="-12" rx="118" ry="30" stroke="#141413" stroke-opacity="0.35" stroke-width="1.4" stroke-dasharray="9 6" />
+                <polygon points="0,-64 48,-12 0,40 -48,-12" fill="url(#gBlue1)" />
+                <polygon points="0,-64 48,-12 0,-12" fill="#38BDF8" opacity="0.45" />
+                <rect x="-118" y="-32" width="18" height="18" fill="#141416" />
+                <rect x="100" y="-22" width="18" height="18" fill="#1D4ED8" />
+                <ellipse cx="0" cy="-12" rx="134" ry="34" stroke="#111113" stroke-opacity="0.32" stroke-width="1.4" stroke-dasharray="8 6" />
               </g>
               <g id="fb-hero-design">
-                <ellipse cx="0" cy="-118" rx="88" ry="22" fill="#FFFFFF" stroke="url(#gGold1)" stroke-width="2" />
-                <ellipse cx="0" cy="64" rx="132" ry="34" stroke="url(#gGold1)" stroke-width="3" />
+                <polygon points="0,-138 118,-102 0,-66 -118,-102" fill="#E2E8F0" fill-opacity="0.58" stroke="#1D4ED8" stroke-width="1.6" />
+                <ellipse cx="0" cy="-12" rx="148" ry="38" stroke="#1D4ED8" stroke-width="1.8" stroke-opacity="0.72" />
               </g>
             </svg>
           </div>
@@ -1211,31 +1227,31 @@
         <div class="hero-beats">
           <div class="hero-beat is-visible" data-hero-beat="0">
             <div class="hero-beat__inner">
-              <p class="eyebrow"><span class="mask-line"><span class="mask-line__inner" data-stagger="0">01 — Profil</span></span></p>
+              <p class="eyebrow"><span class="mask-line"><span class="mask-line__inner" data-stagger="0">01 — Systemprofil</span></span></p>
               <h1 class="display">
                 <span class="mask-line"><span class="mask-line__inner" data-stagger="1">Natan</span></span>
                 <span class="mask-line"><span class="mask-line__inner" data-stagger="2"><em>Kondler</em></span></span>
               </h1>
-              <p class="fact"><span class="mask-line"><span class="mask-line__inner" data-stagger="3"><strong>Data Engineering</strong> &amp; <strong>Business Intelligence</strong></span></span></p>
-              <p class="fact-mono"><span class="mask-line"><span class="mask-line__inner" data-stagger="4">Daten <span>·</span> Code <span>·</span> Design</span></span></p>
+              <p class="fact"><span class="mask-line"><span class="mask-line__inner" data-stagger="3"><strong>Data Engineering</strong>, <strong>Business Intelligence</strong> &amp; <strong>Systemarchitektur</strong></span></span></p>
+              <p class="fact-mono"><span class="mask-line"><span class="mask-line__inner" data-stagger="4">Daten <span>·</span> Architektur <span>·</span> Systeme</span></span></p>
             </div>
           </div>
 
           <div class="hero-beat" data-hero-beat="1">
             <div class="hero-beat__inner">
-              <p class="eyebrow"><span class="mask-line"><span class="mask-line__inner" data-stagger="0">01 — Dreiklang</span></span></p>
+              <p class="eyebrow"><span class="mask-line"><span class="mask-line__inner" data-stagger="0">01 — Migration</span></span></p>
               <h2 class="display display--sub">
-                <span class="mask-line"><span class="mask-line__inner" data-stagger="1">Daten. Code.</span></span>
-                <span class="mask-line"><span class="mask-line__inner" data-stagger="2"><em>Design.</em></span></span>
+                <span class="mask-line"><span class="mask-line__inner" data-stagger="1">Struktur aus</span></span>
+                <span class="mask-line"><span class="mask-line__inner" data-stagger="2"><em>Komplexität.</em></span></span>
               </h2>
               <p class="fact"><span class="mask-line"><span class="mask-line__inner" data-stagger="3"><strong>B.Sc. Informatik · THM</strong> · Abschluss vorauss. März 2027</span></span></p>
-              <p class="fact-mono"><span class="mask-line"><span class="mask-line__inner" data-stagger="4">Präzision <span>·</span> Architektur <span>·</span> Ästhetik</span></span></p>
+              <p class="fact-mono"><span class="mask-line"><span class="mask-line__inner" data-stagger="4">Python <span>·</span> SQL <span>·</span> PostGIS <span>·</span> Power BI <span>·</span> SAP</span></span></p>
             </div>
           </div>
 
           <div class="hero-beat" data-hero-beat="2">
             <div class="hero-beat__inner">
-              <p class="eyebrow"><span class="mask-line"><span class="mask-line__inner" data-stagger="0">01 — Synthese</span></span></p>
+              <p class="eyebrow"><span class="mask-line"><span class="mask-line__inner" data-stagger="0">01 — Single Source</span></span></p>
               <h2 class="display display--sub">
                 <span class="mask-line"><span class="mask-line__inner" data-stagger="1">Klarheit</span></span>
                 <span class="mask-line"><span class="mask-line__inner" data-stagger="2"><em>im System</em></span></span>
@@ -1248,11 +1264,11 @@
 
         <div class="scroll-cue" id="scroll-cue" aria-hidden="true">
           <span class="scroll-cue__line"><span class="scroll-cue__pulse"></span></span>
-          <span class="scroll-cue__text">Scroll · Skulptur fügen</span>
+          <span class="scroll-cue__text">Scroll · Architektur fügen</span>
         </div>
 
         <div class="assembly-meter" aria-hidden="true">
-          <span id="assembly-label">EXPLODIERT</span>
+          <span id="assembly-label">DEZENTRAL</span>
           <span class="assembly-meter__track"><span class="assembly-meter__fill" id="assembly-fill"></span></span>
           <span class="assembly-meter__pct" id="assembly-pct">00%</span>
         </div>
@@ -1271,9 +1287,9 @@
           <h2 class="display display--sub">Vom Rohdatum<br /><em>zur Einsicht</em></h2>
           <p class="fact">
             <strong>B.Sc. Informatik (THM)</strong> · Abschluss voraussichtlich <strong>März 2027</strong>.<br />
-            Strukturierte Datenflüsse von der Quelle bis zum Entscheidungsmodell.
+            Deterministische Datenflüsse von heterogenen Quellen bis zum BI-Entscheidungsmodell.
           </p>
-          <p class="fact-mono">Python <span>·</span> SQL <span>·</span> ETL <span>·</span> PostgreSQL <span>·</span> Power BI</p>
+          <p class="fact-mono">Python <span>·</span> SQL <span>·</span> ETL <span>·</span> PostgreSQL/PostGIS <span>·</span> Power BI</p>
 
           <div class="phase-strip" aria-label="ETL-Phasen">
             <span class="phase-step is-active" data-etl-step="0"><span class="phase-step__idx">01</span>Extract</span>
@@ -1285,22 +1301,23 @@
         <div class="act-stage-wrap">
           <div class="scene-slot" data-scene="etl" aria-label="Scroll-gesteuerte 3D-Animation eines ETL-Datenflusses">
             <svg class="fallback-svg" id="fb-etl" viewBox="-240 -180 480 360" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path d="M-190 40 C-100 -40, 20 80, 110 -10" stroke="#9A7A36" stroke-width="1.6" stroke-dasharray="5 6" />
+              <path d="M-190 40 C-100 -40, 20 80, 110 -10" stroke="#0284C7" stroke-width="1.6" stroke-dasharray="5 6" />
               <g id="fb-etl-rings">
-                <ellipse cx="-25" cy="10" rx="22" ry="64" stroke="#9A7A36" stroke-width="2.4" />
-                <ellipse cx="18" cy="10" rx="20" ry="56" stroke="#141413" stroke-width="1.6" />
+                <ellipse cx="-28" cy="10" rx="22" ry="64" stroke="#141416" stroke-width="2.2" />
+                <ellipse cx="14" cy="10" rx="20" ry="56" stroke="#1D4ED8" stroke-width="2.2" />
+                <ellipse cx="52" cy="10" rx="18" ry="48" stroke="#94A3B8" stroke-width="1.6" />
               </g>
               <g id="fb-etl-bars">
-                <rect x="82" y="18" width="20" height="72" fill="#181817" />
-                <rect x="112" y="-12" width="20" height="102" fill="#EAE6DC" stroke="#9A7A36" stroke-width="1.4" />
-                <rect x="142" y="-48" width="20" height="138" fill="#C4A355" />
-                <rect x="172" y="-76" width="20" height="166" fill="#181817" />
+                <rect x="82" y="18" width="20" height="72" fill="#FAFAFA" stroke="#111113" stroke-opacity="0.2" stroke-width="1.2" />
+                <rect x="112" y="-12" width="20" height="102" fill="#D4D4D8" />
+                <rect x="142" y="-48" width="20" height="138" fill="#1D4ED8" />
+                <rect x="172" y="-76" width="20" height="166" fill="#141416" />
               </g>
             </svg>
           </div>
           <div class="stage-caption" aria-hidden="true">
-            <span>3D-SKULPTUR · ETL-PIPELINE</span>
-            <strong id="etl-caption-state">EXTRACT</strong>
+            <span>3D-ARCHITEKTUR · ETL-PIPELINE</span>
+            <strong id="etl-caption-state">01 EXTRACT</strong>
           </div>
         </div>
       </div>
@@ -1309,7 +1326,7 @@
     <div class="hairline-divider" aria-hidden="true"></div>
 
     <!-- =======================================================================
-         ACT 03: DIE CODE-SCHICHTEN (FULL LINKEDIN SKILL ARCHITECTURE)
+         ACT 03: DIE CODE-SCHICHTEN (FULL TECHNICAL STACK ARCHITECTURE)
          ======================================================================= -->
     <section class="act-sticky-band act-sticky-band--reverse" id="act-code" data-act="code" aria-label="Technologie-Stack und Code-Schichten">
       <div class="act-sticky-band__pin">
@@ -1343,15 +1360,15 @@
         <div class="act-stage-wrap">
           <div class="scene-slot" data-scene="code" aria-label="Scroll-gesteuerte 3D-Animation explodierender Code-Schichten">
             <svg class="fallback-svg" id="fb-code" viewBox="-220 -200 440 400" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <g id="fb-code-0"><polygon points="0,-120 130,-70 0,-20 -130,-70" fill="#181817" stroke="#9A7A36" stroke-width="1.5" /></g>
-              <g id="fb-code-1"><polygon points="0,-55 130,-5 0,45 -130,-5" fill="#FBFBF8" stroke="#141413" stroke-opacity="0.24" stroke-width="1.4" /></g>
-              <g id="fb-code-2"><polygon points="0,10 130,60 0,110 -130,60" fill="#181817" stroke="#9A7A36" stroke-width="1.5" /></g>
-              <g id="fb-code-3"><polygon points="0,75 130,125 0,175 -130,125" fill="#EFECE5" stroke="#9A7A36" stroke-width="1.5" /></g>
+              <g id="fb-code-0"><polygon points="0,-120 130,-70 0,-20 -130,-70" fill="#141416" stroke="#1D4ED8" stroke-width="1.6" /></g>
+              <g id="fb-code-1"><polygon points="0,-55 130,-5 0,45 -130,-5" fill="#FAFAFA" stroke="#111113" stroke-opacity="0.22" stroke-width="1.4" /></g>
+              <g id="fb-code-2"><polygon points="0,10 130,60 0,110 -130,60" fill="#141416" stroke="#0284C7" stroke-width="1.5" /></g>
+              <g id="fb-code-3"><polygon points="0,75 130,125 0,175 -130,125" fill="#FAFAFA" stroke="#1D4ED8" stroke-width="1.5" /></g>
             </svg>
           </div>
           <div class="stage-caption" aria-hidden="true">
             <span>3D-ARCHITEKTUR · STACK</span>
-            <strong id="code-caption-state">01 DATA &amp; DB</strong>
+            <strong id="code-caption-state">01 DATA &amp; DATENBANKEN</strong>
           </div>
         </div>
       </div>
@@ -1360,29 +1377,29 @@
     <div class="hairline-divider" aria-hidden="true"></div>
 
     <!-- =======================================================================
-         ACT 04: DAS DESIGN-OBJEKT & WERKAUSWAHL (4 PROJEKTE + PRAXISPHASE)
+         ACT 04: PRAXIS & PROJEKTE (5 ARCHITECTURAL WORKS, REORDERED)
          ======================================================================= -->
     <section class="act-sticky-band act-sticky-band--works" id="act-works" data-act="works" aria-label="Praxis und Projekte">
       <div class="act-sticky-band__pin">
         <div class="act-copy">
-          <p class="eyebrow">04 — Auswahl &amp; Praxis</p>
+          <p class="eyebrow">04 — Praxis &amp; Projekte</p>
           <h2 class="display display--sub">Fünf <em>Werke</em></h2>
           <div class="work-sequence" role="list">
             <button type="button" class="work-item is-active" data-work-idx="0" role="listitem">
               <span class="work-item__num">01</span>
               <span class="work-item__head">
-                <span class="work-item__title">Animations-Labor</span>
-                <span class="work-item__kind">Projekt</span>
+                <span class="work-item__title">Regierungspräsidium Gießen</span>
+                <span class="work-item__kind">Praxisphase</span>
               </span>
-              <span class="work-item__meta">Federphysik · Motion · Interaktion</span>
+              <span class="work-item__meta">Geodaten-ETL · Python · PostGIS · QGIS</span>
             </button>
             <button type="button" class="work-item" data-work-idx="1" role="listitem">
               <span class="work-item__num">02</span>
               <span class="work-item__head">
-                <span class="work-item__title">Buch-Reader</span>
+                <span class="work-item__title">Zero-Chrome Reader</span>
                 <span class="work-item__kind">Projekt</span>
               </span>
-              <span class="work-item__meta">3D-Faltung · Typografie · Leseraum</span>
+              <span class="work-item__meta">Minimal UI · Typografie · iOS</span>
             </button>
             <button type="button" class="work-item" data-work-idx="2" role="listitem">
               <span class="work-item__num">03</span>
@@ -1395,33 +1412,33 @@
             <button type="button" class="work-item" data-work-idx="3" role="listitem">
               <span class="work-item__num">04</span>
               <span class="work-item__head">
+                <span class="work-item__title">Animations-Labor</span>
+                <span class="work-item__kind">Projekt</span>
+              </span>
+              <span class="work-item__meta">Federphysik · Motion · Interaktion</span>
+            </button>
+            <button type="button" class="work-item" data-work-idx="4" role="listitem">
+              <span class="work-item__num">05</span>
+              <span class="work-item__head">
                 <span class="work-item__title">SONA Boutique</span>
                 <span class="work-item__kind">Projekt</span>
               </span>
               <span class="work-item__meta">TypeScript · Editorial Commerce</span>
             </button>
-            <button type="button" class="work-item" data-work-idx="4" role="listitem">
-              <span class="work-item__num">05</span>
-              <span class="work-item__head">
-                <span class="work-item__title">Regierungspräsidium Gießen</span>
-                <span class="work-item__kind">Praxisphase</span>
-              </span>
-              <span class="work-item__meta">Geodaten-ETL · Python · PostGIS · QGIS</span>
-            </button>
           </div>
         </div>
 
         <div class="act-stage-wrap">
-          <div class="scene-slot" data-scene="works" aria-label="Kinetisches 3D-Design-Objekt passend zum gewählten Werk">
+          <div class="scene-slot" data-scene="works" aria-label="Kinetisches 3D-Systemobjekt passend zum gewählten Werk">
             <svg class="fallback-svg" id="fb-works" viewBox="-200 -200 400 400" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <circle id="fb-works-outer" cx="0" cy="0" r="118" stroke="#9A7A36" stroke-width="2" />
-              <ellipse id="fb-works-mid" cx="0" cy="0" rx="118" ry="48" stroke="#141413" stroke-width="1.6" />
-              <polygon id="fb-works-core" points="0,-48 42,0 0,48 -42,0" fill="#C4A355" />
+              <circle id="fb-works-outer" cx="0" cy="0" r="118" stroke="#1D4ED8" stroke-width="2" />
+              <ellipse id="fb-works-mid" cx="0" cy="0" rx="118" ry="48" stroke="#141416" stroke-width="1.6" />
+              <polygon id="fb-works-core" points="0,-48 42,0 0,48 -42,0" fill="#1D4ED8" />
             </svg>
           </div>
           <div class="stage-caption" aria-hidden="true">
-            <span>3D-DESIGN-OBJEKT</span>
-            <strong id="works-caption-state">01 ANIMATIONS-LABOR</strong>
+            <span>3D-SYSTEMOBJEKT</span>
+            <strong id="works-caption-state">01 RP GIESSEN</strong>
           </div>
         </div>
       </div>
@@ -1430,7 +1447,7 @@
     <div class="hairline-divider" aria-hidden="true"></div>
 
     <!-- =======================================================================
-         ACT 05: KONTAKT & VERFÜGBARKEIT (WITH E-MAIL CTA + 3D GOLDEN SEAL)
+         ACT 05: KONTAKT & VERFÜGBARKEIT (WITH E-MAIL CTA + 3D COORDINATE RING)
          ======================================================================= -->
     <section class="act-contact" id="act-contact" data-act="contact" aria-label="Kontakt und Verfügbarkeit">
       <div class="contact-copy">
@@ -1471,15 +1488,20 @@
           </div>
         </div>
 
-        <p class="colophon">Natan Kondler · B.Sc. Informatik (THM) · Studio-Weiß Edition</p>
+        <p class="colophon">Natan Kondler · B.Sc. Informatik (THM) · 50.58°N 8.68°E · Swiss Technical Editorial</p>
       </div>
 
       <div class="contact-stage-wrap">
-        <div class="scene-slot" data-scene="contact" aria-label="Goldenes 3D-Präzisionssiegel">
+        <div class="scene-slot" data-scene="contact" aria-label="3D-Koordinaten- und Kompass-Ring mit Blueprint-Blau-Kern">
           <svg class="fallback-svg" id="fb-contact" viewBox="-180 -180 360 360" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <circle cx="0" cy="0" r="108" stroke="#9A7A36" stroke-width="2.2" />
-            <circle cx="0" cy="0" r="80" stroke="#141413" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="6 6" />
-            <polygon points="0,-36 30,0 0,36 -30,0" fill="#C4A355" />
+            <circle cx="0" cy="0" r="112" stroke="#141416" stroke-width="2" />
+            <circle cx="0" cy="0" r="84" stroke="#D4D4D8" stroke-width="2.4" />
+            <circle cx="0" cy="0" r="58" stroke="#0284C7" stroke-opacity="0.5" stroke-width="1.2" stroke-dasharray="5 5" />
+            <line x1="0" y1="-124" x2="0" y2="-100" stroke="#1D4ED8" stroke-width="2" />
+            <line x1="0" y1="100" x2="0" y2="124" stroke="#141416" stroke-width="1.4" />
+            <line x1="-124" y1="0" x2="-100" y2="0" stroke="#141416" stroke-width="1.4" />
+            <line x1="100" y1="0" x2="124" y2="0" stroke="#141416" stroke-width="1.4" />
+            <polygon points="0,-34 28,0 0,34 -28,0" fill="#1D4ED8" />
           </svg>
         </div>
       </div>
@@ -1494,10 +1516,11 @@
 
   <script type="module">
     /* =========================================================================
-       PORTFOLIO v4 — NATAN KONDLER
+       PORTFOLIO — NATAN KONDLER (SWISS TECHNICAL EDITORIAL)
        Single-Context Multi-Viewport 3D Scroll Architecture (Three.js + Scissor)
-       5 dedicated scroll-scrubbed, reversible 3D sculptures in Studio-Weiß,
-       Carbon Ink & Matte Gold. iPhone-optimized, reduced-motion & SVG fallback.
+       5 dedicated scroll-scrubbed, reversible 3D sculptures in Matte White,
+       Brushed Aluminum, Carbon Matte, Frosted Glass & Blueprint Blue.
+       iPhone-optimized, reduced-motion & SVG fallback.
        ========================================================================= */
 
     const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
@@ -1555,7 +1578,7 @@
     };
 
     const ACTS_META = [
-      { key: "hero",    id: "act-hero",    index: "01 / 05", state: "IDENTITÄT" },
+      { key: "hero",    id: "act-hero",    index: "01 / 05", state: "ARCHITEKTUR" },
       { key: "etl",     id: "act-etl",     index: "02 / 05", state: "ETL-FLUSS" },
       { key: "code",    id: "act-code",    index: "03 / 05", state: "CODE-SCHICHTEN" },
       { key: "works",   id: "act-works",   index: "04 / 05", state: "WERKAUSWAHL" },
@@ -1569,18 +1592,18 @@
     ];
 
     const CODE_LAYERS = [
-      { code: "01", title: "DATA & DB",      sub: "PYTHON · SQL · POSTGRESQL / POSTGIS · ETL", dark: true  },
-      { code: "02", title: "BI & ENTERPRISE", sub: "POWER BI · SAP S/4HANA · ABAP",            dark: false },
-      { code: "03", title: "SOFTWARE & WEB",  sub: "JAVA · HTML · CSS · JAVASCRIPT",           dark: true  },
-      { code: "04", title: "WORKFLOW & GEO",  sub: "GIT · CI/CD · SCRUM · QGIS",               dark: false }
+      { code: "01", title: "DATA & DATENBANKEN", sub: "PYTHON · SQL · POSTGRESQL / POSTGIS · ETL", dark: true  },
+      { code: "02", title: "BI & ENTERPRISE",    sub: "POWER BI · SAP S/4HANA · ABAP",            dark: false },
+      { code: "03", title: "SOFTWARE & WEB",     sub: "JAVA · HTML · CSS · JAVASCRIPT",           dark: true  },
+      { code: "04", title: "WORKFLOW & GEO",     sub: "GIT · CI/CD · SCRUM · QGIS",               dark: false }
     ];
 
     const WORKS_META = [
-      { code: "01", name: "ANIMATIONS-LABOR" },
-      { code: "02", name: "BUCH-READER" },
+      { code: "01", name: "RP GIESSEN" },
+      { code: "02", name: "ZERO-CHROME READER" },
       { code: "03", name: "RL-BREAKOUT" },
-      { code: "04", name: "SONA BOUTIQUE" },
-      { code: "05", name: "RP GIESSEN" }
+      { code: "04", name: "ANIMATIONS-LABOR" },
+      { code: "05", name: "SONA BOUTIQUE" }
     ];
 
     const heroBeatLines = heroBeatEls.map((el) =>
@@ -1735,11 +1758,11 @@
       assemblyFillEl.style.transform = `scaleX(${assemblyPct.toFixed(3)})`;
       assemblyPctEl.textContent = `${String(Math.round(assemblyPct * 100)).padStart(2, "0")}%`;
       if (assemblyPct < 0.28) {
-        assemblyLabelEl.textContent = "EXPLODIERT";
+        assemblyLabelEl.textContent = "DEZENTRAL";
       } else if (assemblyPct < 0.85) {
-        assemblyLabelEl.textContent = "MONTAGE";
+        assemblyLabelEl.textContent = "MIGRATION";
       } else {
-        assemblyLabelEl.textContent = "SYNTHESE";
+        assemblyLabelEl.textContent = "SINGLE SOURCE";
       }
 
       for (let i = 0; i < HERO_BEATS.length; i++) {
@@ -1888,11 +1911,11 @@
       pmrem.compileEquirectangularShader();
 
       const envScene = new THREE.Scene();
-      envScene.background = new THREE.Color(0xF1EFE9);
+      envScene.background = new THREE.Color(0xF4F4F7);
 
       const softboxTop = new THREE.Mesh(
         new THREE.PlaneGeometry(18, 18),
-        new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 2.55, 2.46), side: THREE.DoubleSide })
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(2.55, 2.58, 2.65), side: THREE.DoubleSide })
       );
       softboxTop.position.set(0, 8, 0);
       softboxTop.rotation.x = Math.PI / 2;
@@ -1900,22 +1923,23 @@
 
       const softboxKey = new THREE.Mesh(
         new THREE.PlaneGeometry(10, 12),
-        new THREE.MeshBasicMaterial({ color: new THREE.Color(2.25, 2.22, 2.18), side: THREE.DoubleSide })
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(2.22, 2.26, 2.34), side: THREE.DoubleSide })
       );
       softboxKey.position.set(-8, 3, 7);
       softboxKey.lookAt(0, 0, 0);
       envScene.add(softboxKey);
 
-      const goldBounce = new THREE.Mesh(
+      // Cool technical cyan-blue architectural bounce for brushed aluminum & blueprint anodized contrast
+      const coolBounce = new THREE.Mesh(
         new THREE.PlaneGeometry(9, 10),
-        new THREE.MeshBasicMaterial({ color: new THREE.Color(2.05, 1.72, 1.10), side: THREE.DoubleSide })
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(1.42, 1.72, 2.15), side: THREE.DoubleSide })
       );
-      goldBounce.position.set(9, 1.5, 4);
-      goldBounce.lookAt(0, 0, 0);
-      envScene.add(goldBounce);
+      coolBounce.position.set(9, 1.5, 4);
+      coolBounce.lookAt(0, 0, 0);
+      envScene.add(coolBounce);
 
-      // Dark studio negative-fill flags for razor-sharp metallic gold specular contrast
-      const darkMat = new THREE.MeshBasicMaterial({ color: 0x151412, side: THREE.DoubleSide });
+      // Dark neutral carbon negative-fill flags for razor-sharp metallic aluminum & blueprint speculars
+      const darkMat = new THREE.MeshBasicMaterial({ color: 0x111113, side: THREE.DoubleSide });
       const f1 = new THREE.Mesh(new THREE.PlaneGeometry(6, 12), darkMat);
       f1.position.set(-9, -1, -5);
       f1.lookAt(0, 0, 0);
@@ -1994,28 +2018,29 @@
       return new THREE.TorusGeometry(radius, tube, 20, segs, arcLen);
     }
 
-    // High-Res Engraved Canvas Texture for 3D Code-Schichten Slabs
+    // High-Res Engraved Canvas Texture for 3D Code-Schichten Slabs (Carbon, White, Blueprint Blue)
     function drawCodeLayerCanvas(c, layer) {
       const ctx = c.getContext("2d");
-      const fg = layer.dark ? "#F7F6F2" : "#141413";
-      const muted = layer.dark ? "rgba(247,246,242,0.56)" : "rgba(20,20,19,0.52)";
-      const gold = layer.dark ? "#D1B064" : "#9A7A36";
-      const trace = layer.dark ? "rgba(209,176,100,0.22)" : "rgba(20,20,19,0.09)";
+      const fg = layer.dark ? "#FAFAFA" : "#111113";
+      const muted = layer.dark ? "rgba(250,250,250,0.62)" : "rgba(63,63,70,0.78)";
+      const accent = layer.dark ? "#38BDF8" : "#1D4ED8";
+      const accentSolid = "#1D4ED8";
+      const trace = layer.dark ? "rgba(29,78,216,0.28)" : "rgba(17,17,19,0.09)";
 
       const grad = ctx.createLinearGradient(0, 0, c.width, c.height);
       if (layer.dark) {
-        grad.addColorStop(0, "#232220");
-        grad.addColorStop(0.5, "#161615");
-        grad.addColorStop(1, "#111110");
+        grad.addColorStop(0, "#1C1C20");
+        grad.addColorStop(0.55, "#141416");
+        grad.addColorStop(1, "#0E0E10");
       } else {
         grad.addColorStop(0, "#FFFFFF");
-        grad.addColorStop(0.6, "#F8F7F2");
-        grad.addColorStop(1, "#EFEBE3");
+        grad.addColorStop(0.6, "#FAFAFA");
+        grad.addColorStop(1, "#EFEFF2");
       }
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, c.width, c.height);
 
-      // Architectural circuit grid traces
+      // Swiss Technical blueprint grid & bus traces
       ctx.strokeStyle = trace;
       ctx.lineWidth = 2;
       for (let i = 1; i < 6; i++) {
@@ -2026,44 +2051,44 @@
         ctx.stroke();
       }
       ctx.beginPath();
-      ctx.moveTo(36, 178);
-      ctx.lineTo(c.width - 36, 178);
+      ctx.moveTo(36, 174);
+      ctx.lineTo(c.width - 36, 174);
       ctx.stroke();
 
-      // Hairline border + corner calibration ticks
-      ctx.strokeStyle = layer.dark ? "rgba(209,176,100,0.44)" : "rgba(20,20,19,0.16)";
+      // Hairline border + Blueprint Blue corner calibration brackets
+      ctx.strokeStyle = layer.dark ? "rgba(212,212,216,0.28)" : "rgba(17,17,19,0.14)";
       ctx.lineWidth = 3;
       ctx.strokeRect(26, 26, c.width - 52, c.height - 52);
 
-      ctx.strokeStyle = gold;
-      ctx.lineWidth = 5;
-      const tk = 28;
+      ctx.strokeStyle = accentSolid;
+      ctx.lineWidth = 6;
+      const tk = 30;
       ctx.beginPath();
       ctx.moveTo(26, 26 + tk); ctx.lineTo(26, 26); ctx.lineTo(26 + tk, 26);
       ctx.moveTo(c.width - 26 - tk, c.height - 26); ctx.lineTo(c.width - 26, c.height - 26); ctx.lineTo(c.width - 26, c.height - 26 - tk);
       ctx.stroke();
 
-      // Index + Layer Title
-      ctx.fillStyle = gold;
-      ctx.font = '500 42px "JetBrains Mono", ui-monospace, monospace';
+      // Index + Layer Title (JetBrains Mono + Plus Jakarta Sans, zero serifs)
+      ctx.fillStyle = accent;
+      ctx.font = '500 38px "JetBrains Mono", ui-monospace, monospace';
       ctx.textBaseline = "top";
       ctx.textAlign = "left";
-      ctx.fillText(`LAYER ${layer.code}`, 64, 62);
+      ctx.fillText(`LAYER ${layer.code} // SYS`, 64, 62);
 
       ctx.fillStyle = fg;
-      ctx.font = '400 108px "Instrument Serif", Georgia, serif';
-      ctx.fillText(layer.title, 62, 224);
+      ctx.font = '600 72px "Plus Jakarta Sans", -apple-system, sans-serif';
+      ctx.fillText(layer.title, 62, 228);
 
       // Tech Stack Line
       ctx.fillStyle = muted;
-      ctx.font = '500 32px "JetBrains Mono", ui-monospace, monospace';
-      ctx.fillText(layer.sub, 64, 396);
+      ctx.font = '500 30px "JetBrains Mono", ui-monospace, monospace';
+      ctx.fillText(layer.sub, 64, 386);
 
-      // Precision node dots
-      ctx.fillStyle = gold;
+      // Precision telemetry node dots
       for (let i = 0; i < 4; i++) {
+        ctx.fillStyle = i === 0 ? accentSolid : (i === 1 ? "#0284C7" : (layer.dark ? "#52525B" : "#D4D4D8"));
         ctx.beginPath();
-        ctx.arc(c.width - 78 - i * 32, 84, i === 0 ? 7 : 4, 0, Math.PI * 2);
+        ctx.arc(c.width - 78 - i * 32, 82, i === 0 ? 7 : 4.5, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -2093,10 +2118,10 @@
       c.height = 256;
       const ctx = c.getContext("2d");
       const grad = ctx.createRadialGradient(128, 128, 6, 128, 128, 120);
-      grad.addColorStop(0, "rgba(20, 19, 17, 0.22)");
-      grad.addColorStop(0.42, "rgba(20, 19, 17, 0.10)");
-      grad.addColorStop(0.75, "rgba(20, 19, 17, 0.025)");
-      grad.addColorStop(1, "rgba(20, 19, 17, 0)");
+      grad.addColorStop(0, "rgba(17, 17, 19, 0.22)");
+      grad.addColorStop(0.42, "rgba(17, 17, 19, 0.10)");
+      grad.addColorStop(0.75, "rgba(17, 17, 19, 0.025)");
+      grad.addColorStop(1, "rgba(17, 17, 19, 0)");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 256, 256);
       const tex = new THREE.CanvasTexture(c);
@@ -2105,10 +2130,10 @@
     }
 
     function addStudioLights(THREE, scene, shadowRes, floorY = -2.25) {
-      const hemi = new THREE.HemisphereLight(0xFFFFFF, 0xE6E1D6, 0.9);
+      const hemi = new THREE.HemisphereLight(0xFFFFFF, 0xE4E4E8, 0.92);
       scene.add(hemi);
 
-      const key = new THREE.DirectionalLight(0xFFFDF8, 1.55);
+      const key = new THREE.DirectionalLight(0xFFFFFF, 1.55);
       key.position.set(5.2, 9.5, 6.0);
       key.castShadow = true;
       key.shadow.mapSize.set(shadowRes, shadowRes);
@@ -2124,17 +2149,17 @@
       key.shadow.radius = 3.8;
       scene.add(key);
 
-      const rim = new THREE.DirectionalLight(0xE8ECFA, 0.56);
+      const rim = new THREE.DirectionalLight(0xDBEAFE, 0.62);
       rim.position.set(-7.0, 4.2, -5.0);
       scene.add(rim);
 
-      const warm = new THREE.DirectionalLight(0xEAD5A6, 0.42);
-      warm.position.set(4.5, -2.0, -4.5);
-      scene.add(warm);
+      const coolFill = new THREE.DirectionalLight(0xBAE6FD, 0.42);
+      coolFill.position.set(4.5, -2.0, -4.5);
+      scene.add(coolFill);
 
       const shadowFloor = new THREE.Mesh(
         new THREE.PlaneGeometry(24, 24),
-        new THREE.ShadowMaterial({ opacity: 0.135, color: 0x161411 })
+        new THREE.ShadowMaterial({ opacity: 0.13, color: 0x111113 })
       );
       shadowFloor.rotation.x = -Math.PI / 2;
       shadowFloor.position.y = floorY;
@@ -2178,29 +2203,32 @@
       const shadowRes = isMobile ? 768 : 1536;
       const aoTex = createContactShadowTexture(THREE);
 
-      // Shared Curated Gallery Materials (Studio-Weiß, Carbon-Tinte, Mattgold, Frosted Quartz)
+      // Shared Swiss Technical Editorial Materials:
+      // Matte White, Brushed Aluminum, Carbon Matte, Frosted Glass, Anodized Blueprint Blue
       const mats = {
-        porcelain: new THREE.MeshStandardMaterial({
-          color: 0xF6F5F0, roughness: 0.36, metalness: 0.04, envMapIntensity: 0.88
+        white: new THREE.MeshStandardMaterial({
+          color: 0xFAFAFA, roughness: 0.42, metalness: 0.04, envMapIntensity: 0.88
         }),
-        stone: new THREE.MeshStandardMaterial({
-          color: 0xE8E4DA, roughness: 0.48, metalness: 0.05, envMapIntensity: 0.78
+        aluminum: new THREE.MeshStandardMaterial({
+          color: 0xD4D4D8, metalness: 0.72, roughness: 0.28, envMapIntensity: 1.24
         }),
-        ink: new THREE.MeshStandardMaterial({
-          color: 0x181817, roughness: 0.32, metalness: 0.24, envMapIntensity: 1.08
+        carbon: new THREE.MeshStandardMaterial({
+          color: 0x141416, metalness: 0.25, roughness: 0.34, envMapIntensity: 1.08
         }),
-        inkDeep: new THREE.MeshStandardMaterial({
-          color: 0x111110, roughness: 0.26, metalness: 0.32, envMapIntensity: 1.15
+        glass: new THREE.MeshPhysicalMaterial({
+          color: 0xE2E8F0, roughness: 0.14, metalness: 0.06,
+          transparent: true, opacity: 0.48, clearcoat: 1.0, clearcoatRoughness: 0.12, envMapIntensity: 1.25
         }),
-        gold: new THREE.MeshStandardMaterial({
-          color: 0xC4A355, roughness: 0.25, metalness: 0.90, envMapIntensity: 1.38
+        blueprint: new THREE.MeshStandardMaterial({
+          color: 0x1D4ED8, metalness: 0.65, roughness: 0.24, envMapIntensity: 1.32
         }),
-        goldSoft: new THREE.MeshStandardMaterial({
-          color: 0xB08E44, roughness: 0.34, metalness: 0.84, envMapIntensity: 1.2
+        blueprintGlow: new THREE.MeshStandardMaterial({
+          color: 0x1D4ED8, metalness: 0.65, roughness: 0.24,
+          emissive: 0x1D4ED8, emissiveIntensity: 0.48, envMapIntensity: 1.38
         }),
-        quartz: new THREE.MeshPhysicalMaterial({
-          color: 0xE8E2D4, roughness: 0.14, metalness: 0.08,
-          transparent: true, opacity: 0.54, clearcoat: 1.0, clearcoatRoughness: 0.12, envMapIntensity: 1.25
+        cyan: new THREE.MeshStandardMaterial({
+          color: 0x0284C7, metalness: 0.58, roughness: 0.26,
+          emissive: 0x0284C7, emissiveIntensity: 0.28, envMapIntensity: 1.22
         })
       };
 
@@ -2215,7 +2243,10 @@
       };
 
       /* =======================================================================
-         SCENE 01 — DIE IDENTITÄTS-SKULPTUR (DATEN · CODE · DESIGN ASSEMBLY)
+         SCENE 01 — SPATIAL & DATA ARCHITECTURE ASSEMBLY
+         Decentralized geodata tiles, data-node cubes, 4 aluminum bus rods &
+         coordinate ring assembling into a closed 3-layer database & system
+         architecture with a glowing Blueprint-Blue core.
          ======================================================================= */
       const heroScene = new THREE.Scene();
       heroScene.environment = envTexture;
@@ -2227,116 +2258,172 @@
       const heroAO = makeAO(4.6, -2.345);
       heroScene.add(heroAO);
 
-      // --- MODULE A: CODE (Obsidian Plinth + Slotted Logic Plates + 4 Gold Bus Rods) ---
-      const heroCodeBase = enableShadows(new THREE.Group());
-      const hPlinth = new THREE.Mesh(createBeveledDisc(THREE, 1.28, 0.32, 0.04), mats.ink);
-      const hPlinthRing = new THREE.Mesh(createMachinedRing(THREE, 1.22, 1.34, 0.065, 0.014), mats.gold);
-      hPlinthRing.position.y = 0.07;
-      heroCodeBase.add(hPlinth, hPlinthRing);
-      heroRoot.add(heroCodeBase);
+      // Subtle Blueprint-Blue point light radiating from assembled core
+      const heroCoreLight = new THREE.PointLight(0x1D4ED8, 0.4, 5.5, 2);
+      heroCoreLight.position.set(0, 0.05, 0);
+      heroRoot.add(heroCoreLight);
 
-      const heroLogicPlates = [];
-      const plateGeo = createRoundedSlab(THREE, 1.48, 1.48, 0.11, 0.24);
-      plateGeo.rotateX(-Math.PI / 2);
-      const plateRimGeo = createMachinedRing(THREE, 0.52, 0.60, 0.04, 0.01, 48);
-      for (let i = 0; i < 3; i++) {
+      // --- 3-LAYER DATABASE & SYSTEM ARCHITECTURE STACK ---
+      // Layer 0: Storage / PostGIS Base (Carbon + Brushed Aluminum Frame)
+      // Layer 1: Schema / Logic Middle (Matte White + Blueprint Bus Ring)
+      // Layer 2: Spatial / API Top (Frosted Glass + Brushed Aluminum Rim)
+      const heroArchLayers = [];
+      const archSlabGeo = createRoundedSlab(THREE, 1.88, 1.88, 0.14, 0.10);
+      archSlabGeo.rotateX(-Math.PI / 2);
+      const archTrimGeo = createRoundedSlab(THREE, 1.94, 1.94, 0.042, 0.11);
+      archTrimGeo.rotateX(-Math.PI / 2);
+      const archRingGeo = createMachinedRing(THREE, 0.56, 0.66, 0.045, 0.01, 48);
+
+      const archLayerSpecs = [
+        {
+          y: -0.78,
+          slabMat: mats.carbon,
+          trimMat: mats.aluminum,
+          ringMat: mats.blueprint,
+          expPos: new THREE.Vector3(-0.72, -1.52, 0.46),
+          expRot: new THREE.Euler(0.18, -0.42, -0.14),
+          castShadow: true
+        },
+        {
+          y: 0.02,
+          slabMat: mats.white,
+          trimMat: mats.carbon,
+          ringMat: mats.aluminum,
+          expPos: new THREE.Vector3(0.54, 0.12, -0.52),
+          expRot: new THREE.Euler(-0.16, 0.48, 0.12),
+          castShadow: true
+        },
+        {
+          y: 0.82,
+          slabMat: mats.glass,
+          trimMat: mats.aluminum,
+          ringMat: mats.blueprint,
+          expPos: new THREE.Vector3(-0.36, 1.62, 0.34),
+          expRot: new THREE.Euler(0.22, 0.35, -0.16),
+          castShadow: false
+        }
+      ];
+
+      for (let i = 0; i < archLayerSpecs.length; i++) {
+        const sp = archLayerSpecs[i];
         const g = new THREE.Group();
-        const slab = new THREE.Mesh(plateGeo, i === 1 ? mats.porcelain : mats.ink);
-        const rim = new THREE.Mesh(plateRimGeo, mats.gold);
-        rim.position.y = 0.06;
-        g.add(slab, rim);
-        enableShadows(g);
+        const slab = new THREE.Mesh(archSlabGeo, sp.slabMat);
+        const trim = new THREE.Mesh(archTrimGeo, sp.trimMat);
+        trim.position.y = -0.055;
+        const ring = new THREE.Mesh(archRingGeo, sp.ringMat);
+        ring.position.y = 0.085;
+        g.add(slab, trim, ring);
+        enableShadows(g, sp.castShadow, true);
         heroRoot.add(g);
-        heroLogicPlates.push({
-          group: g,
-          assembledY: -0.92 + i * 0.24,
-          explodedOffset: new THREE.Vector3(-1.35 + i * 0.28, -0.55 - i * 0.22, 0.65 - i * 0.45),
-          explodedRot: new THREE.Euler(0.28 - i * 0.12, i * 0.65, -0.22 + i * 0.14)
-        });
+        heroArchLayers.push({ group: g, spec: sp });
       }
 
+      // --- 4 VERTICAL BRUSHED ALUMINUM BUS RODS WITH CARBON COLLARS ---
       const heroBusRods = [];
-      const hRodGeo = new THREE.CylinderGeometry(0.025, 0.025, 2.75, 18);
-      const hCollarGeo = new THREE.CylinderGeometry(0.056, 0.056, 0.11, 18);
+      const hRodGeo = new THREE.CylinderGeometry(0.028, 0.028, 2.38, 18);
+      const hCollarGeo = new THREE.CylinderGeometry(0.062, 0.062, 0.11, 18);
+      const hCapGeo = new THREE.CylinderGeometry(0.044, 0.044, 0.06, 18);
+      const rodCorners = [
+        [-0.78, -0.78], [0.78, -0.78], [-0.78, 0.78], [0.78, 0.78]
+      ];
       for (let i = 0; i < 4; i++) {
         const g = new THREE.Group();
-        const rod = new THREE.Mesh(hRodGeo, mats.gold);
-        const c1 = new THREE.Mesh(hCollarGeo, mats.ink); c1.position.y = 0.62;
-        const c2 = new THREE.Mesh(hCollarGeo, mats.ink); c2.position.y = -0.62;
-        g.add(rod, c1, c2);
+        const rod = new THREE.Mesh(hRodGeo, mats.aluminum);
+        const cTop = new THREE.Mesh(hCollarGeo, mats.carbon); cTop.position.y = 0.82;
+        const cMid = new THREE.Mesh(hCollarGeo, mats.carbon); cMid.position.y = 0.02;
+        const cBot = new THREE.Mesh(hCollarGeo, mats.carbon); cBot.position.y = -0.78;
+        const capT = new THREE.Mesh(hCapGeo, mats.blueprint); capT.position.y = 1.20;
+        const capB = new THREE.Mesh(hCapGeo, mats.blueprint); capB.position.y = -1.20;
+        g.add(rod, cTop, cMid, cBot, capT, capB);
         enableShadows(g);
         heroRoot.add(g);
         heroBusRods.push({
           group: g,
-          angle: (i / 4) * Math.PI * 2 + Math.PI / 4
+          ax: rodCorners[i][0],
+          az: rodCorners[i][1],
+          angle: Math.atan2(rodCorners[i][1], rodCorners[i][0])
         });
       }
 
-      // --- MODULE B: DATEN (Faceted Gold Octahedron Core + 6 Hexagonal BI Prisms + Quartz Halo) ---
-      const heroDataCore = enableShadows(new THREE.Group());
-      const coreOcta = new THREE.Mesh(new THREE.OctahedronGeometry(0.46, 0), mats.gold);
-      const coreInnerRing = new THREE.Mesh(createMachinedRing(THREE, 0.56, 0.65, 0.055, 0.012), mats.ink);
-      coreInnerRing.rotation.x = Math.PI / 3;
-      heroDataCore.add(coreOcta, coreInnerRing);
-      heroRoot.add(heroDataCore);
-
-      const heroDataPrisms = [];
-      const hexPrismGeo = new THREE.CylinderGeometry(0.145, 0.145, 0.62, 6);
-      const hexCapGeo = new THREE.CylinderGeometry(0.15, 0.15, 0.045, 6);
+      // --- DECENTRALIZED 3D GEODATA TILES (6 STEPPED ARCHITECTURAL TILES) ---
+      const heroGeoTiles = [];
+      const tileBaseGeo = createRoundedSlab(THREE, 0.56, 0.56, 0.08, 0.04);
+      tileBaseGeo.rotateX(-Math.PI / 2);
+      const tileStepGeo = createRoundedSlab(THREE, 0.34, 0.34, 0.06, 0.03);
+      tileStepGeo.rotateX(-Math.PI / 2);
       for (let i = 0; i < 6; i++) {
         const g = new THREE.Group();
-        const col = new THREE.Mesh(hexPrismGeo, i % 2 === 0 ? mats.porcelain : mats.stone);
-        const cap = new THREE.Mesh(hexCapGeo, mats.gold);
-        cap.position.y = 0.32;
-        g.add(col, cap);
+        const baseMat = i % 3 === 0 ? mats.white : (i % 3 === 1 ? mats.aluminum : mats.carbon);
+        const stepMat = i % 2 === 0 ? mats.aluminum : mats.blueprint;
+        const tBase = new THREE.Mesh(tileBaseGeo, baseMat);
+        const tStep = new THREE.Mesh(tileStepGeo, stepMat);
+        tStep.position.set(0.04 * (i % 2 === 0 ? 1 : -1), 0.065, -0.03);
+        g.add(tBase, tStep);
         enableShadows(g);
         heroRoot.add(g);
-        const ang = (i / 6) * Math.PI * 2;
-        heroDataPrisms.push({
+
+        const ang = (i / 6) * Math.PI * 2 + Math.PI / 6;
+        const dockY = i % 2 === 0 ? 0.42 : -0.38;
+        heroGeoTiles.push({
           group: g,
           angle: ang,
-          heightScale: 0.72 + (i % 3) * 0.24
+          dockR: 1.02,
+          dockY,
+          expR: 2.35 + (i % 2) * 0.35,
+          expY: (i - 2.5) * 0.52,
+          expTilt: new THREE.Euler(0.42 * Math.cos(ang), ang * 0.7, 0.36 * Math.sin(ang))
         });
       }
 
-      const heroQuartzHalo = enableShadows(
-        new THREE.Mesh(createMachinedRing(THREE, 0.88, 1.24, 0.06, 0.014), mats.quartz),
-        false,
-        true
-      );
-      heroRoot.add(heroQuartzHalo);
-
-      // --- MODULE C: DESIGN (2 Sculptural Porcelain Ribbons + Gold Gimbal Ring + Crown Finial) ---
-      const heroDesignArcs = [];
-      const arcGeo = createArcRibbon(THREE, 1.14, 0.075, Math.PI * 0.82, 42);
-      for (let i = 0; i < 2; i++) {
-        const mesh = enableShadows(new THREE.Mesh(arcGeo, i === 0 ? mats.porcelain : mats.goldSoft));
+      // --- 8 DATA-NODE CUBES (DECENTRALIZED -> LOCKED INTO ARCHITECTURE) ---
+      const heroNodeCubes = [];
+      const nodeGeo = createRoundedSlab(THREE, 0.19, 0.19, 0.19, 0.025);
+      for (let i = 0; i < 8; i++) {
+        const mat = i % 4 === 0 ? mats.blueprint : (i % 2 === 0 ? mats.carbon : mats.aluminum);
+        const mesh = enableShadows(new THREE.Mesh(nodeGeo, mat));
         heroRoot.add(mesh);
-        heroDesignArcs.push(mesh);
+        const layerSign = i < 4 ? 1 : -1;
+        const cIdx = i % 4;
+        const [cx, cz] = rodCorners[cIdx];
+        heroNodeCubes.push({
+          mesh,
+          dockPos: new THREE.Vector3(cx * 0.52, layerSign * 0.42, cz * 0.52),
+          expPos: new THREE.Vector3(cx * 2.55, layerSign * (1.25 + (cIdx % 2) * 0.55), cz * 2.45),
+          seed: i * 1.17
+        });
       }
 
-      const heroGoldGimbal = enableShadows(
-        new THREE.Mesh(createMachinedRing(THREE, 1.06, 1.32, 0.068, 0.014), mats.gold)
-      );
-      heroRoot.add(heroGoldGimbal);
+      // --- CALIBRATED COORDINATE RING (CARBON + ALUMINUM + 4 BLUEPRINT TICKS) ---
+      const heroCoordRing = new THREE.Group();
+      const coordOuter = enableShadows(new THREE.Mesh(createMachinedRing(THREE, 1.38, 1.52, 0.052, 0.012, 72), mats.carbon));
+      const coordInner = enableShadows(new THREE.Mesh(createMachinedRing(THREE, 1.28, 1.36, 0.036, 0.008, 72), mats.aluminum));
+      heroCoordRing.add(coordOuter, coordInner);
+      const tickGeo = new THREE.BoxGeometry(0.16, 0.056, 0.036);
+      for (let i = 0; i < 4; i++) {
+        const ang = (i / 4) * Math.PI * 2;
+        const tk = enableShadows(new THREE.Mesh(tickGeo, i === 0 ? mats.blueprint : mats.aluminum));
+        tk.position.set(Math.cos(ang) * 1.54, 0, Math.sin(ang) * 1.54);
+        tk.rotation.y = -ang;
+        heroCoordRing.add(tk);
+      }
+      heroRoot.add(heroCoordRing);
 
-      const heroCrown = enableShadows(new THREE.Group());
-      const crBot = new THREE.Mesh(createBeveledDisc(THREE, 0.88, 0.18, 0.03), mats.porcelain);
-      const crMid = new THREE.Mesh(createBeveledDisc(THREE, 0.60, 0.14, 0.025), mats.ink);
-      crMid.position.y = 0.15;
-      const crTop = new THREE.Mesh(createMachinedRing(THREE, 0.20, 0.38, 0.065, 0.012), mats.gold);
-      crTop.position.y = 0.24;
-      heroCrown.add(crBot, crMid, crTop);
-      heroRoot.add(heroCrown);
+      // --- GLOWING ANODIZED BLUEPRINT-BLUE SYSTEM CORE ---
+      const heroDataCore = enableShadows(new THREE.Group());
+      const coreOcta = new THREE.Mesh(new THREE.OctahedronGeometry(0.40, 0), mats.blueprintGlow);
+      const coreHalo = new THREE.Mesh(createMachinedRing(THREE, 0.48, 0.55, 0.042, 0.01, 48), mats.cyan);
+      coreHalo.rotation.x = Math.PI / 3;
+      heroDataCore.add(coreOcta, coreHalo);
+      heroRoot.add(heroDataCore);
 
-      // Subtle floating gold data motes inside Hero
+      // Subtle cool Blueprint-Blue telemetry data motes inside Hero
       const moteCount = isMobile ? 48 : 88;
       const motePos = new Float32Array(moteCount * 3);
       const moteSeeds = new Float32Array(moteCount * 3);
       for (let i = 0; i < moteCount; i++) {
-        const r = 1.7 + Math.random() * 3.8;
+        const r = 1.8 + Math.random() * 3.6;
         const th = Math.random() * Math.PI * 2;
-        const y = (Math.random() - 0.5) * 4.8;
+        const y = (Math.random() - 0.5) * 4.6;
         moteSeeds[i * 3] = th;
         moteSeeds[i * 3 + 1] = r;
         moteSeeds[i * 3 + 2] = y;
@@ -2347,7 +2434,7 @@
       const heroMotesGeo = new THREE.BufferGeometry();
       heroMotesGeo.setAttribute("position", new THREE.BufferAttribute(motePos, 3));
       const heroMotesMat = new THREE.PointsMaterial({
-        color: 0x9A7A36, size: isMobile ? 0.035 : 0.03, transparent: true, opacity: 0.36, depthWrite: false
+        color: 0x1D4ED8, size: isMobile ? 0.034 : 0.028, transparent: true, opacity: 0.34, depthWrite: false
       });
       const heroMotes = new THREE.Points(heroMotesGeo, heroMotesMat);
       heroScene.add(heroMotes);
@@ -2356,132 +2443,139 @@
         const idle = prefersReducedMotion ? 0 : 1;
         const narrow = aspect < 0.85;
 
-        // Global assembly factor: 0 = exploded Triad (p=0), 1 = locked Identity Monolith (p >= 0.90)
+        // Global assembly factor: 0 = DEZENTRAL (p=0), 1 = SINGLE SOURCE locked 3-layer system (p >= 0.90)
         const assemble = smootherstep(0.03, 0.90, p);
-        const explode = 1 - assemble;
+        const lockLayers = smootherstep(0.04, 0.54, p);
+        const lockNodes = smootherstep(0.18, 0.76, p);
+        const lockFrame = smootherstep(0.38, 0.92, p);
 
-        // Staggered discipline lock-in phases
-        const lockCode = smootherstep(0.02, 0.48, p);
-        const lockData = smootherstep(0.22, 0.72, p);
-        const lockDesign = smootherstep(0.45, 0.92, p);
-
-        // Camera framing shifts sculpture gracefully away from left typography on desktop, upper-center on mobile
-        const xOff = narrow ? 0.0 : (aspect < 1.15 ? 0.82 : 1.25);
+        const xOff = narrow ? 0.0 : (aspect < 1.15 ? 0.84 : 1.28);
         const yLift = narrow ? 0.92 : 0.0;
-        const camDist = narrow ? 9.1 : (aspect < 1.15 ? 7.6 : 6.9);
+        const camDist = narrow ? 9.2 : (aspect < 1.15 ? 7.7 : 7.0);
 
-        const orbitAng = lerp(-0.38, 0.52, p);
+        const orbitAng = lerp(-0.38, 0.50, p);
         heroCam.fov = narrow ? 42 : 35;
         heroCam.aspect = aspect;
         heroCam.updateProjectionMatrix();
         heroCam.position.set(
           Math.sin(orbitAng) * camDist - xOff * 0.32 + smoothPointerX * 0.24 * idle * (narrow ? 0 : 1),
-          lerp(1.15, 0.42, assemble) - yLift * 0.42 - smoothPointerY * 0.16 * idle * (narrow ? 0 : 1),
+          lerp(1.22, 0.52, assemble) - yLift * 0.42 - smoothPointerY * 0.16 * idle * (narrow ? 0 : 1),
           Math.cos(orbitAng) * camDist
         );
         heroCam.lookAt(-xOff, -yLift * 0.58, 0);
 
-        // Root subtle breathe & slow studio rotation
-        heroRoot.rotation.y = p * Math.PI * 1.15 + time * 0.14 * idle;
-        heroRoot.position.y = lerp(0.18, -0.08, assemble) + Math.sin(time * 0.95) * 0.04 * idle;
+        heroRoot.rotation.y = p * Math.PI * 1.12 + time * 0.13 * idle;
+        heroRoot.position.y = lerp(0.14, -0.06, assemble) + Math.sin(time * 0.95) * 0.035 * idle;
 
         heroAO.position.x = 0;
         const aoScale = lerp(1.42, 0.98, assemble);
         heroAO.scale.set(aoScale, aoScale, 1);
         heroAO.material.opacity = lerp(0.24, 0.72, assemble);
 
-        // 1. CODE module (Base Plinth + 3 Logic Plates + 4 Gold Bus Rods)
-        const cExp = 1 - lockCode;
-        heroCodeBase.position.set(-0.55 * cExp, lerp(-1.42, -2.08, cExp), 0.35 * cExp);
-        heroCodeBase.rotation.z = cExp * -0.14;
-
-        for (let i = 0; i < heroLogicPlates.length; i++) {
-          const pl = heroLogicPlates[i];
-          const localLock = smootherstep(0.02 + i * 0.06, 0.36 + i * 0.06, p);
+        // 1. 3-Layer Database & System Architecture slabs
+        for (let i = 0; i < heroArchLayers.length; i++) {
+          const al = heroArchLayers[i];
+          const localLock = smootherstep(0.03 + i * 0.09, 0.46 + i * 0.09, p);
           const lExp = 1 - localLock;
-          pl.group.position.set(
-            pl.explodedOffset.x * lExp,
-            lerp(pl.assembledY, pl.assembledY + pl.explodedOffset.y, lExp) + Math.sin(time * 0.9 + i) * 0.04 * lExp * idle,
-            pl.explodedOffset.z * lExp
+          al.group.position.set(
+            al.spec.expPos.x * lExp,
+            lerp(al.spec.y, al.spec.expPos.y, lExp) + Math.sin(time * 0.85 + i) * 0.035 * lExp * idle,
+            al.spec.expPos.z * lExp
           );
-          pl.group.rotation.set(
-            pl.explodedRot.x * lExp,
-            pl.explodedRot.y * lExp + i * 0.22 * localLock,
-            pl.explodedRot.z * lExp
+          al.group.rotation.set(
+            al.spec.expRot.x * lExp,
+            al.spec.expRot.y * lExp,
+            al.spec.expRot.z * lExp
           );
         }
 
+        // 2. 4 Brushed Aluminum Bus Rods clamping the 3 layers
+        const rExp = 1 - lockLayers;
         for (let i = 0; i < heroBusRods.length; i++) {
           const br = heroBusRods[i];
-          const r = lerp(0.86, 1.88, cExp);
+          const radialBoost = lerp(1.0, 2.25, rExp);
           br.group.position.set(
-            Math.cos(br.angle + cExp * 0.45) * r,
-            lerp(-0.08, (i % 2 === 0 ? 0.55 : -0.55), cExp),
-            Math.sin(br.angle + cExp * 0.45) * r
+            br.ax * radialBoost,
+            lerp(0.02, (i % 2 === 0 ? 0.65 : -0.65), rExp),
+            br.az * radialBoost
           );
-          br.group.rotation.z = cExp * (i % 2 === 0 ? 0.24 : -0.24);
+          br.group.rotation.set(
+            rExp * 0.16 * Math.sin(br.angle),
+            0,
+            rExp * -0.18 * Math.cos(br.angle)
+          );
         }
 
-        // 2. DATEN module (Gold Octahedron + 6 Hexagonal Prisms + Quartz Ring)
-        const dExp = 1 - lockData;
-        heroDataCore.position.set(
-          1.25 * dExp,
-          lerp(0.18, 0.95, dExp) + Math.sin(time * 1.25) * 0.05 * idle,
-          -0.6 * dExp
+        // 3. 6 Geodata Tiles docking cleanly around the architecture
+        const nExp = 1 - lockNodes;
+        for (let i = 0; i < heroGeoTiles.length; i++) {
+          const gt = heroGeoTiles[i];
+          const ang = gt.angle + nExp * 0.68;
+          const r = lerp(gt.dockR, gt.expR, nExp);
+          gt.group.position.set(
+            Math.cos(ang) * r,
+            lerp(gt.dockY, gt.expY, nExp) + Math.sin(time * 0.9 + i) * 0.04 * nExp * idle,
+            Math.sin(ang) * r
+          );
+          gt.group.rotation.set(
+            gt.expTilt.x * nExp,
+            -ang + gt.expTilt.y * nExp,
+            gt.expTilt.z * nExp
+          );
+          const sc = lerp(0.76, 1.0, nExp);
+          gt.group.scale.setScalar(sc);
+        }
+
+        // 4. 8 Data-Node Cubes migrating into the internal architecture slots
+        for (let i = 0; i < heroNodeCubes.length; i++) {
+          const nc = heroNodeCubes[i];
+          nc.mesh.position.set(
+            lerp(nc.dockPos.x, nc.expPos.x, nExp),
+            lerp(nc.dockPos.y, nc.expPos.y, nExp) + Math.cos(time * 1.1 + nc.seed) * 0.045 * nExp * idle,
+            lerp(nc.dockPos.z, nc.expPos.z, nExp)
+          );
+          nc.mesh.rotation.set(
+            nExp * (nc.seed + time * 0.35 * idle),
+            nExp * (nc.seed * 0.8 + time * 0.42 * idle),
+            nExp * 0.5
+          );
+        }
+
+        // 5. Coordinate Ring leveling to precise horizon
+        const fExp = 1 - lockFrame;
+        heroCoordRing.position.set(0, lerp(0.02, 0.58, fExp), 0);
+        heroCoordRing.rotation.set(
+          lerp(0.06, 0.88, fExp),
+          p * 1.65 + time * 0.16 * idle,
+          lerp(0.0, -0.34, fExp)
         );
-        heroDataCore.rotation.y = time * 0.48 * idle + p * 4.2;
-        heroDataCore.rotation.x = dExp * 0.45 + Math.sin(time * 0.6) * 0.12 * idle;
-        heroDataCore.scale.setScalar(lerp(0.95, 1.15, dExp));
+        heroCoordRing.scale.setScalar(lerp(1.0, 1.24, fExp));
 
-        for (let i = 0; i < heroDataPrisms.length; i++) {
-          const pr = heroDataPrisms[i];
-          const ang = pr.angle + dExp * 0.9 + p * 0.8;
-          const r = lerp(0.76, 1.92, dExp);
-          pr.group.position.set(
-            Math.cos(ang) * r + 0.85 * dExp,
-            lerp(0.12, 0.85 + Math.sin(i * 1.3) * 0.65, dExp) + Math.cos(time * 0.95 + i) * 0.05 * dExp * idle,
-            Math.sin(ang) * r - 0.35 * dExp
-          );
-          pr.group.scale.set(1, pr.heightScale, 1);
-          pr.group.rotation.set(dExp * 0.45 * Math.cos(ang), -ang, dExp * 0.35 * Math.sin(ang));
-        }
+        // 6. Glowing Anodized Blueprint-Blue Core activating on Single Source lock
+        heroDataCore.position.set(0, 0.02 + Math.sin(time * 1.3) * 0.035 * idle, 0);
+        heroDataCore.rotation.y = time * 0.52 * idle + p * 4.4;
+        heroDataCore.rotation.x = fExp * 0.35 + Math.sin(time * 0.65) * 0.1 * idle;
+        heroDataCore.scale.setScalar(lerp(0.78, 1.06, assemble));
+        heroCoreLight.intensity = lerp(0.35, 2.2, assemble);
 
-        heroQuartzHalo.position.set(0.65 * dExp, lerp(0.68, 1.28, dExp), 0.45 * dExp);
-        heroQuartzHalo.rotation.x = lerp(0.0, 0.65, dExp);
-        heroQuartzHalo.rotation.z = lerp(0.0, -0.42, dExp) + p * 1.4;
-
-        // 3. DESIGN module (2 Porcelain/Gold Arcs + Gimbal Ring + Crown)
-        const dsExp = 1 - lockDesign;
-        heroDesignArcs[0].position.set(-0.75 * dsExp, lerp(0.28, 1.35, dsExp), 0.72 * dsExp);
-        heroDesignArcs[0].rotation.set(Math.PI * 0.5 + dsExp * 0.62, dsExp * 1.2, p * 1.2);
-
-        heroDesignArcs[1].position.set(0.82 * dsExp, lerp(-0.18, -1.05, dsExp), -0.68 * dsExp);
-        heroDesignArcs[1].rotation.set(Math.PI * 0.5 - dsExp * 0.58, Math.PI + dsExp * 1.1, -p * 1.1);
-
-        heroGoldGimbal.position.set(0, lerp(0.18, 0.68, dsExp), 0);
-        heroGoldGimbal.rotation.x = lerp(0.14, 0.95, dsExp);
-        heroGoldGimbal.rotation.y = p * 2.8 + time * 0.22 * idle;
-
-        heroCrown.position.set(0, lerp(1.22, 2.38, dsExp), -0.25 * dsExp);
-        heroCrown.rotation.y = time * 0.25 * idle + p * 1.8;
-        heroCrown.rotation.z = dsExp * 0.22;
-
-        // Motes drift inward gently as sculpture assembles
+        // Motes converge gently as system reaches Single Source
         const attr = heroMotesGeo.attributes.position;
         for (let i = 0; i < moteCount; i++) {
-          const th = moteSeeds[i * 3] + time * 0.05 * idle + p * 1.2;
-          const r = moteSeeds[i * 3 + 1] * lerp(1.18, 0.88, assemble);
-          const y = moteSeeds[i * 3 + 2] + Math.sin(time * 0.45 * idle + i) * 0.16;
+          const th = moteSeeds[i * 3] + time * 0.05 * idle + p * 1.1;
+          const r = moteSeeds[i * 3 + 1] * lerp(1.16, 0.86, assemble);
+          const y = moteSeeds[i * 3 + 2] + Math.sin(time * 0.45 * idle + i) * 0.15;
           attr.array[i * 3] = Math.cos(th) * r;
           attr.array[i * 3 + 1] = y;
           attr.array[i * 3 + 2] = Math.sin(th) * r;
         }
         attr.needsUpdate = true;
-        heroMotesMat.opacity = lerp(0.42, 0.24, assemble);
+        heroMotesMat.opacity = lerp(0.40, 0.22, assemble);
       }
 
       /* =======================================================================
          SCENE 02 — DER ETL-FLUSS (EXTRACT · TRANSFORM · LOAD -> BI COLUMNS)
+         Filter Rings: Carbon, Blueprint-Blue, Frosted Glass
+         BI Columns: Matte White, Brushed Aluminum, Anodized Blueprint-Blue
          ======================================================================= */
       const etlScene = new THREE.Scene();
       etlScene.environment = envTexture;
@@ -2492,7 +2586,7 @@
       etlScene.add(etlRoot);
       etlScene.add(makeAO(4.2, -1.775));
 
-      // Curved Pipeline Spline (Left Raw Intake -> Center Turbines -> Right BI Output)
+      // Curved Pipeline Spline (Left Raw Intake -> Center Filter Rings -> Right BI Output)
       const pipeCurve = new THREE.CatmullRomCurve3([
         new THREE.Vector3(-2.35,  0.82,  0.42),
         new THREE.Vector3(-1.35,  0.34,  0.12),
@@ -2502,16 +2596,16 @@
       ]);
       const pipeTube = new THREE.Mesh(
         new THREE.TubeGeometry(pipeCurve, 56, 0.018, 12, false),
-        mats.goldSoft
+        mats.cyan
       );
       etlRoot.add(pipeTube);
 
-      // 3 Precision Transformation Aperture Rings (Extract / Transform / Load)
+      // 3 Precision Transformation Filter Rings: Carbon, Blueprint-Blue, Frosted Glass
       const etlRings = [];
       const ringSpecs = [
-        { x: -0.78, rIn: 0.58, rOut: 0.74, mat: mats.ink },
-        { x: -0.16, rIn: 0.66, rOut: 0.84, mat: mats.gold },
-        { x:  0.44, rIn: 0.54, rOut: 0.70, mat: mats.quartz }
+        { x: -0.78, rIn: 0.58, rOut: 0.74, mat: mats.carbon },
+        { x: -0.16, rIn: 0.66, rOut: 0.84, mat: mats.blueprint },
+        { x:  0.44, rIn: 0.54, rOut: 0.70, mat: mats.glass }
       ];
       for (let i = 0; i < ringSpecs.length; i++) {
         const sp = ringSpecs[i];
@@ -2533,10 +2627,11 @@
         new THREE.OctahedronGeometry(0.14, 0),
         new THREE.CylinderGeometry(0.11, 0.11, 0.22, 6)
       ];
+      const tokMats = [mats.carbon, mats.blueprint, mats.white, mats.cyan];
       for (let i = 0; i < 12; i++) {
         const mesh = enableShadows(new THREE.Mesh(
           tokGeos[i % 3],
-          i % 3 === 0 ? mats.ink : (i % 3 === 1 ? mats.gold : mats.porcelain)
+          tokMats[i % tokMats.length]
         ));
         etlRoot.add(mesh);
         rawTokens.push({
@@ -2547,12 +2642,12 @@
         });
       }
 
-      // Output BI Analytical Plinth + 7 Ascending Porcelain & Matte-Gold Columns
+      // Output BI Analytical Plinth + 7 Ascending Columns (White, Aluminum, Blueprint-Blue)
       const biGroup = new THREE.Group();
       biGroup.position.set(1.52, -1.05, 0);
       etlRoot.add(biGroup);
 
-      const biPlinth = enableShadows(new THREE.Mesh(createRoundedSlab(THREE, 1.92, 0.88, 0.14, 0.08), mats.ink));
+      const biPlinth = enableShadows(new THREE.Mesh(createRoundedSlab(THREE, 1.92, 0.88, 0.14, 0.08), mats.carbon));
       biPlinth.rotation.x = -Math.PI / 2;
       biGroup.add(biPlinth);
 
@@ -2564,17 +2659,19 @@
 
       for (let i = 0; i < barTargets.length; i++) {
         const g = new THREE.Group();
-        const isGold = i === 3 || i === 6;
-        const bar = enableShadows(new THREE.Mesh(barGeo, isGold ? mats.gold : (i % 2 === 0 ? mats.porcelain : mats.stone)));
-        const cap = new THREE.Mesh(barCapGeo, isGold ? mats.ink : mats.gold);
+        const isBlue = i === 3 || i === 6;
+        const barMat = isBlue ? mats.blueprint : (i % 2 === 0 ? mats.white : mats.aluminum);
+        const capMat = isBlue ? mats.cyan : (i % 2 === 0 ? mats.carbon : mats.blueprint);
+        const bar = enableShadows(new THREE.Mesh(barGeo, barMat));
+        const cap = new THREE.Mesh(barCapGeo, capMat);
         g.add(bar, cap);
         g.position.set((i - 3) * 0.24, 0.07, 0);
         biGroup.add(g);
         biBars.push({ group: g, bar, cap, targetH: barTargets[i] });
       }
 
-      // Golden BI Trend Indicator Orb floating over tallest column
-      const biBeacon = enableShadows(new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), mats.gold));
+      // Blueprint-Blue BI Trend Indicator Octahedron floating over tallest column
+      const biBeacon = enableShadows(new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), mats.blueprintGlow));
       biGroup.add(biBeacon);
 
       const tmpVec = new THREE.Vector3();
@@ -2606,14 +2703,12 @@
           r.scale.setScalar(pulse);
         }
 
-        // Scrub raw tokens along spline (100% reversible!)
+        // Scrub raw tokens along spline (100% reversible)
         for (let i = 0; i < rawTokens.length; i++) {
           const tk = rawTokens[i];
-          // Map scroll progress p directly onto pipeline traversal
           const u = clamp(p * 1.35 - tk.phase * 0.55 + 0.18, 0, 1);
           pipeCurve.getPointAt(u, tmpVec);
 
-          // Raw chaos narrows cleanly into laminar alignment after center ring (u > 0.52)
           const chaos = 1 - smoothstep(0.32, 0.72, u);
           const spin = u * 8.0 + tk.angOff + time * 0.55 * idle;
           tk.mesh.position.set(
@@ -2622,7 +2717,6 @@
             tmpVec.z + Math.cos(spin) * tk.radial * chaos
           );
           tk.mesh.rotation.set(spin * 0.6, spin * 0.8, spin * 0.4);
-          // Fade scale gently as tokens dissolve into BI warehouse columns
           const visScale = smoothstep(0.0, 0.12, u) * (1 - smoothstep(0.86, 1.0, u));
           tk.mesh.scale.setScalar(Math.max(0.001, visScale));
         }
@@ -2643,6 +2737,7 @@
 
       /* =======================================================================
          SCENE 03 — DIE CODE-SCHICHTEN (4 ENGRAVED ARCHITECTURAL STRATA SLABS)
+         Carbon, Matte White, Brushed Aluminum & Blueprint-Blue Data Bus
          ======================================================================= */
       const codeScene = new THREE.Scene();
       codeScene.environment = envTexture;
@@ -2654,7 +2749,7 @@
       codeScene.add(makeAO(4.2, -2.075));
 
       const codeSlabs = [];
-      const cSlabW = 2.62;
+      const cSlabW = 2.66;
       const cSlabD = 1.38;
       const cSlabH = 0.14;
       const cBodyGeo = createRoundedSlab(THREE, cSlabW, cSlabD, cSlabH, 0.07);
@@ -2665,9 +2760,9 @@
         const layer = CODE_LAYERS[i];
         const g = new THREE.Group();
 
-        const body = new THREE.Mesh(cBodyGeo, layer.dark ? mats.ink : mats.porcelain);
+        const body = new THREE.Mesh(cBodyGeo, layer.dark ? mats.carbon : mats.white);
         body.rotation.x = -Math.PI / 2;
-        const trim = new THREE.Mesh(cTrimGeo, mats.gold);
+        const trim = new THREE.Mesh(cTrimGeo, layer.dark ? mats.blueprint : mats.aluminum);
         trim.rotation.x = -Math.PI / 2;
         trim.position.y = -0.015;
 
@@ -2675,7 +2770,7 @@
         const faceMat = new THREE.MeshStandardMaterial({
           map: tex,
           roughness: layer.dark ? 0.34 : 0.42,
-          metalness: layer.dark ? 0.12 : 0.04,
+          metalness: layer.dark ? 0.14 : 0.04,
           envMapIntensity: 0.72
         });
         const topFace = new THREE.Mesh(cFaceGeo, faceMat);
@@ -2689,23 +2784,24 @@
         codeSlabs.push({ group: g, focusLerp: i === 0 ? 1 : 0 });
       }
 
-      // 4 Vertical Golden Data-Bus Pillars + 12 Gliding Micro-Pulses
+      // 4 Vertical Data-Bus Pillars (Aluminum / Carbon) + 12 Gliding Blueprint-Blue & Cyan Data Pulses
       const busPillars = [];
-      const busGeo = new THREE.CylinderGeometry(0.018, 0.018, 2.95, 14);
+      const busGeo = new THREE.CylinderGeometry(0.019, 0.019, 2.95, 14);
       const busOffsets = [
         [-1.08, -0.48], [1.08, -0.48], [-1.08, 0.48], [1.08, 0.48]
       ];
-      for (const [bx, bz] of busOffsets) {
-        const rod = new THREE.Mesh(busGeo, mats.gold);
+      for (let i = 0; i < busOffsets.length; i++) {
+        const [bx, bz] = busOffsets[i];
+        const rod = new THREE.Mesh(busGeo, i % 2 === 0 ? mats.aluminum : mats.blueprint);
         rod.position.set(bx, 0, bz);
         codeRoot.add(rod);
         busPillars.push(rod);
       }
 
       const busPulses = [];
-      const pulseGeo = new THREE.SphereGeometry(0.045, 12, 12);
+      const pulseGeo = new THREE.SphereGeometry(0.046, 12, 12);
       for (let i = 0; i < 12; i++) {
-        const pMesh = new THREE.Mesh(pulseGeo, mats.gold);
+        const pMesh = new THREE.Mesh(pulseGeo, i % 3 === 0 ? mats.cyan : mats.blueprintGlow);
         codeRoot.add(pMesh);
         busPulses.push({
           mesh: pMesh,
@@ -2738,7 +2834,7 @@
           const targetF = activeLayer === i ? 1 : 0;
           sl.focusLerp += (targetF - sl.focusLerp) * Math.min(1, dt * 7.5);
 
-          // Top = layer 0 (Data & DB), descending to layer 3 (Workflow & Geo)
+          // Top = layer 0 (Data & Datenbanken), descending to layer 3 (Workflow & Geo)
           const idxCentered = 1.5 - i;
           const gap = lerp(0.22, 0.82, explode);
           const y = idxCentered * gap + Math.sin(time * 0.85 + i) * 0.025 * explode * idle;
@@ -2766,7 +2862,9 @@
       }
 
       /* =======================================================================
-         SCENE 04 — DAS DESIGN-OBJEKT & WERKAUSWAHL (5 MORPHING SCULPTURES)
+         SCENE 04 — WERKAUSWAHL (5 REORDERED ARCHITECTURAL SCULPTURES)
+         01 Regierungspräsidium Gießen · 02 Zero-Chrome Reader · 03 RL-Breakout
+         04 Animations-Labor · 05 SONA Boutique
          ======================================================================= */
       const worksScene = new THREE.Scene();
       worksScene.environment = envTexture;
@@ -2777,42 +2875,61 @@
       worksScene.add(worksRoot);
       worksScene.add(makeAO(3.8, -1.915));
 
-      // Subtle architectural display plinth shared by all 5 works
+      // Precision architectural display plinth shared by all 5 works
       const worksPedestal = enableShadows(new THREE.Group());
-      const wpDisc = new THREE.Mesh(createBeveledDisc(THREE, 1.12, 0.16, 0.028), mats.porcelain);
-      const wpTrim = new THREE.Mesh(createMachinedRing(THREE, 1.08, 1.16, 0.045, 0.01), mats.gold);
+      const wpDisc = new THREE.Mesh(createBeveledDisc(THREE, 1.12, 0.16, 0.028), mats.white);
+      const wpTrim = new THREE.Mesh(createMachinedRing(THREE, 1.08, 1.16, 0.045, 0.01), mats.aluminum);
       wpTrim.position.y = 0.06;
-      worksPedestal.add(wpDisc, wpTrim);
+      const wpSub = new THREE.Mesh(createMachinedRing(THREE, 1.02, 1.12, 0.025, 0.008), mats.carbon);
+      wpSub.position.y = -0.075;
+      worksPedestal.add(wpDisc, wpTrim, wpSub);
       worksPedestal.position.y = -1.52;
       worksRoot.add(worksPedestal);
 
       const workGroups = [];
       const workWeights = [1, 0, 0, 0, 0];
 
-      // --- WORK 0: ANIMATIONS-LABOR (Harmonic Spring Gyroscope) ---
-      const wAnim = new THREE.Group();
-      const gRing1 = enableShadows(new THREE.Mesh(createMachinedRing(THREE, 0.96, 1.12, 0.08, 0.016), mats.gold));
-      const gRing2 = enableShadows(new THREE.Mesh(createMachinedRing(THREE, 0.68, 0.82, 0.075, 0.015), mats.ink));
-      const gRing3 = enableShadows(new THREE.Mesh(createMachinedRing(THREE, 0.42, 0.54, 0.065, 0.014), mats.porcelain));
-      const gCore = enableShadows(new THREE.Mesh(new THREE.SphereGeometry(0.24, 32, 32), mats.gold));
-      wAnim.add(gRing1, gRing2, gRing3, gCore);
-      worksRoot.add(wAnim);
-      workGroups.push(wAnim);
+      // --- WORK 0: REGIERUNGSPRÄSIDIUM GIESSEN (Topografische 3D-Höhenschichten über zentralem PostGIS-Kern) ---
+      const wGeo = new THREE.Group();
+      const geoRings = [];
+      const geoRadii = [
+        [0.86, 1.18, -0.46, mats.carbon,   true],
+        [0.64, 0.94, -0.16, mats.aluminum, true],
+        [0.44, 0.72,  0.14, mats.white,    true],
+        [0.26, 0.48,  0.44, mats.glass,    false]
+      ];
+      for (const [rIn, rOut, y0, mat, castSh] of geoRadii) {
+        const m = enableShadows(new THREE.Mesh(createMachinedRing(THREE, rIn, rOut, 0.11, 0.02, 64), mat), castSh, true);
+        m.position.y = y0;
+        wGeo.add(m);
+        geoRings.push({ mesh: m, y0 });
+      }
+      const geoAxis = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1.56, 16), mats.cyan);
+      geoAxis.position.y = 0.08;
+      const geoCore = enableShadows(new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), mats.blueprintGlow));
+      geoCore.position.y = 0.78;
+      wGeo.add(geoAxis, geoCore);
+      worksRoot.add(wGeo);
+      workGroups.push(wGeo);
 
-      // --- WORK 1: BUCH-READER (3D Architectural Folding Folio) ---
+      // --- WORK 1: ZERO-CHROME READER (3D-Faltbuch Studio-Weiß & Carbon-Schwarz) ---
       const wBook = new THREE.Group();
-      const bookSpine = enableShadows(new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 1.65, 24), mats.ink));
-      wBook.add(bookSpine);
+      const bookSpine = enableShadows(new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 1.65, 24), mats.carbon));
+      const bookSpineCapT = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.05, 24), mats.aluminum);
+      bookSpineCapT.position.y = 0.82;
+      const bookSpineCapB = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.05, 24), mats.aluminum);
+      bookSpineCapB.position.y = -0.82;
+      wBook.add(bookSpine, bookSpineCapT, bookSpineCapB);
       const bookPages = [];
-      const pageGeo = createRoundedSlab(THREE, 1.14, 1.56, 0.036, 0.025);
+      const pageGeo = createRoundedSlab(THREE, 1.14, 1.56, 0.034, 0.02);
       pageGeo.translate(0.58, 0, 0); // hinge at spine
-      const pageGoldGeo = new THREE.BoxGeometry(0.026, 1.48, 0.042);
-      pageGoldGeo.translate(1.14, 0, 0);
+      const pageEdgeGeo = new THREE.BoxGeometry(0.022, 1.48, 0.038);
+      pageEdgeGeo.translate(1.14, 0, 0);
       for (let i = 0; i < 6; i++) {
         const pg = new THREE.Group();
         const isCover = i === 0 || i === 5;
-        const leaf = enableShadows(new THREE.Mesh(pageGeo, isCover ? mats.ink : mats.porcelain));
-        const edge = new THREE.Mesh(pageGoldGeo, mats.gold);
+        const leaf = enableShadows(new THREE.Mesh(pageGeo, isCover ? mats.carbon : mats.white));
+        const edge = new THREE.Mesh(pageEdgeGeo, i === 2 ? mats.blueprint : mats.aluminum);
         pg.add(leaf, edge);
         wBook.add(pg);
         bookPages.push(pg);
@@ -2820,63 +2937,91 @@
       worksRoot.add(wBook);
       workGroups.push(wBook);
 
-      // --- WORK 2: RL-BREAKOUT (Voxel Matrix + Paddle + Golden Bounce Sphere) ---
+      // --- WORK 2: RL-BREAKOUT (3D-Voxel-Matrix mit Paddle & Blueprint-Blau-Kugel) ---
       const wRL = new THREE.Group();
       const rlBricks = [];
       const brickGeo = createRoundedSlab(THREE, 0.42, 0.16, 0.24, 0.024);
       for (let r = 0; r < 3; r++) {
         for (let c = 0; c < 4; c++) {
-          const mat = (r === 0 && (c === 1 || c === 2)) ? mats.gold : ((r + c) % 2 === 0 ? mats.ink : mats.porcelain);
+          const mat = (r === 0 && (c === 1 || c === 2))
+            ? mats.blueprint
+            : ((r + c) % 3 === 0 ? mats.carbon : ((r + c) % 3 === 1 ? mats.white : mats.aluminum));
           const b = enableShadows(new THREE.Mesh(brickGeo, mat));
           b.position.set((c - 1.5) * 0.48, 0.48 + r * 0.24, 0);
           wRL.add(b);
           rlBricks.push({ mesh: b, basePos: b.position.clone(), idx: r * 4 + c });
         }
       }
-      const rlPaddle = enableShadows(new THREE.Mesh(createRoundedSlab(THREE, 0.88, 0.11, 0.22, 0.03), mats.ink));
-      const rlPaddleTrim = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.026, 0.23), mats.gold);
+      const rlPaddle = enableShadows(new THREE.Mesh(createRoundedSlab(THREE, 0.88, 0.11, 0.22, 0.03), mats.carbon));
+      const rlPaddleTrim = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.028, 0.23), mats.aluminum);
       rlPaddleTrim.position.y = 0.05;
       rlPaddle.add(rlPaddleTrim);
       rlPaddle.position.y = -0.74;
-      const rlBall = enableShadows(new THREE.Mesh(new THREE.SphereGeometry(0.115, 24, 24), mats.gold));
+      const rlBall = enableShadows(new THREE.Mesh(new THREE.SphereGeometry(0.118, 24, 24), mats.blueprintGlow));
       wRL.add(rlPaddle, rlBall);
       worksRoot.add(wRL);
       workGroups.push(wRL);
 
-      // --- WORK 3: SONA BOUTIQUE (Editorial Luxury Vessel & Quartz Halo) ---
+      // --- WORK 3: ANIMATIONS-LABOR (3D-Feder-Gyroskop Aluminium, Carbon, Blueprint-Blau) ---
+      const wAnim = new THREE.Group();
+      const gRing1 = enableShadows(new THREE.Mesh(createMachinedRing(THREE, 0.96, 1.12, 0.08, 0.016), mats.aluminum));
+      const gRing2 = enableShadows(new THREE.Mesh(createMachinedRing(THREE, 0.68, 0.82, 0.075, 0.015), mats.carbon));
+      const gRing3 = enableShadows(new THREE.Mesh(createMachinedRing(THREE, 0.42, 0.54, 0.065, 0.014), mats.blueprint));
+      const gCore = enableShadows(new THREE.Mesh(new THREE.SphereGeometry(0.23, 32, 32), mats.blueprintGlow));
+      wAnim.add(gRing1, gRing2, gRing3, gCore);
+      worksRoot.add(wAnim);
+      workGroups.push(wAnim);
+
+      // --- WORK 4: SONA BOUTIQUE (Reduzierte architektonische Rahmen- & Raster-Skulptur) ---
       const wSona = new THREE.Group();
-      const sonaArch = enableShadows(new THREE.Mesh(createArcRibbon(THREE, 0.88, 0.11, Math.PI * 1.45, 52), mats.porcelain));
-      sonaArch.rotation.z = -Math.PI * 0.22;
-      const sonaPendant = enableShadows(new THREE.Mesh(new THREE.OctahedronGeometry(0.36, 0), mats.gold));
-      sonaPendant.scale.set(0.78, 1.38, 0.78);
-      const sonaRing = enableShadows(new THREE.Mesh(createMachinedRing(THREE, 0.96, 1.18, 0.05, 0.012), mats.quartz), false, true);
-      sonaRing.rotation.x = Math.PI * 0.36;
-      const sonaBase = enableShadows(new THREE.Mesh(createBeveledDisc(THREE, 0.52, 0.16, 0.025), mats.ink));
-      sonaBase.position.y = -0.88;
-      wSona.add(sonaArch, sonaPendant, sonaRing, sonaBase);
+      const sonaFrame = new THREE.Group();
+      const postGeo = new THREE.BoxGeometry(0.065, 1.56, 0.065);
+      const beamGeo = new THREE.BoxGeometry(1.48, 0.065, 0.065);
+      const depthGeo = new THREE.BoxGeometry(0.055, 0.055, 0.72);
+      const frameX = [-0.71, 0.71];
+      const frameZ = [-0.34, 0.34];
+      for (const fx of frameX) {
+        for (const fz of frameZ) {
+          const pMesh = enableShadows(new THREE.Mesh(postGeo, mats.carbon));
+          pMesh.position.set(fx, 0, fz);
+          sonaFrame.add(pMesh);
+        }
+      }
+      for (const fy of [-0.75, 0.75]) {
+        for (const fz of frameZ) {
+          const bMesh = enableShadows(new THREE.Mesh(beamGeo, mats.carbon));
+          bMesh.position.set(0, fy, fz);
+          sonaFrame.add(bMesh);
+        }
+        for (const fx of frameX) {
+          const dMesh = enableShadows(new THREE.Mesh(depthGeo, mats.aluminum));
+          dMesh.position.set(fx, fy, 0);
+          sonaFrame.add(dMesh);
+        }
+      }
+      // Internal Swiss architectural raster divisions (brushed aluminum)
+      const rasterV = new THREE.BoxGeometry(0.024, 1.46, 0.024);
+      const rasterH = new THREE.BoxGeometry(1.38, 0.024, 0.024);
+      for (const rx of [-0.24, 0.24]) {
+        const rv = enableShadows(new THREE.Mesh(rasterV, mats.aluminum));
+        rv.position.set(rx, 0, 0);
+        sonaFrame.add(rv);
+      }
+      for (const ry of [-0.25, 0.25]) {
+        const rh = enableShadows(new THREE.Mesh(rasterH, mats.aluminum));
+        rh.position.set(0, ry, 0);
+        sonaFrame.add(rh);
+      }
+      // Frosted-glass architectural plane & white monolithic module + single Blueprint-Blue index cube
+      const sonaPane = enableShadows(new THREE.Mesh(createRoundedSlab(THREE, 0.92, 0.96, 0.036, 0.016), mats.glass), false, true);
+      sonaPane.position.set(-0.18, 0.06, 0.14);
+      const sonaBlock = enableShadows(new THREE.Mesh(createRoundedSlab(THREE, 0.44, 0.46, 0.32, 0.02), mats.white));
+      sonaBlock.position.set(0.36, -0.46, -0.06);
+      const sonaNode = enableShadows(new THREE.Mesh(createRoundedSlab(THREE, 0.22, 0.22, 0.22, 0.02), mats.blueprint));
+      sonaNode.position.set(0.36, 0.36, 0.08);
+      wSona.add(sonaFrame, sonaPane, sonaBlock, sonaNode);
       worksRoot.add(wSona);
       workGroups.push(wSona);
-
-      // --- WORK 4: REGIERUNGSPRÄSIDIUM GIESSEN (Topographic Strata & PostGIS Core) ---
-      const wGeo = new THREE.Group();
-      const geoRings = [];
-      const geoRadii = [
-        [0.86, 1.16, -0.44, mats.ink],
-        [0.64, 0.94, -0.14, mats.porcelain],
-        [0.44, 0.72,  0.16, mats.stone],
-        [0.28, 0.50,  0.44, mats.gold]
-      ];
-      for (const [rIn, rOut, y0, mat] of geoRadii) {
-        const m = enableShadows(new THREE.Mesh(createMachinedRing(THREE, rIn, rOut, 0.11, 0.02, 64), mat));
-        m.position.y = y0;
-        wGeo.add(m);
-        geoRings.push({ mesh: m, y0 });
-      }
-      const geoCore = enableShadows(new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), mats.gold));
-      geoCore.position.y = 0.76;
-      wGeo.add(geoCore);
-      worksRoot.add(wGeo);
-      workGroups.push(wGeo);
 
       function updateWorksScene(p, time, dt, aspect) {
         const idle = prefersReducedMotion ? 0 : 1;
@@ -2906,30 +3051,32 @@
           grp.position.y = lerp(-0.55, 0.08, sc) + Math.sin(time * 0.95 + i) * 0.04 * idle;
         }
 
-        // Local kinetic choreography per work (driven by scroll + gentle spring motion)
         const localPhase = (p * 5) % 1;
 
-        // 0: Animations-Labor Gyroscope
-        if (wAnim.visible) {
-          gRing1.rotation.set(time * 0.35 * idle + p * 4.0, time * 0.25 * idle, 0.4);
-          gRing2.rotation.set(-time * 0.45 * idle - p * 3.2, 0.6, time * 0.3 * idle);
-          gRing3.rotation.set(0.8, time * 0.6 * idle + p * 5.0, -0.5);
-          gCore.position.y = Math.sin(time * 2.2 * idle + p * 8.0) * 0.12;
+        // 0: Regierungspräsidium Gießen — Topographic Strata & PostGIS Core
+        if (wGeo.visible) {
+          wGeo.rotation.y = time * 0.24 * idle + p * 2.8;
+          for (let i = 0; i < geoRings.length; i++) {
+            const gr = geoRings[i];
+            gr.mesh.position.y = gr.y0 + Math.sin(time * 1.1 * idle + i * 0.9) * 0.05;
+            gr.mesh.rotation.x = Math.sin(time * 0.5 * idle + i) * 0.07;
+          }
+          geoCore.rotation.y = -time * 0.65 * idle - p * 4.0;
         }
 
-        // 1: Buch-Reader 3D Folding Folio
+        // 1: Zero-Chrome Reader — 3D Folding Folio (White & Carbon)
         if (wBook.visible) {
           wBook.rotation.y = -0.35 + Math.sin(time * 0.45 * idle) * 0.14 + (localPhase - 0.5) * 0.4;
           wBook.rotation.x = 0.18;
           const openAmt = 0.55 + 0.45 * Math.sin(localPhase * Math.PI + time * 0.55 * idle);
           for (let i = 0; i < bookPages.length; i++) {
-            const frac = i / (bookPages.length - 1); // 0..1
+            const frac = i / (bookPages.length - 1);
             const ang = lerp(-1.35 * openAmt, 1.35 * openAmt, frac);
             bookPages[i].rotation.y = ang - Math.PI * 0.5;
           }
         }
 
-        // 2: RL-Breakout Voxel & Bounce
+        // 2: RL-Breakout — Voxel Matrix + Paddle + Blueprint-Blue Ball
         if (wRL.visible) {
           const tB = time * 1.45 * idle + p * 9.0;
           const bx = Math.sin(tB) * 0.72;
@@ -2945,28 +3092,26 @@
           wRL.rotation.y = Math.sin(time * 0.4 * idle) * 0.22;
         }
 
-        // 3: SONA Boutique Luxury Form
-        if (wSona.visible) {
-          wSona.rotation.y = time * 0.28 * idle + p * 3.2;
-          sonaPendant.rotation.y = -time * 0.55 * idle;
-          sonaPendant.position.y = Math.sin(time * 1.2 * idle) * 0.08;
-          sonaRing.rotation.z = time * 0.24 * idle + p * 2.0;
+        // 3: Animations-Labor — Harmonic Spring Gyroscope (Aluminum, Carbon, Blueprint-Blue)
+        if (wAnim.visible) {
+          gRing1.rotation.set(time * 0.35 * idle + p * 4.0, time * 0.25 * idle, 0.4);
+          gRing2.rotation.set(-time * 0.45 * idle - p * 3.2, 0.6, time * 0.3 * idle);
+          gRing3.rotation.set(0.8, time * 0.6 * idle + p * 5.0, -0.5);
+          gCore.position.y = Math.sin(time * 2.2 * idle + p * 8.0) * 0.12;
         }
 
-        // 4: RP Gießen Topographic Strata
-        if (wGeo.visible) {
-          wGeo.rotation.y = time * 0.24 * idle + p * 2.8;
-          for (let i = 0; i < geoRings.length; i++) {
-            const gr = geoRings[i];
-            gr.mesh.position.y = gr.y0 + Math.sin(time * 1.1 * idle + i * 0.9) * 0.05;
-            gr.mesh.rotation.x = Math.sin(time * 0.5 * idle + i) * 0.08;
-          }
-          geoCore.rotation.y = -time * 0.65 * idle - p * 4.0;
+        // 4: SONA Boutique — Architectural Frame & Raster Sculpture
+        if (wSona.visible) {
+          wSona.rotation.y = -0.35 + time * 0.22 * idle + p * 2.6;
+          sonaPane.position.z = 0.14 + Math.sin(time * 0.9 * idle) * 0.06;
+          sonaNode.rotation.y = -time * 0.55 * idle;
+          sonaNode.position.y = 0.36 + Math.sin(time * 1.2 * idle) * 0.05;
         }
       }
 
       /* =======================================================================
-         SCENE 05 — DAS GOLDENE SIEGEL (KONTAKT & VERFÜGBARKEIT)
+         SCENE 05 — 3D-KOORDINATEN- & KOMPASS-RING (KONTAKT & VERFÜGBARKEIT)
+         Carbon, Brushed Aluminum, Frosted Glass & Blueprint-Blue Octahedron
          ======================================================================= */
       const contactScene = new THREE.Scene();
       contactScene.environment = envTexture;
@@ -2977,11 +3122,22 @@
       contactScene.add(contactRoot);
       contactScene.add(makeAO(3.0, -1.645));
 
-      const sealOuter = enableShadows(new THREE.Mesh(createMachinedRing(THREE, 0.94, 1.10, 0.075, 0.016), mats.gold));
-      const sealMid = enableShadows(new THREE.Mesh(createMachinedRing(THREE, 0.64, 0.76, 0.06, 0.014), mats.ink));
-      const sealQuartz = enableShadows(new THREE.Mesh(createMachinedRing(THREE, 0.38, 0.58, 0.04, 0.01), mats.quartz), false, true);
-      const sealCrystal = enableShadows(new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), mats.gold));
-      contactRoot.add(sealOuter, sealMid, sealQuartz, sealCrystal);
+      const compassOuter = new THREE.Group();
+      const compassRingC = enableShadows(new THREE.Mesh(createMachinedRing(THREE, 0.96, 1.12, 0.072, 0.015), mats.carbon));
+      compassOuter.add(compassRingC);
+      const cTickGeo = new THREE.BoxGeometry(0.14, 0.076, 0.036);
+      for (let i = 0; i < 4; i++) {
+        const ang = (i / 4) * Math.PI * 2;
+        const tick = enableShadows(new THREE.Mesh(cTickGeo, i === 0 ? mats.blueprint : mats.aluminum));
+        tick.position.set(Math.cos(ang) * 1.13, 0, Math.sin(ang) * 1.13);
+        tick.rotation.y = -ang;
+        compassOuter.add(tick);
+      }
+
+      const compassAlu = enableShadows(new THREE.Mesh(createMachinedRing(THREE, 0.66, 0.80, 0.058, 0.014), mats.aluminum));
+      const compassGlass = enableShadows(new THREE.Mesh(createMachinedRing(THREE, 0.40, 0.58, 0.042, 0.01), mats.glass), false, true);
+      const compassCore = enableShadows(new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), mats.blueprintGlow));
+      contactRoot.add(compassOuter, compassAlu, compassGlass, compassCore);
 
       function updateContactScene(p, time, aspect) {
         const idle = prefersReducedMotion ? 0 : 1;
@@ -2991,17 +3147,17 @@
         contactCam.updateProjectionMatrix();
         contactCam.position.set(
           smoothPointerX * 0.18 * idle,
-          0.35 - smoothPointerY * 0.12 * idle,
+          0.38 - smoothPointerY * 0.12 * idle,
           aspect < 0.95 ? 5.1 : 4.4
         );
         contactCam.lookAt(0, 0, 0);
 
-        contactRoot.position.y = Math.sin(time * 0.9) * 0.04 * idle;
-        sealOuter.rotation.set(lerp(1.1, 0.22, settle), time * 0.18 * idle + (1 - settle) * 1.4, 0);
-        sealMid.rotation.set(lerp(-0.9, -0.18, settle), -time * 0.25 * idle, lerp(0.8, 0.1, settle));
-        sealQuartz.rotation.set(Math.PI * 0.5 * (1 - settle) + 0.12, time * 0.3 * idle, 0);
-        sealCrystal.rotation.y = time * 0.48 * idle + p * 3.0;
-        sealCrystal.rotation.x = Math.sin(time * 0.6) * 0.14 * idle;
+        contactRoot.position.y = Math.sin(time * 0.85) * 0.035 * idle;
+        compassOuter.rotation.set(lerp(1.12, 0.24, settle), time * 0.14 * idle + (1 - settle) * 1.35, 0);
+        compassAlu.rotation.set(lerp(-0.88, -0.16, settle), -time * 0.20 * idle, lerp(0.78, 0.08, settle));
+        compassGlass.rotation.set(Math.PI * 0.5 * (1 - settle) + 0.10, time * 0.24 * idle, 0);
+        compassCore.rotation.y = time * 0.42 * idle + p * 2.6;
+        compassCore.rotation.x = Math.sin(time * 0.55) * 0.12 * idle;
       }
 
       // Multi-viewport registry
