@@ -18,7 +18,7 @@
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   body{background:#000;color:#f5f1ea;font-family:"Plus Jakarta Sans",system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-  .scroll-track{height:750vh;position:relative}
+  .scroll-track{height:630vh;position:relative}
   .stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#000}
   canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 90% 70% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
@@ -196,10 +196,10 @@
       lp.laneX=(col-(cols-1)/2)*spacingX+rand(-5,5);
       lp.laneY=(row-7.5)*38+rand(-5,5);
     }
-    /* Tafel-Geometrie: offene Tafel passt auf Monitor und Handy,
-       zugeklappt ist sie halb so breit (Mitte + zwei Fluegel).
-       Jedes Partikel bekommt einen festen Platz auf der Tafelflaeche,
-       damit die Datenzeilen sich zur Flaeche verdichten koennen. */
+    /* Tafel-Geometrie: ein einziges Rechteck, passt auf Monitor und
+       Handy. Jedes Partikel bekommt einen festen Platz auf der
+       Tafelflaeche, damit die Datenzeilen sich zur Flaeche
+       verdichten koennen. */
     var openW=Math.min(W*(W<600?0.94:0.88),1180);
     var openH=Math.min(openW*(W<600?0.60:0.48),H*0.62);
     var endScale=700/800;
@@ -243,58 +243,65 @@
      feines Rauschen, weiche Kreide-Wischwolken, Vignette), damit die
      Flaeche deckend und matt wie eine echte Schultafel wirkt statt
      wie transparente Partikel-Kaestchen. */
-  var boardTextures=[];
-  function makeBoardTexture(seed){
-    var c=document.createElement("canvas");c.width=640;c.height=640;
+  var boardTexture=null;
+  function makeBoardTexture(){
+    var c=document.createElement("canvas");c.width=1024;c.height=640;
     var g=c.getContext("2d");
-    var grad=g.createLinearGradient(0,0,180,640);
-    grad.addColorStop(0,"#24543e");grad.addColorStop(0.45,"#1c4633");
-    grad.addColorStop(1,"#143628");
-    g.fillStyle=grad;g.fillRect(0,0,640,640);
-    var rnd=seed;
+    /* Sattes, mattes Tafelgruen mit ruhigem Lichtverlauf von
+       oben links (Lichtquelle) nach unten rechts. Keine
+       Wischwolken, keine Schwammspuren. */
+    var grad=g.createLinearGradient(0,0,1024,640);
+    grad.addColorStop(0,"#27573f");grad.addColorStop(0.45,"#1e4a35");
+    grad.addColorStop(1,"#153a2a");
+    g.fillStyle=grad;g.fillRect(0,0,1024,640);
+    var rnd=12345;
     function next(){rnd=(rnd*16807)%2147483647;return rnd/2147483647;}
-    /* Kreide-Wischwolken: weiche, ungleichmaessige helle Schleier */
-    for(var i=0;i<46;i++){
-      var x=next()*640,y=next()*640,r=60+next()*190;
-      var rg=g.createRadialGradient(x,y,0,x,y,r);
-      var a=0.025+next()*0.06;
-      rg.addColorStop(0,"rgba(225,240,230,"+a+")");
-      rg.addColorStop(1,"rgba(225,240,230,0)");
-      g.fillStyle=rg;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
+    /* Karo-Kreuze wie auf einer Mathe-Tafel: feine Kreidekreuze an
+       den Rasterpunkten, nur angedeutete Verbindungslinien,
+       dezent in die Flaeche eingearbeitet. */
+    var step=64;
+    g.lineWidth=1;
+    for(var gx=step;gx<1024;gx+=step){
+      g.strokeStyle="rgba(235,246,238,0.045)";
+      g.beginPath();g.moveTo(gx,0);g.lineTo(gx,640);g.stroke();
     }
-    /* Wischspuren: breite, fast unsichtbare Boegen wie vom Schwamm */
+    for(var gy=step;gy<640;gy+=step){
+      g.strokeStyle="rgba(235,246,238,0.045)";
+      g.beginPath();g.moveTo(0,gy);g.lineTo(1024,gy);g.stroke();
+    }
     g.lineCap="round";
-    for(var j=0;j<14;j++){
-      g.strokeStyle="rgba(230,244,235,"+(0.03+next()*0.045)+")";
-      g.lineWidth=18+next()*42;
-      g.beginPath();
-      var sx=next()*640,sy=next()*640;
-      g.moveTo(sx,sy);
-      g.quadraticCurveTo(sx+(next()-0.5)*420,sy+(next()-0.5)*180,
-        sx+(next()-0.5)*560,sy+(next()-0.5)*260);
-      g.stroke();
+    for(var cy=step;cy<640;cy+=step){
+      for(var cx2=step;cx2<1024;cx2+=step){
+        var jx=(next()-0.5)*2.4,jy=(next()-0.5)*2.4;
+        var arm=7+next()*2.5;
+        g.strokeStyle="rgba(238,248,240,"+(0.10+next()*0.07)+")";
+        g.lineWidth=1.8;
+        g.beginPath();
+        g.moveTo(cx2-arm+jx,cy+jy);g.lineTo(cx2+arm+jx,cy+jy);
+        g.moveTo(cx2+jx,cy-arm+jy);g.lineTo(cx2+jx,cy+arm+jy);
+        g.stroke();
+      }
     }
-    /* Feines Rauschen / Kreidestaub */
-    for(var k=0;k<5200;k++){
+    /* Feines Rauschen, sehr dezent */
+    for(var k=0;k<4200;k++){
       var light=next()>0.5;
-      g.fillStyle=light?"rgba(235,248,240,"+(next()*0.10)+")"
-                       :"rgba(4,18,12,"+(next()*0.16)+")";
-      g.fillRect(next()*640,next()*640,1.4,1.4);
+      g.fillStyle=light?"rgba(235,248,240,"+(next()*0.055)+")"
+                       :"rgba(4,18,12,"+(next()*0.09)+")";
+      g.fillRect(next()*1024,next()*640,1.3,1.3);
     }
-    /* Vignette zu den Kanten */
-    var vg=g.createRadialGradient(320,300,180,320,320,520);
-    vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,0.30)");
-    g.fillStyle=vg;g.fillRect(0,0,640,640);
+    /* Sanfte Vignette zu den Kanten */
+    var vg=g.createRadialGradient(512,300,300,512,320,760);
+    vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,0.22)");
+    g.fillStyle=vg;g.fillRect(0,0,1024,640);
     return c;
   }
-  function ensureBoardTextures(){
-    if(boardTextures.length)return;
-    boardTextures=[makeBoardTexture(12345),makeBoardTexture(67890),makeBoardTexture(24680)];
+  function ensureBoardTexture(){
+    if(!boardTexture)boardTexture=makeBoardTexture();
   }
   /* Textur perspektivisch auf ein Panel-Quad legen: schmale Streifen
      mit affiner Abbildung, damit Fluegel beim Aufklappen korrekt
      verzerrt werden statt flach gestaucht zu wirken. */
-  function drawBoardPanel(corners,tex,alpha,shade){
+  function drawBoardPanel(corners,tex,alpha){
     var strips=28;
     ctx.save();
     ctx.beginPath();
@@ -317,14 +324,20 @@
       ctx.drawImage(tex,sx,0,sw+1,tex.height,0,0,sw+1,tex.height);
     }
     ctx.setTransform(DPR,0,0,DPR,0,0);
-    if(shade<1){ /* Rueckseite / abgewandte Flaeche abdunkeln */
-      ctx.globalAlpha=alpha*(1-shade);
-      ctx.fillStyle="#04120c";
-      ctx.beginPath();
-      ctx.moveTo(corners[0][0],corners[0][1]);
-      for(var cj=1;cj<4;cj++)ctx.lineTo(corners[cj][0],corners[cj][1]);
-      ctx.closePath();ctx.fill();
-    }
+    /* Lichtverlauf ueber die Flaeche: links heller (Lichtquelle),
+       rechts sanft abfallend, damit die leichte Schraegstellung
+       raeumlich lesbar wird. */
+    var minX=Math.min(corners[0][0],corners[3][0]);
+    var maxX=Math.max(corners[1][0],corners[2][0]);
+    var lg=ctx.createLinearGradient(minX,0,maxX,0);
+    lg.addColorStop(0,"rgba(255,255,244,0.07)");
+    lg.addColorStop(0.5,"rgba(255,255,244,0)");
+    lg.addColorStop(1,"rgba(0,0,0,0.16)");
+    ctx.globalAlpha=alpha;ctx.fillStyle=lg;
+    ctx.beginPath();
+    ctx.moveTo(corners[0][0],corners[0][1]);
+    for(var cj=1;cj<4;cj++)ctx.lineTo(corners[cj][0],corners[cj][1]);
+    ctx.closePath();ctx.fill();
     ctx.restore();
     ctx.globalAlpha=1;
   }
@@ -342,11 +355,11 @@
     scrollSmooth+=(scrollTarget-scrollSmooth)*0.09;
     if(Math.abs(scrollTarget-scrollSmooth)<0.0004)scrollSmooth=scrollTarget;
     var cx=W/2,cy=H*0.46;
-    /* Strecke 750vh: Die ersten 350vh Scrollweg sind der abgenommene
+    /* Strecke 630vh: Die ersten 350vh Scrollweg sind der abgenommene
        Hero + Kamera-Uebergang (sp laeuft dort wie bisher 0-1, pro
        Scrollpixel unveraendert), danach beginnt der Tafel-Abschnitt
-       (bt 0-1). */
-    var OLD_FRAC=350/650;
+       (bt 0-1, ohne Aufklappen kuerzer als zuvor). */
+    var OLD_FRAC=350/530;
     var sp=clamp(scrollSmooth/OLD_FRAC,0,1);
     var bt=clamp((scrollSmooth-OLD_FRAC)/(1-OLD_FRAC),0,1);
     /* Scroll-Film, Phasen (sp = Scroll-Fortschritt 0-1):
@@ -381,26 +394,28 @@
     var rightX=fwdZ,rightZ=-fwdX;
 
     /* Tafel-Abschnitt (bt 0-1):
-       0.00-0.45: Strom verlangsamt sich, Reihen werden zu Zeilen,
-         Zeilen verdichten sich zur Flaeche der zugeklappten Tafel,
-         Farbe Hellblau -> Tafelgruen, Kamera faehrt langsam heran.
-       0.30-0.55: Flaeche materialisiert sich aus den Partikeln,
-         Rahmen und Scharniere treten heraus.
-       0.48-0.92: Fluegel klappen ruhig auf, Kamera faehrt zurueck,
-         bis die offene Tafel vor ihr schwebt. Danach Halten. */
-    var unfold=easeInOut(clamp((bt-0.48)/0.44,0,1));
-    var wingAngle=(176*Math.PI/180)*(1-unfold);
-    var boardDist=609-(609-575)*smooth(0,0.45,bt);
-    boardDist+=(800-boardDist)*smooth(0.48,0.92,bt);
+       0.00-0.55: Strom verlangsamt sich, Reihen werden zu Zeilen,
+         Zeilen verdichten sich zur Flaeche eines einzigen
+         Tafel-Rechtecks, Farbe Hellblau -> Tafelgruen, Kamera
+         faehrt zurueck, bis die Tafel gerahmt im Bild steht.
+       Die Tafel steht leicht schraeg im Raum (kleiner Gier- und
+       Nickwinkel) und schwebt dezent, statt flach-parallel zur
+       Kamera zu stehen. Danach Halten. Kein Aufklappen. */
+    var boardDist=609+(800-609)*smooth(0,0.55,bt);
     var boardCamZ=BOARD_Z+boardDist;
-    var surface=smooth(0.30,0.55,bt);
-    var frameIn=smooth(0.35,0.58,bt);
+    var surface=smooth(0.32,0.58,bt);
+    var frameIn=smooth(0.38,0.60,bt);
+    var tiltIn=smooth(0.1,0.6,bt);
+    var floatAmp=reduced?0:surface;
+    var boardYaw=(-0.135+Math.sin(now*0.00032)*0.012*floatAmp)*tiltIn;
+    var boardPitch=(0.045+Math.cos(now*0.00027)*0.008*floatAmp)*tiltIn;
+    var boardFloatY=reduced?0:Math.sin(now*0.00045)*7*floatAmp;
     function boardPoint(u,v){
-      var lx=u*boardHalfW,ly=v*boardHalfH,centerHalf=boardHalfW/2;
-      if(Math.abs(lx)<=centerHalf)return[lx,ly,BOARD_Z];
-      var hinge=lx<0?-centerHalf:centerHalf,dx=lx-hinge;
-      var z=BOARD_Z+(lx<0?-dx:dx)*Math.sin(wingAngle);
-      return[hinge+dx*Math.cos(wingAngle),ly,z];
+      var lx=u*boardHalfW,ly=v*boardHalfH;
+      var x=lx*Math.cos(boardYaw);
+      var z=BOARD_Z-lx*Math.sin(boardYaw);
+      var y=ly*Math.cos(boardPitch)-(z-BOARD_Z)*Math.sin(boardPitch);
+      return[x,y+boardFloatY,z];
     }
     function projectBoard(pt){
       var depth=boardCamZ-pt[2],scale=focal/depth;
@@ -422,68 +437,44 @@
     ctx.globalAlpha=(1-yawP*0.4-follow*0.2)*(1-bt*0.45);
     ctx.fillStyle=glowGrad;ctx.fillRect(0,0,W,H);
 
-    /* Tafel-Panels: deckende, texturierte Flaechen mit schmalen
-       hellen Alurahmen wie an einer echten Schul-Klapptafel.
-       Mitte zuerst, Fluegel davor (zugeklappt decken sie die Mitte,
-       beim Aufklappen schwingen sie zur Kamera und dann nach aussen).
-       Schattierung ueber den Klappwinkel: Rueckseite dunkler. */
+    /* Tafel: ein einziges deckendes Rechteck mit Karo-Kreuzen und
+       duennem, metallischem Rahmen. Keine Kreideablage, keine
+       Scharniere, keine Fluegel. */
     if(bt>0.02){
-      ensureBoardTextures();
+      ensureBoardTexture();
       /* Weicher Schatten unter der schwebenden Tafel */
-      var shC=projectBoard([0,boardHalfH+70,BOARD_Z]);
-      var shW=boardHalfW*shC[2]*1.15,shH=Math.max(14,boardHalfH*shC[2]*0.16);
+      var shC=projectBoard([0,boardHalfH+86,BOARD_Z]);
+      var shW=boardHalfW*shC[2]*1.08,shH=Math.max(12,boardHalfH*shC[2]*0.14);
       var shGrad=ctx.createRadialGradient(shC[0],shC[1],0,shC[0],shC[1],shW);
-      shGrad.addColorStop(0,"rgba(0,0,0,"+(0.55*surface)+")");
+      shGrad.addColorStop(0,"rgba(0,0,0,"+(0.5*surface)+")");
       shGrad.addColorStop(1,"rgba(0,0,0,0)");
       ctx.save();ctx.translate(shC[0],shC[1]);ctx.scale(1,shH/shW);
       ctx.translate(-shC[0],-shC[1]);ctx.fillStyle=shGrad;
       ctx.beginPath();ctx.arc(shC[0],shC[1],shW,0,Math.PI*2);ctx.fill();
       ctx.restore();
-      var panels=[[-0.5,0.5],[-1,-0.5],[0.5,1]];
-      for(var pi=0;pi<panels.length;pi++){
-        var u0=panels[pi][0],u1=panels[pi][1],isWing=pi>0;
-        var corners=[boardPoint(u0,-1),boardPoint(u1,-1),boardPoint(u1,1),boardPoint(u0,1)]
-          .map(projectBoard);
-        var front=isWing?clamp((Math.cos(wingAngle)+1)/2,0,1):1;
-        var shade=isWing?(0.45+0.55*front):1;
-        drawBoardPanel(corners,boardTextures[pi],surface,shade);
-        if(frameIn>0){
-          var fw=Math.max(3.5,corners[0][2]*11);
-          /* Alurahmen: dunkle Aussenkante, heller Metallkoerper, Glanzlinie */
-          strokeQuad(corners,fw+2,"#3d4448",frameIn);
-          strokeQuad(corners,fw,"#c3ccd1",frameIn);
-          strokeQuad(corners,Math.max(1,fw*0.32),"#eef4f6",frameIn*0.85);
-        }
-      }
-      /* Kreideablage-Leiste unter der Mitte und Scharniere an den Fugen */
+      var corners=[boardPoint(-1,-1),boardPoint(1,-1),boardPoint(1,1),boardPoint(-1,1)]
+        .map(projectBoard);
+      drawBoardPanel(corners,boardTexture,surface);
       if(frameIn>0){
-        var trayL=projectBoard([-boardHalfW/2,boardHalfH,BOARD_Z]);
-        var trayR=projectBoard([boardHalfW/2,boardHalfH,BOARD_Z]);
-        var trayLo=projectBoard([-boardHalfW/2,boardHalfH+16,BOARD_Z+34]);
-        var trayRo=projectBoard([boardHalfW/2,boardHalfH+16,BOARD_Z+34]);
-        ctx.beginPath();
-        ctx.moveTo(trayL[0],trayL[1]);ctx.lineTo(trayR[0],trayR[1]);
-        ctx.lineTo(trayRo[0],trayRo[1]);ctx.lineTo(trayLo[0],trayLo[1]);
-        ctx.closePath();
-        ctx.globalAlpha=frameIn;ctx.fillStyle="#aeb8bd";ctx.fill();
-        ctx.globalAlpha=frameIn*0.9;ctx.fillStyle="#e6edef";
-        ctx.fillRect(trayLo[0],trayLo[1]-1.5,trayRo[0]-trayLo[0],2);
-        ctx.globalAlpha=1;
-        [-0.5,0.5].forEach(function(hu){
-          [-0.62,0,0.62].forEach(function(hv){
-            var hp=projectBoard(boardPoint(hu,hv));
-            var hs=Math.max(5,hp[2]*16);
-            ctx.globalAlpha=frameIn;
-            ctx.fillStyle="#d4dcdf";
-            ctx.fillRect(hp[0]-hs*0.30,hp[1]-hs/2,hs*0.60,hs);
-            ctx.fillStyle="#5a646a";
-            ctx.fillRect(hp[0]-0.8,hp[1]-hs/2,1.6,hs);
-            ctx.beginPath();
-            ctx.arc(hp[0],hp[1]-hs*0.30,Math.max(1.1,hs*0.09),0,Math.PI*2);
-            ctx.arc(hp[0],hp[1]+hs*0.30,Math.max(1.1,hs*0.09),0,Math.PI*2);
-            ctx.fill();ctx.globalAlpha=1;
-          });
+        /* Duenner Alurahmen mit metallischem Lichtverlauf:
+           dunkle Aussenkante, gebuerstetes Metall mit Glanzband,
+           feine innere Schattenlinie zur Flaeche. */
+        var fw=Math.max(2.2,corners[0][2]*5.5);
+        var minFx=Math.min(corners[0][0],corners[3][0]);
+        var maxFx=Math.max(corners[1][0],corners[2][0]);
+        var metal=ctx.createLinearGradient(minFx,corners[0][1],maxFx,corners[2][1]);
+        metal.addColorStop(0,"#7d878d");metal.addColorStop(0.28,"#d9e1e4");
+        metal.addColorStop(0.52,"#98a3a8");metal.addColorStop(0.76,"#e9eff1");
+        metal.addColorStop(1,"#6d777d");
+        strokeQuad(corners,fw+1.6,"#2e3438",frameIn);
+        strokeQuad(corners,fw,metal,frameIn);
+        /* Innere Schattenlinie, leicht zur Flaeche versetzt */
+        var ccx=(corners[0][0]+corners[2][0])/2,ccy=(corners[0][1]+corners[2][1])/2;
+        var inset=corners.map(function(c){
+          var dx=ccx-c[0],dy=ccy-c[1],dl=Math.sqrt(dx*dx+dy*dy)||1;
+          return[c[0]+dx/dl*fw*0.85,c[1]+dy/dl*fw*0.85];
         });
+        strokeQuad(inset,Math.max(0.8,fw*0.24),"rgba(8,20,15,0.5)",frameIn*0.85);
       }
     }
 
@@ -525,7 +516,7 @@
            Startpunkt ist die exakte Bildschirmposition am Ende des
            Kamera-Uebergangs (dort war die Ansicht gespiegelt, daher
            -wx), Zielpunkt der feste Platz auf der Tafelflaeche,
-           Fluegel-Position inklusive Klappwinkel. */
+           inklusive leichter Schraegstellung der Tafel. */
         var lf=easeInOut(clamp((bt-p.formDelay)/0.34,0,1));
         var bp2=boardPoint(p.bu,p.bv);
         var ex=lf,ey=clamp(lf*1.3,0,1),ez=lf*lf*(3-2*lf);
