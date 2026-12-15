@@ -18,7 +18,7 @@
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   body{background:#000;color:#f5f1ea;font-family:"Plus Jakarta Sans",system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-  .scroll-track{height:250vh;position:relative}
+  .scroll-track{height:450vh;position:relative}
   .stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#000}
   canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 90% 70% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
@@ -40,6 +40,7 @@
   .scroll-hint .wire{width:1px;height:52px;background:linear-gradient(to bottom,transparent,#38bdf8);transform-origin:top;animation:breathe 2.6s ease-in-out infinite}
   .scroll-hint .label{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.42em;text-indent:.42em;color:rgba(165,215,250,.75)}
   @keyframes breathe{0%,100%{transform:scaleY(.35);opacity:.35}50%{transform:scaleY(1);opacity:1}}
+  .chapter-label{position:absolute;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.42em;text-indent:.42em;color:rgba(165,215,250,.8);opacity:0;pointer-events:none;white-space:nowrap;will-change:opacity,transform}
   @media(prefers-reduced-motion:reduce){.scroll-hint .wire{animation:none;transform:scaleY(.7)}}
 </style>
 </head>
@@ -59,6 +60,7 @@
       <h1 id="name"><span class="line">NATAN</span><span class="line">KONDLER</span></h1>
       <p class="sentence" id="sentence">To understand why I work with data today, you have to see where I started.</p>
     </main>
+    <div class="chapter-label" id="chapter" aria-hidden="true">01 · SCHOOL</div>
     <div class="scroll-hint" id="hint" aria-hidden="true">
       <div class="wire"></div>
       <div class="label">SCROLL</div>
@@ -72,14 +74,17 @@
     en:"To understand why I work with data today, you have to see where I started.",
     de:"Um zu verstehen, warum ich heute mit Daten arbeite, musst du sehen, wo ich angefangen habe."
   };
+  var CHAPTER={en:"01 \u00b7 SCHOOL",de:"01 \u00b7 SCHULE"};
   var lang="en";
   try{var saved=localStorage.getItem("nk-lang");if(saved==="de"||saved==="en")lang=saved;}catch(e){}
   var sentenceEl=document.getElementById("sentence");
+  var chapterEl=document.getElementById("chapter");
   var btnDe=document.getElementById("btn-de"),btnEn=document.getElementById("btn-en");
   function setLang(l){
     lang=l;
     document.documentElement.lang=l;
     sentenceEl.textContent=TEXT[l];
+    chapterEl.textContent=CHAPTER[l];
     btnDe.setAttribute("aria-pressed",l==="de"?"true":"false");
     btnEn.setAttribute("aria-pressed",l==="en"?"true":"false");
     try{localStorage.setItem("nk-lang",l);}catch(e){}
@@ -176,9 +181,19 @@
         ch:Math.floor(Math.random()*CHARS.length),
         size:6+depth*7,              /* 6-13px, keine Riesen mehr */
         delay:Math.random()*0.3,
-        depth:depth,phase:rand(0,Math.PI*2)
+        depth:depth,phase:rand(0,Math.PI*2),
+        speed:0.78+depth*0.67
       };
     });
+    /* Lane-Slots fuer das Ende des Uebergangs: Der Strom beginnt sich
+       in Reihen zu ordnen (Andeutung Kapitel 1). Viele Partikel teilen
+       einen Slot auf verschiedenen Tiefenebenen. */
+    var cols=W<600?13:22,spacingX=(W*0.88)/cols;
+    for(var li=0;li<particles.length;li++){
+      var lp=particles[li],col=li%cols,row=Math.floor(li/cols)%16;
+      lp.laneX=(col-(cols-1)/2)*spacingX+rand(-5,5);
+      lp.laneY=(row-7.5)*38+rand(-5,5);
+    }
     ambient=[];
     var nAmb=W<600?26:44;
     for(var k=0;k<nAmb;k++)ambient.push({
@@ -205,16 +220,36 @@
     scrollSmooth+=(scrollTarget-scrollSmooth)*0.09;
     if(Math.abs(scrollTarget-scrollSmooth)<0.0004)scrollSmooth=scrollTarget;
     var sp=scrollSmooth,cx=W/2,cy=H*0.46;
-    /* Scroll in zwei klar getrennten Phasen, exakt die umgekehrte
-       Verwandlung des Intros:
-       Phase A (sp 0-0.28): Der Name wird wieder zu Fragmenten. Die
-       Partikel erscheinen deckungsgleich an ihren Namenspositionen und
-       bleiben dort stehen, waehrend der DOM-Name in sie uebergeht.
-       Nichts fliegt, solange der Name noch steht.
-       Phase B (sp 0.28-1): Erst wenn der Name vollstaendig zu
-       Fragmenten geworden ist, fliegen sie auf die Kamera zu. */
-    var transform=clamp(sp/0.28,0,1);
-    var fly=easeInOut(clamp((sp-0.28)/0.72,0,1));
+    /* Scroll-Film, Phasen (sp = Scroll-Fortschritt 0-1, Strecke 450vh):
+       A 0.00-0.16: Der Name wird wieder zu Fragmenten (umgekehrte
+         Verwandlung des Intros, deckungsgleich, nichts fliegt).
+       B 0.16-0.44: Fragmente fliegen auf die Kamera zu und an ihr vorbei.
+       C 0.44-0.72: Die Kamera dreht sich um 180 Grad mit (Schwenk nach
+         rechts), der Strom bleibt im Bild und fegt als Fluss durchs Bild.
+       D 0.70-1.00: Kamera fliegt hinter/mit dem Strom her, der sich
+         langsam in Reihen zu ordnen beginnt. Kapitel-Label erscheint.
+       Alles ist eine reine Funktion von sp, also voll reversibel. */
+    var transform=clamp(sp/0.16,0,1);
+    var journey=clamp((sp-0.16)/0.84,0,1);
+    var travelFactor=journey*0.55+(journey*journey*(3-2*journey))*0.45;
+    var travel=1650*travelFactor;
+    var yawP=easeInOut(clamp((sp-0.44)/0.28,0,1));
+    var follow=smooth(0.70,1,sp);
+    var order=smooth(0.74,1,sp);
+    /* Kamera als Tracking-Shot: Sie steht erst still, waehrend der Strom
+       auf sie zufliegt, zieht dann zurueck und schwenkt in einem Bogen
+       um 180 Grad um den Strom herum (nach rechts), den Blick immer auf
+       den Strom gerichtet. Am Ende fliegt sie hinter ihm her und der
+       Abstand schrumpft langsam (follow). */
+    var focal=700,centroidZ=-travel*1.11;
+    var phi=yawP*Math.PI,orbitR=720-follow*180;
+    var blend=smooth(0.40,0.58,sp);
+    var camXpos=orbitR*Math.sin(phi)*blend;
+    var camZpos=-700*(1-blend)+(centroidZ-orbitR*Math.cos(phi))*blend;
+    var fwdX=-camXpos,fwdZ=centroidZ-camZpos;
+    var fwdLen=Math.sqrt(fwdX*fwdX+fwdZ*fwdZ)||1;
+    fwdX/=fwdLen;fwdZ/=fwdLen;
+    var rightX=fwdZ,rightZ=-fwdX;
 
     /* Verwandlung statt Crossfade: Partikel bilden die Namensform dicht
        (bis intro ~0.8), erst dann tritt der DOM-Name heraus (0.8-0.97),
@@ -228,48 +263,63 @@
     var nameAlpha=nameIn*(1-smooth(0.22,1,transform));
 
     ctx.clearRect(0,0,W,H);
-    ctx.globalAlpha=1-fly*0.5;
+    ctx.globalAlpha=1-yawP*0.4-follow*0.2;
     ctx.fillStyle=glowGrad;ctx.fillRect(0,0,W,H);
 
     for(var i=0;i<ambient.length;i++){
       var a=ambient[i];
       var ax=a.x+Math.sin(now*0.00012*a.speed*10+a.phase)*12*a.depth;
       var ay=a.y+Math.cos(now*0.0001*a.speed*10+a.phase)*9*a.depth;
-      var sc=1+fly*2.4*a.depth;
+      var sc=1+travelFactor*1.7*a.depth;
       drawChar(a.ch,0,cx+(ax-cx)*sc,cy+(ay-cy)*sc,
-        a.size*(1+fly*a.depth*1.8),(0.02+0.07*a.depth)*intro*(1-fly*0.5));
+        a.size*(1+travelFactor*a.depth*1.6),
+        (0.02+0.07*a.depth)*intro*(1-yawP)*(1-travelFactor*0.4));
     }
 
     for(var j=0;j<particles.length;j++){
       var p=particles[j];
       var local=clamp((intro-p.delay)/0.5,0,1); /* alle angekommen bis intro 0.8 */
       var e=easeOut(local);
-      var x=p.sx+(p.tx-p.sx)*e, y=p.sy+(p.ty-p.sy)*e;
+      var bx=p.sx+(p.tx-p.sx)*e, by=p.sy+(p.ty-p.sy)*e;
       var fl=(1-e)*5;
-      x+=Math.sin(now*0.0006+p.phase)*fl;
-      y+=Math.cos(now*0.0005+p.phase*1.3)*fl*0.7;
-      /* Phase B erst nach vollendeter Verwandlung: radial auf die
-         Kamera zu und an ihr vorbei. In Phase A bleibt jedes Fragment
-         exakt auf seiner Namensposition stehen. */
-      if(fly>0){
-        var spread=1+fly*fly*(3.9+p.depth*5.2);
-        x=cx+(x-cx)*spread+p.ox*(fly*fly*470)*(0.35+p.depth);
-        y=cy+(y-cy)*spread+p.oy*(fly*fly*360)*(0.35+p.depth)-fly*26*p.depth;
+      bx+=Math.sin(now*0.0006+p.phase)*fl;
+      by+=Math.cos(now*0.0005+p.phase*1.3)*fl*0.7;
+      /* Weltkoordinaten: Namensform liegt in der Ebene z=0, Kamera
+         startet bei z=-700 und schaut in +z-Richtung. Der Strom
+         fliegt in -z-Richtung auf die Kamera zu, an ihr vorbei, und
+         die Kamera dreht sich (yaw 0 -> pi) hinter ihm her. */
+      var wx=(bx-cx)*(1+travelFactor*0.38*(0.4+p.depth))
+             +p.ox*travelFactor*70*(0.3+p.depth);
+      var wy=(by-cy)*(1+travelFactor*0.34*(0.4+p.depth))
+             +p.oy*travelFactor*55*(0.3+p.depth)-travelFactor*20*p.depth;
+      var wz=-travel*p.speed;
+      if(order>0){
+        wx+=(p.laneX-wx)*order*0.88;
+        wy+=(p.laneY-wy)*order*0.88;
+        wz+=(Math.round(wz/170)*170-wz)*order*0.55;
       }
-      if(x<-40||x>W+40||y<-40||y>H+40)continue;
+      var dx=wx-camXpos,dy=wy,dz=wz-camZpos;
+      var camX=dx*rightX+dz*rightZ;
+      var camZ=dx*fwdX+dz*fwdZ;
+      if(camZ<46)continue;
+      var scale=focal/camZ;
+      var x=cx+camX*scale,y=cy+dy*scale;
+      if(x<-60||x>W+60||y<-60||y>H+60)continue;
       /* Ankommen = verschmelzen: Zeichen wird kleiner, heller, weisser */
       var merge=smooth(0.72,1,local);
       var tone=merge>0.66?2:(merge>0.33?1:0);
       /* Beim Scrollen umgekehrt: Fragmente entstehen weiss wie die
          Schrift und werden erst im Flug wieder hellblau. */
       if(sp>0){
-        var blueAt=0.1+p.depth*0.22;
-        tone=fly<blueAt?2:(fly<blueAt+0.22?1:0);
+        var blueAt=0.03+p.depth*0.13;
+        tone=travelFactor<blueAt?2:(travelFactor<blueAt+0.16?1:0);
       }
-      var size=p.size*(1-merge*0.28)*(1+fly*p.depth*3.4);
+      var size=p.size*(1-merge*0.28)*scale;
+      if(size>44)size=44;
       var alpha=(0.25+0.75*p.depth)*clamp(local*2.2,0,1);
       alpha*=Math.max(particleFade,scrollParticleIn);
-      alpha*=1-smooth(0.55,1,fly)*0.97;
+      alpha*=smooth(46,240,camZ);                 /* nah an der Kamera ausblenden */
+      alpha*=1-smooth(2400,3400,camZ)*0.75;       /* ferne Tiefe abdunkeln */
       drawChar(p.ch,tone,x,y,size,alpha);
     }
     ctx.globalAlpha=1;
@@ -279,9 +329,12 @@
        muessen waehrend der Verwandlung deckungsgleich bleiben. */
     nameEl.style.transform="none";
     var sentIn=smooth(0.9,1,intro);
-    sentenceEl.style.opacity=(sentIn*(1-clamp(sp/0.12,0,1))).toFixed(3);
+    sentenceEl.style.opacity=(sentIn*(1-clamp(sp/0.05,0,1))).toFixed(3);
     sentenceEl.style.transform="translateY("+((1-sentIn)*14-sp*28)+"px)";
-    hintEl.style.opacity=(smooth(0.94,1,intro)*(1-clamp(sp/0.08,0,1))).toFixed(3);
+    hintEl.style.opacity=(smooth(0.94,1,intro)*(1-clamp(sp/0.035,0,1))).toFixed(3);
+    var chapterIn=smooth(0.88,0.99,sp);
+    chapterEl.style.opacity=chapterIn.toFixed(3);
+    chapterEl.style.transform="translate(-50%,"+((1-chapterIn)*10)+"px)";
     requestAnimationFrame(frame);
   }
 
