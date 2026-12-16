@@ -229,51 +229,41 @@
       bp.edge=Math.max(Math.abs(bp.bu),Math.abs(bp.bv));
       bp.formDelay=(1-bp.edge)*0.16+Math.random()*0.03;
     }
-    /* Wenige uebrige Fragmente: Die meisten Daten bilden die Tafel,
-       aber ein kleiner Rest bleibt im Raum zurueck und fliegt dezent
-       weiter, damit die Tafel nicht als isolierte Szene wirkt,
-       sondern im selben Datenraum schwebt. Mehrere Tiefenebenen:
-       hinter, neben und selten vor der Tafel. */
+    /* Uebrig gebliebene Fragmente: KEINE separate Ambient-Ebene.
+       Ein kleiner Teil der echten Strom-Partikel bildet die Tafel
+       nicht mit, sondern bleibt beim Formen zurueck und schwebt
+       danach um die Tafel. Vorher sind sie ganz normale Daten im
+       Strom (Hero/Kameraflug unveraendert, keine Zeichen, die
+       schon vorher da waren). */
     ambient=[];
-    var nAmb=W<600?170:240;
-    /* Tafel-Rechteck in Bildschirmanteilen, damit die uebrigen
-       Zeichen gezielt im schwarzen Raum um die Tafel liegen und
-       nur wenige grosse, transparente vor ihr schweben. */
+    var nLeft=W<600?120:185;
+    var nFront=W<600?12:18;
     var ambHW=openW/2/W,ambHH=openH/2/H;
-    for(var k=0;k<nAmb;k++){
-      var layer=k%25; /* 0-14 hinten, 15-22 seitlich, 23-24 vorn */
-      var foreground=layer>=23;
-      var depth=layer<15?rand(.08,.36):(layer<23?rand(.40,.72):rand(.78,1));
+    /* Nur Partikel, die am Ende des Flugs noch vor der Kamera sind */
+    var leftIdx=particles.map(function(pp,i){return i;}).filter(function(i){return particles[i].speed>=0.95;});
+    for(var li2=leftIdx.length-1;li2>0;li2--){var lj=Math.floor(Math.random()*(li2+1));var lt=leftIdx[li2];leftIdx[li2]=leftIdx[lj];leftIdx[lj]=lt;}
+    for(var k=0;k<nLeft && k<leftIdx.length;k++){
+      var foreground=k<nFront;
+      var depth=foreground?rand(.78,1):rand(.10,.72);
       var ax2,ay2;
       if(foreground){
-        /* Wenige grosse Zeichen direkt vor der Tafel */
         ax2=rand(0.5-ambHW,0.5+ambHW);
         ay2=rand(0.46-ambHH,0.46+ambHH);
       }else{
-        /* Gleichmaessig ueber den ganzen schwarzen Raum verteilen:
-           oben, unten und an beiden Seiten der Tafel, nicht nur
-           nah an ihr. Zonen reihum, Position darin zufaellig. */
-        var zone=k%20; /* 0-6 oben, 7-13 unten, 14-16 links, 17-19 rechts */
+        var zone=k%20;
         if(zone<7){ax2=rand(-0.03,1.03);ay2=rand(-0.02,Math.max(0.02,0.46-ambHH-0.02));}
         else if(zone<14){ax2=rand(-0.03,1.03);ay2=rand(Math.min(0.98,0.46+ambHH+0.02),1.02);}
         else if(zone<17){ax2=rand(-0.02,Math.max(0.02,0.5-ambHW-0.015));ay2=rand(0.46-ambHH,0.46+ambHH);}
         else{ax2=rand(Math.min(0.98,0.5+ambHW+0.015),1.02);ay2=rand(0.46-ambHH,0.46+ambHH);}
       }
-      /* Groessen stark zugunsten kleiner Zeichen, selten bis 20px */
       var ambSize=foreground?rand(22,36)
         :(Math.random()<0.06?rand(16,20):7+Math.pow(Math.random(),2.2)*9);
-      ambient.push({
-        x:ax2,y:ay2,
-        ch:Math.floor(Math.random()*CHARS.length),
-        size:ambSize,
-        depth:depth,front:foreground,foreground:foreground,
+      particles[leftIdx[k]].leftover={
+        x:ax2,y:ay2,size:ambSize,depth:depth,front:foreground,
         phase:rand(0,Math.PI*2),speed:rand(.7,1.5),
-        vx:rand(-1,1),vy:rand(-.45,.45),
-        /* Ausserhalb deutlich staerkeres Hellblau, vorn nur ein
-           leichter, unterschiedlich starker Schleier */
-        tone:Math.random()<(foreground?0.7:(layer<15?0.18:0.35))?1:0,
-        alpha:foreground?rand(.08,.20)
-          :(layer<15?rand(.30,.52):rand(.38,.62))*(0.75+0.45*depth)});
+        delay:rand(0,0.22),
+        tone:Math.random()<(foreground?0.7:0.28)?1:0,
+        alpha:foreground?rand(.08,.20):rand(.32,.60)*(0.75+0.45*depth)};
     }
   }
 
@@ -522,50 +512,120 @@
     ctx.globalAlpha=(1-yawP*0.4-follow*0.2)*(1-bt*0.45);
     ctx.fillStyle=glowGrad;ctx.fillRect(0,0,W,H);
 
-    /* Uebrige Fragmente in mehreren Tiefenebenen: Sie sind von Anfang
-       an als Rest des Stroms da, bleiben waehrend der Tafelbildung
-       uebrig (erscheinen nicht erst danach) und driften danach
-       langsam um die schwebende Tafel. Parallaxe gegen Tafel-
-       Schweben und Scroll macht die Tiefe lesbar; wenige grosse,
-       sehr transparente Zeichen passieren selten den Vordergrund.
-       Alles haengt an sp/bt, also kehren sie beim Zurueckscrollen
-       nahtlos in den Strom zurueck. */
-    function drawAmbient(front){
-      var t=reduced?0:now*0.001;
-      /* Sichtbarkeit: im Hero fast unsichtbar, im Strom dezent,
-         an der Tafel am klarsten, aber nie ablenkend. */
-      var presence=(0.12+0.88*smooth(0.10,0.55,sp))*(0.72+0.28*surface);
-      for(var ai=0;ai<ambient.length;ai++){
-        var a=ambient[ai];
-        if(a.front!==front)continue;
-        /* Leichtes Umherschweben mit Wrap, damit der Raum nie leer
-           laeuft: etwas lebendiger als bisher, aber ruhig/filmisch */
-        var driftX=reduced?0:((t*0.010*a.speed*a.vx)%1.24+1.24)%1.24-0.12;
-        var driftY=reduced?0:((t*0.006*a.speed*a.vy)%1.18+1.18)%1.18-0.09;
-        var nx=a.x+driftX+Math.sin(t*0.16*a.speed+a.phase)*0.018*(0.4+a.depth);
-        var ny=a.y+driftY+Math.cos(t*0.13*a.speed+a.phase*1.3)*0.015*(0.4+a.depth);
-        var ax=nx*W,ay=ny*H;
-        /* Parallaxe: naehere Ebenen bewegen sich staerker gegen
-           Tafel-Schweben, Schraege und Scroll als ferne. */
-        ax+=(boardYaw*150*a.depth-boardFloatY*0.35*a.depth)*surface
-            +(sp-0.5)*46*a.depth+(bt-0.5)*30*a.depth;
-        ay+=boardFloatY*(0.25+a.depth*0.85)
-            -travelFactor*26*a.depth-bt*18*a.depth;
-        var sc=1+travelFactor*0.55*a.depth;
-        var px=cx+(ax-cx)*sc,py=cy+(ay-cy)*sc;
-        if(px<-70||px>W+70||py<-70||py>H+70)continue;
-        /* Vordergrund-Passanten nur selten sichtbar: langsames
-           Ein- und Ausatmen statt dauerhafter Praesenz. */
-        var gate=a.foreground
-          ?0.40+0.60*Math.pow(0.5+0.5*Math.sin(t*0.07*a.speed+a.phase),3)
-          :1;
-        var alpha=a.alpha*intro*presence*gate;
-        if(a.foreground)alpha*=smooth(0.25,0.75,sp);
-        drawChar(a.ch,a.tone,px,py,
-          a.size*(1+travelFactor*a.depth*0.55),alpha);
+    /* Partikel-Zustaende einmal berechnen, dann in Ebenen zeichnen:
+       uebrig gebliebene Fragmente hinter der Tafel zuerst, dann die
+       Tafel, dann Strom/Rest und die wenigen vor der Tafel. Bis zum
+       Tafel-Abschnitt (bt<=0.02) wird alles in einer Ebene gezeichnet,
+       Hero und Kameraflug bleiben exakt wie abgenommen. */
+    var tSec=reduced?0:now*0.001;
+    var states=[];
+    for(var j=0;j<particles.length;j++){
+      var p=particles[j];
+      var local=clamp((intro-p.delay)/0.5,0,1);
+      var e=easeOut(local);
+      var bx=p.sx+(p.tx-p.sx)*e, by=p.sy+(p.ty-p.sy)*e;
+      var fl=(1-e)*5;
+      bx+=Math.sin(now*0.0006+p.phase)*fl;
+      by+=Math.cos(now*0.0005+p.phase*1.3)*fl*0.7;
+      var wx=(bx-cx)*(1+travelFactor*0.38*(0.4+p.depth))
+             +p.ox*travelFactor*70*(0.3+p.depth);
+      var wy=(by-cy)*(1+travelFactor*0.34*(0.4+p.depth))
+             +p.oy*travelFactor*55*(0.3+p.depth)-travelFactor*20*p.depth;
+      var wz=-travel*p.speed;
+      if(order>0){
+        var edgeFirst=clamp((order-(1-p.edge)*0.45)/0.55,0,1);
+        var of=edgeFirst*edgeFirst*(3-2*edgeFirst)*0.94;
+        /* Uebrige bleiben zurueck, waehrend der Rest die Tafel formt:
+           sie folgen der Formung nur zu einem kleinen Teil und
+           loesen sich sichtbar aus dem Strom heraus. */
+        if(p.leftover)of*=0.15;
+        wx+=(-p.bu*boardHalfW*0.675-wx)*of;
+        wy+=(p.bv*boardHalfH*0.675-wy)*of;
+        wz+=(-1831-wz)*of*0.9;
+        p._formed=p.leftover?0:of;
+      }else p._formed=0;
+      if(bt>0 && p.leftover){
+        /* Abloesen: Start ist die exakte Strom-Position am Ende des
+           Kamera-Uebergangs, Ziel der Schwebeplatz um die Tafel.
+           So kommen sie mit dem Strom an und bleiben uebrig, statt
+           als separate Ebene schon vorher da zu sein. */
+        var L=p.leftover;
+        var peel=easeInOut(clamp((bt-L.delay)/0.58,0,1));
+        /* Start = exakte Bildschirmposition am Ende des Kameraflugs
+           (sp=1, Kamera hinter dem Strom), nahtloser Anschluss */
+        var sdx=wx-camXpos,sdz=wz-camZpos;
+        var sCamX=sdx*rightX+sdz*rightZ;
+        var sDepth=sdx*fwdX+sdz*fwdZ;
+        if(sDepth<46)continue;
+        var sScale=focal/sDepth;
+        var startX=cx+sCamX*sScale, startY=cy+wy*sScale;
+        var wanderX=reduced?0:Math.sin(tSec*0.22*L.speed+L.phase)*(14+24*L.depth)
+                             +Math.sin(tSec*0.07*L.speed+L.phase*2)*10;
+        var wanderY=reduced?0:Math.cos(tSec*0.18*L.speed+L.phase*1.3)*(10+18*L.depth);
+        var targetX=L.x*W+wanderX+(boardYaw*120*L.depth-boardFloatY*0.3*L.depth)*surface;
+        var targetY=L.y*H+wanderY+boardFloatY*(0.25+L.depth*0.85);
+        var lx2=startX+(targetX-startX)*peel;
+        var ly2=startY+(targetY-startY)*peel-Math.sin(peel*Math.PI)*(L.front?18:-10);
+        if(lx2<-80||lx2>W+80||ly2<-80||ly2>H+80)continue;
+        var streamAlpha=(0.25+0.75*p.depth)*smooth(46,240,sDepth);
+        var gate=L.front?0.78+0.22*Math.sin(tSec*0.35*L.speed+L.phase):1;
+        states.push({ch:p.ch,tone:peel>0.5?L.tone:0,x:lx2,y:ly2,
+          size:Math.min(44,p.size*sScale)+(L.size-Math.min(44,p.size*sScale))*peel,
+          alpha:streamAlpha+(L.alpha*gate-streamAlpha)*peel,
+          leftover:true,front:L.front});
+        continue;
       }
+      if(bt>0){
+        var lf=easeInOut(clamp((bt-p.formDelay)/0.30,0,1));
+        var bp2=boardPoint(p.bu,p.bv);
+        var ex=lf,ey=clamp(lf*1.3,0,1),ez=lf*lf*(3-2*lf);
+        var px=-wx+(bp2[0]+wx)*ex;
+        var py=wy+(bp2[1]-wy)*ey;
+        var pz=wz+(bp2[2]-wz)*ez;
+        var bDepth=boardCamZ-pz;
+        if(bDepth<46)continue;
+        var bScale=focal/bDepth;
+        var bx2=cx+px*bScale;
+        var by2=(cy+(H*0.47-cy)*lf)+py*bScale;
+        if(bx2<-60||bx2>W+60||by2<-60||by2>H+60)continue;
+        var bAlpha=(0.25+0.75*p.depth)*smooth(46,240,bDepth);
+        bAlpha*=1-smooth(2400,3400,bDepth)*0.75;
+        var bTone=lf<0.4?0:(lf<0.78?3:4);
+        var gAlpha=bAlpha*(1-surface);
+        var bSize=p.size*(0.72+lf*0.03)*bScale;
+        if(bSize>44)bSize=44;
+        states.push({ch:p.ch,tone:bTone,x:bx2,y:by2,size:bSize,alpha:gAlpha,leftover:false,front:false});
+        continue;
+      }
+      var dx=wx-camXpos,dy=wy,dz=wz-camZpos;
+      var camX=dx*rightX+dz*rightZ;
+      var camZ=dx*fwdX+dz*fwdZ;
+      if(camZ<46)continue;
+      var scale=focal/camZ;
+      var x=cx+camX*scale,y=cy+dy*scale;
+      if(x<-60||x>W+60||y<-60||y>H+60)continue;
+      var merge=smooth(0.72,1,local);
+      var tone=merge>0.66?2:(merge>0.33?1:0);
+      if(sp>0){
+        var blueAt=0.03+p.depth*0.13;
+        tone=travelFactor<blueAt?2:(travelFactor<blueAt+0.16?1:0);
+        if(p._formed>0.55)tone=3;
+        else if(p._formed>0.3)tone=0;
+      }
+      var size=p.size*(1-merge*0.28)*scale;
+      if(size>44)size=44;
+      var alpha=(0.25+0.75*p.depth)*clamp(local*2.2,0,1);
+      alpha*=Math.max(particleFade,scrollParticleIn);
+      alpha*=smooth(46,240,camZ);
+      alpha*=1-smooth(2400,3400,camZ)*0.75;
+      states.push({ch:p.ch,tone:tone,x:x,y:y,size:size,alpha:alpha,
+        leftover:!!p.leftover,front:!!(p.leftover&&p.leftover.front)});
     }
-    drawAmbient(false);
+    function drawState(st){drawChar(st.ch,st.tone,st.x,st.y,st.size,st.alpha);}
+    if(bt>0.02){
+      for(var si2=0;si2<states.length;si2++)
+        if(states[si2].leftover&&!states[si2].front)drawState(states[si2]);
+    }
 
     /* Tafel: ein einziges deckendes Rechteck mit Karo-Kreuzen und
        duennem, metallischem Rahmen. Keine Kreideablage, keine
@@ -647,98 +707,11 @@
       }
     }
 
-    drawAmbient(true);
 
-    for(var j=0;j<particles.length;j++){
-      var p=particles[j];
-      var local=clamp((intro-p.delay)/0.5,0,1); /* alle angekommen bis intro 0.8 */
-      var e=easeOut(local);
-      var bx=p.sx+(p.tx-p.sx)*e, by=p.sy+(p.ty-p.sy)*e;
-      var fl=(1-e)*5;
-      bx+=Math.sin(now*0.0006+p.phase)*fl;
-      by+=Math.cos(now*0.0005+p.phase*1.3)*fl*0.7;
-      /* Weltkoordinaten: Namensform liegt in der Ebene z=0, Kamera
-         startet bei z=-700 und schaut in +z-Richtung. Der Strom
-         fliegt in -z-Richtung auf die Kamera zu, an ihr vorbei, und
-         die Kamera dreht sich (yaw 0 -> pi) hinter ihm her. */
-      var wx=(bx-cx)*(1+travelFactor*0.38*(0.4+p.depth))
-             +p.ox*travelFactor*70*(0.3+p.depth);
-      var wy=(by-cy)*(1+travelFactor*0.34*(0.4+p.depth))
-             +p.oy*travelFactor*55*(0.3+p.depth)-travelFactor*20*p.depth;
-      var wz=-travel*p.speed;
-      if(order>0){
-        /* Keine durcheinander schwebende Phase mehr: Sobald der
-           Strom nach der Drehung in der Mitte zusammenkommt,
-           beginnt die Tafelbildung. Fragmente sammeln sich gezielt
-           in der Tafelform, Eckpunkte/Kanten zuerst lesbar, dann
-           fuellt sich die Flaeche. Ziel ist die Silhouette der
-           spaeteren Tafel (Ansicht ist hier gespiegelt, daher -bu),
-           auf einer gemeinsamen Tiefenebene. */
-        var edgeFirst=clamp((order-(1-p.edge)*0.45)/0.55,0,1);
-        var of=edgeFirst*edgeFirst*(3-2*edgeFirst)*0.94;
-        /* Faktor 0.675 = Tiefenverhaeltnis, damit die Silhouette
-           schon in der endgueltigen Tafelgroesse im Bild steht */
-        wx+=(-p.bu*boardHalfW*0.675-wx)*of;
-        wy+=(p.bv*boardHalfH*0.675-wy)*of;
-        wz+=(-1831-wz)*of*0.9;
-        p._formed=of;
-      }else p._formed=0;
-      if(bt>0){
-        /* Verwandlung Daten -> Tafel: Reihen werden zu Zeilen (y
-           rastet zuerst ein), Zeilen zur Flaeche (x, dann z).
-           Startpunkt ist die exakte Bildschirmposition am Ende des
-           Kamera-Uebergangs (dort war die Ansicht gespiegelt, daher
-           -wx), Zielpunkt der feste Platz auf der Tafelflaeche,
-           inklusive leichter Schraegstellung der Tafel. */
-        var lf=easeInOut(clamp((bt-p.formDelay)/0.30,0,1));
-        var bp2=boardPoint(p.bu,p.bv);
-        var ex=lf,ey=clamp(lf*1.3,0,1),ez=lf*lf*(3-2*lf);
-        var px=-wx+(bp2[0]+wx)*ex;
-        var py=wy+(bp2[1]-wy)*ey;
-        var pz=wz+(bp2[2]-wz)*ez;
-        var bDepth=boardCamZ-pz;
-        if(bDepth<46)continue;
-        var bScale=focal/bDepth;
-        var bx2=cx+px*bScale;
-        var by2=(cy+(H*0.47-cy)*lf)+py*bScale;
-        if(bx2<-60||bx2>W+60||by2<-60||by2>H+60)continue;
-        var bAlpha=(0.25+0.75*p.depth)*smooth(46,240,bDepth);
-        bAlpha*=1-smooth(2400,3400,bDepth)*0.75;
-        /* Keine Partikel-Kaestchen: Die Zeichen gehen vollstaendig
-           in der deckenden Tafelflaeche auf, sobald sie materialisiert
-           ist (surface -> 1 bedeutet Partikel-Alpha -> 0). */
-        var bTone=lf<0.4?0:(lf<0.78?3:4);
-        var gAlpha=bAlpha*(1-surface);
-        var bSize=p.size*(0.72+lf*0.03)*bScale;
-        if(bSize>44)bSize=44;
-        drawChar(p.ch,bTone,bx2,by2,bSize,gAlpha);
-        continue;
-      }
-      var dx=wx-camXpos,dy=wy,dz=wz-camZpos;
-      var camX=dx*rightX+dz*rightZ;
-      var camZ=dx*fwdX+dz*fwdZ;
-      if(camZ<46)continue;
-      var scale=focal/camZ;
-      var x=cx+camX*scale,y=cy+dy*scale;
-      if(x<-60||x>W+60||y<-60||y>H+60)continue;
-      /* Ankommen = verschmelzen: Zeichen wird kleiner, heller, weisser */
-      var merge=smooth(0.72,1,local);
-      var tone=merge>0.66?2:(merge>0.33?1:0);
-      /* Beim Scrollen umgekehrt: Fragmente entstehen weiss wie die
-         Schrift und werden erst im Flug wieder hellblau. */
-      if(sp>0){
-        var blueAt=0.03+p.depth*0.13;
-        tone=travelFactor<blueAt?2:(travelFactor<blueAt+0.16?1:0);
-        if(p._formed>0.55)tone=3;
-        else if(p._formed>0.3)tone=0;
-      }
-      var size=p.size*(1-merge*0.28)*scale;
-      if(size>44)size=44;
-      var alpha=(0.25+0.75*p.depth)*clamp(local*2.2,0,1);
-      alpha*=Math.max(particleFade,scrollParticleIn);
-      alpha*=smooth(46,240,camZ);                 /* nah an der Kamera ausblenden */
-      alpha*=1-smooth(2400,3400,camZ)*0.75;       /* ferne Tiefe abdunkeln */
-      drawChar(p.ch,tone,x,y,size,alpha);
+    for(var sj2=0;sj2<states.length;sj2++){
+      var st2=states[sj2];
+      if(bt>0.02&&st2.leftover&&!st2.front)continue; /* schon hinter der Tafel gezeichnet */
+      drawState(st2);
     }
     ctx.globalAlpha=1;
 
