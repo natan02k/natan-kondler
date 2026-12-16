@@ -235,18 +235,43 @@
        sondern im selben Datenraum schwebt. Mehrere Tiefenebenen:
        hinter, neben und selten vor der Tafel. */
     ambient=[];
-    var nAmb=W<600?44:64;
+    var nAmb=W<600?90:130;
+    /* Tafel-Rechteck in Bildschirmanteilen, damit die uebrigen
+       Zeichen gezielt im schwarzen Raum um die Tafel liegen und
+       nur wenige grosse, transparente vor ihr schweben. */
+    var ambHW=openW/2/W,ambHH=openH/2/H;
     for(var k=0;k<nAmb;k++){
-      var layer=k%10; /* 0-5 hinten, 6-8 seitlich, 9 vorn */
-      var depth=layer<6?rand(.08,.34):(layer<9?rand(.38,.68):rand(.78,1));
+      var layer=k%25; /* 0-14 hinten, 15-22 seitlich, 23-24 vorn */
+      var foreground=layer>=23;
+      var depth=layer<15?rand(.08,.36):(layer<23?rand(.40,.72):rand(.78,1));
+      var ax2,ay2;
+      if(foreground){
+        /* Wenige grosse Zeichen direkt vor der Tafel */
+        ax2=rand(0.5-ambHW,0.5+ambHW);
+        ay2=rand(0.46-ambHH,0.46+ambHH);
+      }else{
+        /* Im schwarzen Bereich ausserhalb der Tafel verteilen */
+        ax2=rand(-0.04,1.04);ay2=rand(-0.03,1.03);
+        for(var tries=0;tries<8;tries++){
+          if(Math.abs(ax2-0.5)>ambHW+0.015||Math.abs(ay2-0.46)>ambHH+0.025)break;
+          ax2=rand(-0.04,1.04);ay2=rand(-0.03,1.03);
+        }
+      }
+      /* Groessen stark zugunsten kleiner Zeichen, selten bis 20px */
+      var ambSize=foreground?rand(22,36)
+        :(Math.random()<0.06?rand(16,20):7+Math.pow(Math.random(),2.2)*9);
       ambient.push({
-        x:rand(-0.08,1.08),y:rand(-0.06,1.06),
+        x:ax2,y:ay2,
         ch:Math.floor(Math.random()*CHARS.length),
-        size:layer===9?rand(17,29):rand(6,12),
-        depth:depth,front:layer>=6,foreground:layer===9,
+        size:ambSize,
+        depth:depth,front:foreground,foreground:foreground,
         phase:rand(0,Math.PI*2),speed:rand(.5,1.15),
         vx:rand(-1,1),vy:rand(-.45,.45),
-        alpha:layer===9?rand(.05,.11):rand(.10,.24)});
+        /* Ausserhalb deutlich staerkeres Hellblau, vorn nur ein
+           leichter, unterschiedlich starker Schleier */
+        tone:Math.random()<(foreground?0.7:(layer<15?0.18:0.35))?1:0,
+        alpha:foreground?rand(.08,.20)
+          :(layer<15?rand(.30,.52):rand(.38,.62))*(0.75+0.45*depth)});
     }
   }
 
@@ -507,7 +532,7 @@
       var t=reduced?0:now*0.001;
       /* Sichtbarkeit: im Hero fast unsichtbar, im Strom dezent,
          an der Tafel am klarsten, aber nie ablenkend. */
-      var presence=(0.22+0.78*smooth(0.10,0.55,sp))*(0.72+0.28*surface);
+      var presence=(0.12+0.88*smooth(0.10,0.55,sp))*(0.72+0.28*surface);
       for(var ai=0;ai<ambient.length;ai++){
         var a=ambient[ai];
         if(a.front!==front)continue;
@@ -529,11 +554,11 @@
         /* Vordergrund-Passanten nur selten sichtbar: langsames
            Ein- und Ausatmen statt dauerhafter Praesenz. */
         var gate=a.foreground
-          ?0.25+0.75*Math.pow(0.5+0.5*Math.sin(t*0.07*a.speed+a.phase),3)
+          ?0.40+0.60*Math.pow(0.5+0.5*Math.sin(t*0.07*a.speed+a.phase),3)
           :1;
         var alpha=a.alpha*intro*presence*gate;
         if(a.foreground)alpha*=smooth(0.25,0.75,sp);
-        drawChar(a.ch,0,px,py,
+        drawChar(a.ch,a.tone,px,py,
           a.size*(1+travelFactor*a.depth*0.55),alpha);
       }
     }
