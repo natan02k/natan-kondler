@@ -18,7 +18,7 @@
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   body{background:#000;color:#f5f1ea;font-family:"Plus Jakarta Sans",system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-  .scroll-track{height:950vh;position:relative}
+  .scroll-track{height:1990vh;position:relative}
   .stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#000}
   canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 90% 70% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
@@ -42,6 +42,15 @@
   @keyframes breathe{0%,100%{transform:scaleY(.35);opacity:.35}50%{transform:scaleY(1);opacity:1}}
   .chapter-label{position:absolute;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.42em;text-indent:.42em;color:rgba(165,215,250,.8);opacity:0;pointer-events:none;white-space:nowrap;will-change:opacity,transform}
   .chalk-sentence{position:absolute;left:50%;top:78%;transform:translate(-50%,10px);z-index:6;width:min(88vw,760px);text-align:center;font-size:clamp(19px,2.6vw,30px);line-height:1.35;font-weight:500;color:rgba(245,241,234,.92);opacity:0;pointer-events:none;text-shadow:0 2px 24px rgba(0,0,0,.8);will-change:opacity,transform}
+  .navbar{position:absolute;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:11;display:flex;gap:2px;padding:4px;border:1px solid rgba(180,205,230,.14);border-radius:999px;background:rgba(5,8,12,.42);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;transition:opacity 1.2s ease .4s}
+  body.ready .navbar{opacity:1}
+  .navbar button{appearance:none;background:none;border:0;cursor:pointer;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:rgba(200,220,240,.62);padding:10px 14px;min-height:44px;border-radius:999px;transition:color .3s,background .3s}
+  .navbar button:hover,.navbar button:focus-visible{color:#eaf4ff;background:rgba(125,211,252,.10);outline:none}
+  .contact-card{position:absolute;left:50%;top:64%;transform:translate(-50%,14px);z-index:7;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;pointer-events:none;will-change:opacity,transform;text-align:center;padding:0 20px}
+  .contact-card a{color:rgba(234,244,255,.92);text-decoration:none;font-family:"JetBrains Mono",monospace;font-size:clamp(12px,1.6vw,15px);letter-spacing:.08em;padding:8px 14px;border:1px solid rgba(180,205,230,.18);border-radius:999px;background:rgba(5,8,12,.45);backdrop-filter:blur(12px)}
+  .contact-card a:hover{border-color:rgba(125,211,252,.55)}
+  .contact-card .cv-note{font-size:12px;color:rgba(200,205,214,.55);letter-spacing:.04em}
+  @media(max-width:760px){.coords{display:none}.navbar button{padding:10px 10px}}
   @media(prefers-reduced-motion:reduce){.scroll-hint .wire{animation:none;transform:scaleY(.7)}}
 </style>
 </head>
@@ -57,10 +66,20 @@
         <button type="button" id="btn-en" aria-pressed="true">EN</button>
       </nav>
     </header>
+    <nav class="navbar" aria-label="Portfolio">
+      <button type="button" id="nav-projects">Projects</button>
+      <button type="button" id="nav-cv">CV</button>
+      <button type="button" id="nav-contact">Contact</button>
+    </nav>
     <main class="title-wrap">
       <h1 id="name"><span class="line">NATAN</span><span class="line">KONDLER</span></h1>
       <p class="sentence" id="sentence">To understand why I work with data today, you have to see where I started.</p>
     </main>
+    <div class="contact-card" id="contact-card">
+      <a href="mailto:n.kondler@icloud.com">n.kondler@icloud.com</a>
+      <a href="https://github.com/natan02k" target="_blank" rel="noopener">github.com/natan02k</a>
+      <span class="cv-note" id="cv-note">CV available on request</span>
+    </div>
     <div class="chapter-label" id="chapter" aria-hidden="true">01 · SCHOOL</div>
     <p class="chalk-sentence" id="chalk-sentence" aria-hidden="true"></p>
     <div class="scroll-hint" id="hint" aria-hidden="true">
@@ -76,11 +95,12 @@
     en:"To understand why I work with data today, you have to see where I started.",
     de:"Um zu verstehen, warum ich heute mit Daten arbeite, musst du sehen, wo ich angefangen habe."
   };
-  var CHAPTER={en:["01 \u00b7 SCHOOL","02 \u00b7 POLICE"],de:["01 \u00b7 SCHULE","02 \u00b7 POLIZEI"]};
+  var CHAPTER={en:["01 \u00b7 SCHOOL","02 \u00b7 CODE","03 \u00b7 DATA"],de:["01 \u00b7 SCHULE","02 \u00b7 CODE","03 \u00b7 DATEN"]};
+  var NAV={en:["Projects","CV","Contact","CV available on request"],de:["Projekte","Lebenslauf","Kontakt","Lebenslauf auf Anfrage"]};
   var chapterState=0;
   var CHALK_TEXT={
-    en:["School didn't make sense to me. At first.","Math was the first thing that made sense.","I just didn't know where it led yet.","Half my family wore the uniform. So I tried it too."],
-    de:["Schule ergab f\u00fcr mich keinen Sinn. Am Anfang.","Mathematik war das Erste, das Sinn ergab.","Ich wusste nur noch nicht, wohin es f\u00fchrt.","Die H\u00e4lfte meiner Familie trug die Uniform. Also habe ich es auch versucht."]
+    en:["School didn't make sense to me. At first.","Math was the first thing that made sense.","I just didn't know where it led yet.","Half my family wore the uniform. So I tried it too.","Then I tried helping people directly.","Honest tries. Still the wrong puzzle.","A friend pointed me to computer science. The puzzles were back.","14 GeoPackages. One PostGIS database. Clean data is the foundation.","Clean foundations. Clear decisions."],
+    de:["Schule ergab f\u00fcr mich keinen Sinn. Am Anfang.","Mathematik war das Erste, das Sinn ergab.","Ich wusste nur noch nicht, wohin es f\u00fchrt.","Die H\u00e4lfte meiner Familie trug die Uniform. Also habe ich es auch versucht.","Dann habe ich versucht, Menschen direkt zu helfen.","Ehrliche Versuche. Trotzdem das falsche R\u00e4tsel.","Ein Freund zeigte mir die Informatik. Die R\u00e4tsel waren zur\u00fcck.","14 GeoPackages. Eine PostGIS-Datenbank. Saubere Daten sind das Fundament.","Saubere Grundlagen. Klare Entscheidungen."]
   };
   var chalkSentenceState=0;
   var lang="en";
@@ -89,12 +109,24 @@
   var chapterEl=document.getElementById("chapter");
   var chalkSentenceEl=document.getElementById("chalk-sentence");
   var btnDe=document.getElementById("btn-de"),btnEn=document.getElementById("btn-en");
+  var navProjects=document.getElementById("nav-projects"),navCv=document.getElementById("nav-cv"),
+      navContact=document.getElementById("nav-contact"),contactCard=document.getElementById("contact-card"),
+      cvNote=document.getElementById("cv-note");
+  function jumpToVh(vh){
+    var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({top:vh*window.innerHeight/100,behavior:reduce?"auto":"smooth"});
+  }
+  navProjects.addEventListener("click",function(){jumpToVh(1210);});
+  navCv.addEventListener("click",function(){jumpToVh(1860);});
+  navContact.addEventListener("click",function(){jumpToVh(1860);});
   function setLang(l){
     lang=l;
     document.documentElement.lang=l;
     sentenceEl.textContent=TEXT[l];
     chapterEl.textContent=CHAPTER[l][chapterState];
     chalkSentenceEl.textContent=CHALK_TEXT[l][chalkSentenceState];
+    navProjects.textContent=NAV[l][0];navCv.textContent=NAV[l][1];
+    navContact.textContent=NAV[l][2];cvNote.textContent=NAV[l][3];
     btnDe.setAttribute("aria-pressed",l==="de"?"true":"false");
     btnEn.setAttribute("aria-pressed",l==="en"?"true":"false");
     try{localStorage.setItem("nk-lang",l);}catch(e){}
@@ -115,6 +147,8 @@
   function smooth(a,b,t){var x=clamp((t-a)/(b-a),0,1);return x*x*(3-2*x);}
   function easeOut(t){return 1-Math.pow(1-t,3);}
   function easeInOut(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
+  function pulse(a,b,c,d,t){return smooth(a,b,t)*(1-smooth(c,d,t));}
+  function hashN(n){var v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v);}
 
   /* Zeichen-Atlas: jedes Zeichen einmal vorgerendert in 3 Farbtoenen
      (blau -> hell -> weiss). drawImage ist auf dem iPhone um ein
@@ -466,60 +500,20 @@
        Tafel war auch nach der ersten Verkuerzung noch zu lang:
        Jetzt steht die Tafel bei ca. 24vh, der Satz fliegt
        11-23vh ein und die Kreide formt sich ab ca. 43vh. */
-    var sp=clamp(scrollSmooth/(350/850),0,1);
-    var bt=clamp((scrollSmooth-350/850)/(40/850),0,1);
-    var ct=clamp((scrollSmooth-390/850)/(160/850),0,1);
-    /* Uebergang Tafel -> Polizei (dt, 240vh): Brueckensatz,
-       Kreide/Tafel zerfallen in Fragmente, nur der Eins-Strich
-       bleibt, Kamera kippt nach unten und fliegt tief nach vorn,
-       Strich wird Mittellinie der Nachtstrasse, Blaulicht. */
-    var dt=clamp((scrollSmooth-550/850)/(240/850),0,1);
-    var dissolve=smooth(0.12,0.46,dt);
-    var roadP=smooth(0.30,0.62,dt);
-    var morphP=smooth(0.24,0.56,dt);
-    var gapP=smooth(0.54,0.74,dt);
-    var envP=smooth(0.36,0.60,dt);
-    /* EIN Weltmodell fuer die Strasse: driveDist ist die einzige
-       Fahrstrecke. Mittellinien-Striche, Asphaltkoernung, Flecken
-       und die Datenfragmente in der Luft haengen alle an festen
-       Weltpositionen s und kommen der Kamera exakt mit derselben
-       Geschwindigkeit entgegen (dz/dDrive = -1 fuer alles), nur
-       die Perspektive macht nahe Dinge schneller als ferne. Frueher
-       hatten Striche, Lichtspuren und Querlinien eigene Takte und
-       die Fragmente schwebten bildschirmfest, das las sich nicht
-       wie Fahren. Die Strasse hat eine sanfte Kurve: Ihre Mitte
-       folgt Xc(s), die Kamera faehrt auf der Mitte, ihr Blick
-       haengt aber hinter der Kurve her (Yaw aus der Steigung
-       340 Einheiten hinter der Kamera), sodass die Strasse im
-       Bild erst wegkippt und die Kamera dann mitschwenkt. */
-    var driveX=clamp((dt-0.50)/0.50,0,1);
-    var driveDist=3400*(0.18*driveX+0.82*driveX*driveX*(3-2*driveX));
-    var roadRW=clamp(W*0.40,300,560);
-    var roadF=clamp(W*0.72,430,760);
-    var roadHorizon=H*(0.46-0.06*roadP);
-    var roadZNear=340,roadZFar=6500;
-    var roadCamH=(H*1.10-roadHorizon)*roadZNear/roadF;
-    var curveAmp=roadRW*0.46,curveLen=9000,curvePhase=-0.6;
-    var curveP=smooth(0.30,0.70,dt);
-    function roadCenterX(sv){
-      return curveAmp*Math.sin(sv/curveLen*Math.PI*2+curvePhase);
-    }
-    function roadCenterSlope(sv){
-      return curveAmp*(Math.PI*2/curveLen)
-        *Math.cos(sv/curveLen*Math.PI*2+curvePhase);
-    }
-    var camS=driveDist,camLat=roadCenterX(camS);
-    var yawSlope=roadCenterSlope(camS-340)*curveP;
-    function roadProject(z,lat,height){
-      var relLat=(roadCenterX(camS+z)-camLat-z*yawSlope)*curveP+(lat||0);
-      return[cx+roadF*relLat/z,
-             roadHorizon+roadF*(roadCamH-(height||0))/z,
-             roadF/z];
-    }
-    function roadFog(z){return 1-smooth(3400,6400,z);}
-    function roadLight(z){
-      return (0.16+0.84*Math.exp(-z/2300))*roadFog(z);
-    }
+    var TOTAL=1890;
+    var sp=clamp(scrollSmooth/(350/TOTAL),0,1);
+    var bt=clamp((scrollSmooth-350/TOTAL)/(40/TOTAL),0,1);
+    var ct=clamp((scrollSmooth-390/TOTAL)/(160/TOTAL),0,1);
+    /* Umweg-Moment (dt, 220vh): Brueckensatz, Tafel/Kreide
+       zerfallen, Eins wird Linie, Blaulicht, warmes Licht,
+       Herzschlag-Kurve. Keine Strassenfahrt mehr. */
+    var dt=clamp((scrollSmooth-550/TOTAL)/(220/TOTAL),0,1);
+    var dissolve=smooth(0.12,0.42,dt);
+    var envP=0;
+    /* 02 CODE (kt, 700vh): Karel-Labyrinth, dann Projektflug.
+       03 DATA (zt, 420vh): Geodaten bereinigen, Karte, Netzwerk. */
+    var kt=clamp((scrollSmooth-770/TOTAL)/(700/TOTAL),0,1);
+    var zt=clamp((scrollSmooth-1470/TOTAL)/(420/TOTAL),0,1);
     /* Scroll-Film, Phasen (sp = Scroll-Fortschritt 0-1):
        A 0.00-0.16: Der Name wird wieder zu Fragmenten (umgekehrte
          Verwandlung des Intros, deckungsgleich, nichts fliegt).
@@ -562,7 +556,7 @@
     var follow=smooth(0.70,1,sp);
     var order=smooth(0.70,1,sp);
     var theta=turnP*Math.PI;
-    var focal=700-Math.sin(theta)*190-130*roadP*(1-driveX*0.35);
+    var focal=700-Math.sin(theta)*190;
     var fwdX=-Math.sin(theta),fwdZ=Math.cos(theta);
     var rightX=fwdZ,rightZ=-fwdX;
     var camXpos=Math.sin(theta)*Math.min(160,W*0.20);
@@ -779,35 +773,7 @@
         var finSize=startSize+(L.size-startSize)*peel;
         var finAlpha=streamAlpha+(L.alpha*gate-streamAlpha)*peel;
         var trX=lx2,trY=ly2,trAmt=0;
-        if(envP>0){
-          /* Umgebung der Strasse: Jedes uebrige Fragment bekommt
-             eine feste Weltposition (Seite, Abstand zur Fahrbahn,
-             Hoehe, s entlang der Strasse) und fliegt mit exakt
-             der Fahrgeschwindigkeit an der Kamera vorbei, wie
-             Striche und Asphaltkorn. Nah gross und schnell, fern
-             klein und langsam, nur Parallaxe. Vorbeigeflogene
-             tauchen weit voraus im Dunkeln wieder auf (Fade an
-             beiden Enden, kein Poppen). */
-          var h1=((j*613)%1000)/1000,h2=((j*389)%1000)/1000;
-          var side=L.x<0.5?-1:1;
-          var envLat=side*roadRW*(1.14+h1*2.0+L.depth*0.5);
-          var envH=roadCamH*(0.12+h2*1.8);
-          var envZ=(900+((j*613)%5600)-driveDist)%6800;
-          if(envZ<0)envZ+=6800;
-          var envFade=smooth(380,680,envZ)*(1-smooth(5000,6600,envZ));
-          var ep=roadProject(Math.max(envZ,380),envLat,envH);
-          var envSize=clamp(roadF*(7+L.depth*10)/Math.max(envZ,380),2,46);
-          var envAlpha=(0.26+0.46*L.depth)*envFade;
-          if(!reduced&&envZ<1500){
-            var pp=roadProject(envZ+110,envLat,envH);
-            trX=lx2+(pp[0]-lx2)*envP;trY=ly2+(pp[1]-ly2)*envP;
-            trAmt=envP*clamp((1500-envZ)/1100,0,1);
-          }
-          lx2+=(ep[0]-lx2)*envP;
-          ly2+=(ep[1]-ly2)*envP;
-          finSize+=(envSize-finSize)*envP;
-          finAlpha+=(envAlpha-finAlpha)*envP;
-        }
+        finAlpha*=1-smooth(0.55,0.95,dt)*0.82;
         states.push({ch:p.ch,tone:peel>0.35?L.tone:0,x:lx2,y:ly2,
           size:finSize,alpha:finAlpha,
           trailX:trX,trailY:trY,trail:trAmt,
@@ -855,7 +821,7 @@
         /* Kein Crossfade: Partikel bleiben sichtbar, bis die Flaeche
            darunter deckend steht, und schrumpfen dann in sie hinein */
         var gAlpha=bAlpha*(1-smooth(0.62,0.88,bf));
-        if(dt>0)gAlpha=bAlpha*smooth(0.14,0.34,dt)*(1-smooth(0.46,0.64,dt));
+        if(dt>0)gAlpha=bAlpha*smooth(0.14,0.32,dt)*(1-smooth(0.40,0.58,dt));
         var bSize=p.size*(0.72+lf*0.03)*bScale*(1-smooth(0.50,0.82,bf)*0.55)*(1+dissolve*0.8);
         if(bSize>44)bSize=44;
         states.push({ch:p.ch,tone:bTone,x:bx2,y:by2,size:bSize,alpha:gAlpha,leftover:false,front:false});
@@ -958,7 +924,7 @@
     if(bf>0.01){
       for(var si2=0;si2<states.length;si2++)
         if(states[si2].leftover&&!states[si2].front&&envP<0.5
-           &&!(ct>0.03&&dt<0.30&&states[si2].chalkSrc!==undefined&&states[si2].chalkSrc!==null))
+           &&!(ct>0.03&&dt<0.26&&states[si2].chalkSrc!==undefined&&states[si2].chalkSrc!==null))
           drawState(states[si2]);
     }
 
@@ -1133,224 +1099,440 @@
 
 
 
-    /* Nachtstrasse: entsteht aus dem Eins-Strich, keine Ebene
-       dahinter. Der Hauptstrich der Eins ist EIN Band: Seine
-       Punkte blenden von den Tafelpositionen auf die projizierte
-       Mittellinie derselben Strasse (morphP), Haken und Fuss der
-       Eins ziehen sich dabei in den Hauptstrich zurueck. Danach
-       oeffnen sich die Luecken in genau diesem Band (gapP,
-       Profil pro Segment), es wird zur gestrichelten Mittellinie,
-       statt dass ein Strich ausblendet und Striche einblenden.
-       Die Fahrbahn waechst aus der Linie heraus (Breite von
-       Markierungs- auf Fahrbahnbreite), dunkler Asphalt mit
-       Koernung, Flecken, Reifenspuren und Randlinien, alles an
-       festen Weltpositionen und mit driveDist bewegt. KEINE
-       Lichtspuren links/rechts, KEIN Koordinaten-Gitter im
-       Asphalt: wirklich nur die Strasse, Umgebung schwarz. */
-    if(dt>0.235){
-      var bluePulse=Math.exp(-Math.pow((dt-0.64)/0.028,2))
-                   +0.85*Math.exp(-Math.pow((dt-0.70)/0.028,2))
-                   +0.7*Math.exp(-Math.pow((dt-0.86)/0.04,2))
-                   +0.45*smooth(0.78,1,dt);
-      var widthP=0.02+0.98*Math.pow(roadP,0.8);
-      var markHalf=clamp(roadRW*0.016,4.8,8.5);
-      function quadPts(a,b,c,d,style){
-        ctx.fillStyle=style;ctx.beginPath();
-        ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);
-        ctx.lineTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);
-        ctx.closePath();ctx.fill();
+    /* ===== Umweg -> CODE -> DATA =====
+       Eine Linie traegt den ganzen Film: Eins -> Linie ->
+       Herzschlag -> Karel-Route -> Projektflug -> Datenkarte.
+       Verwandlung statt Crossfade, alles Funktion des Scrolls. */
+    if(dt>0.16){
+      var lineMorph=smooth(0.24,0.52,dt);          /* Eins -> Linie */
+      var ecgMorph=smooth(0.74,0.94,dt);           /* Linie -> Herzschlag */
+      var blueFlash=Math.exp(-Math.pow((dt-0.585)/0.022,2))
+                   +Math.exp(-Math.pow((dt-0.665)/0.022,2))
+                   +0.55*Math.exp(-Math.pow((dt-0.625)/0.05,2));
+      var warmP=smooth(0.70,0.92,dt)*(1-smooth(0.10,0.30,kt));
+      var lineY=H*0.46,lineHalf=Math.min(W*0.42,560);
+      var labP=smooth(0.10,0.34,kt);               /* Herzschlag -> Labyrinth */
+      var solveP=smooth(0.30,0.58,kt);
+      var projP=smooth(0.60,0.74,kt);              /* Labyrinth -> Projektflug */
+      var dataP=zt;
+      function glow(x,y,r,style){
+        var g=ctx.createRadialGradient(x,y,0,x,y,r);
+        g.addColorStop(0,style);g.addColorStop(1,"rgba(0,0,0,0)");
+        ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);
       }
-      function hashN(n){
-        var v=Math.sin(n*127.1+311.7)*43758.5453;
-        return v-Math.floor(v);
+      function ecgY(u){ /* u 0..1, ein Herzschlag in der Mitte */
+        var d=(u-0.5)*7;
+        return -Math.exp(-d*d*3.2)*54+Math.exp(-Math.pow(d-0.85,2)*9)*20
+               -Math.exp(-Math.pow(d+0.8,2)*11)*13;
       }
-      if(roadP>0.01){
-        /* Fahrbahn in Welt-Segmenten: Jedes Segment hat eine feste
-           s-Position, seine Schattierung wandert mit der Fahrt
-           auf die Kamera zu statt bildschirmfest zu kleben. */
-        var segLen=170;
-        var firstS=Math.floor((camS+roadZNear)/segLen)*segLen;
-        for(var sg=0;sg<40;sg++){
-          var s0=firstS+sg*segLen,s1=s0+segLen;
-          var z0=Math.max(s0-camS,roadZNear),z1=s1-camS;
-          if(z1<=roadZNear||z0>roadZFar)continue;
-          var zMid=(z0+z1)/2;
-          var fog=roadFog(zMid),light=roadLight(zMid);
-          var segIdx=Math.floor(s0/segLen);
-          var shade=0.85+hashN(segIdx)*0.3;
-          /* Schulter: fast schwarzer Boden, Strasse sitzt im Dunkeln */
-          var shL0=roadProject(z0,-roadRW*2.7*widthP,0),
-              shR0=roadProject(z0,roadRW*2.7*widthP,0),
-              shR1=roadProject(z1,roadRW*2.7*widthP,0),
-              shL1=roadProject(z1,-roadRW*2.7*widthP,0);
-          quadPts(shL0,shR0,shR1,shL1,
-            "rgba(6,8,10,"+(0.85*roadP*fog)+")");
-          /* Asphalt: dunkles Blaugrau, Scheinwerferlicht faellt mit
-             der Entfernung ab, Segmente leicht unterschiedlich */
-          var aL0=roadProject(z0,-roadRW*widthP,0),
-              aR0=roadProject(z0,roadRW*widthP,0),
-              aR1=roadProject(z1,roadRW*widthP,0),
-              aL1=roadProject(z1,-roadRW*widthP,0);
-          var ar=Math.round((7+13*light)*shade),
-              ag=Math.round((9+15*light)*shade),
-              ab=Math.round((12+19*light)*shade);
-          quadPts(aL0,aR0,aR1,aL1,
-            "rgba("+ar+","+ag+","+ab+","+(0.98*roadP*Math.max(fog,0.12))+")");
-          /* Reifenspuren: dunklere, leicht polierte Baender */
-          var tireA=0.16*roadP*light;
-          if(tireA>0.01&&widthP>0.5){
-            quadPts(roadProject(z0,-roadRW*0.68,0),roadProject(z0,-roadRW*0.22,0),
-                    roadProject(z1,-roadRW*0.22,0),roadProject(z1,-roadRW*0.68,0),
-                    "rgba(0,0,0,"+tireA+")");
-            quadPts(roadProject(z0,roadRW*0.22,0),roadProject(z0,roadRW*0.68,0),
-                    roadProject(z1,roadRW*0.68,0),roadProject(z1,roadRW*0.22,0),
-                    "rgba(0,0,0,"+tireA+")");
-          }
-          /* Nasser Blaulicht-Schimmer folgt der Kurve in der
-             Fahrbahnmitte statt als gerades Trapez zu kleben */
-          if(bluePulse>0.02){
-            var sheenA=0.20*bluePulse*roadP*Math.exp(-zMid/2300)*fog;
-            if(sheenA>0.004)
-              quadPts(roadProject(z0,-roadRW*0.34*widthP,0),
-                      roadProject(z0,roadRW*0.34*widthP,0),
-                      roadProject(z1,roadRW*0.34*widthP,0),
-                      roadProject(z1,-roadRW*0.34*widthP,0),
-                      "rgba(80,140,250,"+sheenA+")");
-          }
-        }
-        /* Reparatur-Flecken im Asphalt, feste Weltpositionen */
-        for(var pt2=0;pt2<36;pt2++){
-          var pBase=(pt2*1733)%6800;
-          var pZ=(pBase-driveDist)%6800;if(pZ<0)pZ+=6800;
-          var pLen=240+hashN(pt2*3+1)*420;
-          if(pZ<roadZNear||pZ+pLen>roadZFar)continue;
-          var pLat=(hashN(pt2*5+2)*2-1)*roadRW*0.72;
-          var pWid=roadRW*(0.14+hashN(pt2*7+3)*0.30);
-          if(Math.abs(pLat)+pWid>roadRW*widthP)continue;
-          var pA=(0.05+hashN(pt2*11+4)*0.07)*roadP*roadLight(pZ);
-          quadPts(roadProject(pZ,pLat-pWid,0),roadProject(pZ,pLat+pWid,0),
-                  roadProject(pZ+pLen,pLat+pWid,0),roadProject(pZ+pLen,pLat-pWid,0),
-                  hashN(pt2*13+5)>0.5?"rgba(0,0,0,"+pA+")"
-                                     :"rgba(150,165,180,"+(pA*0.6)+")");
-        }
-        /* Asphaltkoernung: Punkte an festen Weltpositionen, kommen
-           mit exakt der Fahrgeschwindigkeit entgegen */
-        for(var gr=0;gr<650;gr++){
-          var gBase=(gr*997)%6800;
-          var gZ=(gBase-driveDist)%6800;if(gZ<0)gZ+=6800;
-          if(gZ<roadZNear||gZ>6200)continue;
-          var gLat=(hashN(gr*3+7)*2-1)*roadRW*0.97;
-          if(Math.abs(gLat)>roadRW*widthP)continue;
-          var gp2=roadProject(gZ,gLat,0);
-          if(gp2[0]<-10||gp2[0]>W+10||gp2[1]<roadHorizon-4||gp2[1]>H+10)continue;
-          var gSize=clamp(roadF*1.7/gZ,0.4,2.6);
-          var gA=(0.04+hashN(gr*17+9)*0.10)*roadP*roadLight(gZ);
-          ctx.fillStyle=hashN(gr*19+11)>0.45
-            ?"rgba(170,182,196,"+gA+")":"rgba(0,0,0,"+(gA*1.4)+")";
-          ctx.fillRect(gp2[0],gp2[1],gSize,gSize);
-        }
-        /* Randlinien: abgenutzt, erscheinen erst, wenn die
-           Fahrbahn fast ihre Breite hat */
-        var edgeP=smooth(0.55,0.90,roadP);
-        if(edgeP>0.01){
-          var eSeg=85,eFirst=Math.floor((camS+roadZNear)/eSeg)*eSeg;
-          for(var es=0;es<76;es++){
-            var es0=eFirst+es*eSeg,ez0=Math.max(es0-camS,roadZNear),ez1=es0+eSeg-camS;
-            if(ez1<=roadZNear||ez0>roadZFar)continue;
-            var eMid=(ez0+ez1)/2;
-            var wear=hashN(Math.floor(es0/eSeg)*3+21)>0.82?0.35:1;
-            var eA=0.42*edgeP*roadLight(eMid)*wear;
-            if(eA<0.004)continue;
-            for(var sd=-1;sd<=1;sd+=2){
-              var eLat=sd*roadRW*0.92,eHalf=markHalf*0.55;
-              quadPts(roadProject(ez0,eLat-eHalf,0),roadProject(ez0,eLat+eHalf,0),
-                      roadProject(ez1,eLat+eHalf,0),roadProject(ez1,eLat-eHalf,0),
-                      "rgba(214,216,208,"+eA+")");
-            }
-          }
-        }
-        /* Blaulicht voraus am Kurven-Fluchtpunkt, nur Schein */
-        if(bluePulse>0.02){
-          var farPt=roadProject(roadZFar*0.92,0,roadCamH*0.55);
-          var bg=ctx.createRadialGradient(farPt[0],farPt[1],0,
-                                          farPt[0],farPt[1],W*0.42);
-          bg.addColorStop(0,"rgba(59,130,246,"+(0.32*bluePulse*roadP)+")");
-          bg.addColorStop(0.4,"rgba(37,99,235,"+(0.15*bluePulse*roadP)+")");
-          bg.addColorStop(1,"rgba(37,99,235,0)");
-          ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-        }
-      }
-      /* Das Eins-Band wird zur Mittellinie: ein Band, ein Profil.
-         q laeuft von der Spitze der Eins (fern) zum Fuss (nah);
-         jeder Bandpunkt blendet von seiner Tafelposition auf die
-         projizierte Mittellinie, die Breite von Kreide auf
-         Fahrbahnmarkierung. Die Luecken oeffnen sich danach im
-         selben Band (gapP), Segment fuer Segment, ohne Tausch. */
-      var oneTop=projectBoard((function(){var t=boardPoint(0.675,-0.205);t[2]+=2;return t;})());
-      var oneBot=projectBoard((function(){var t=boardPoint(0.685,0.205);t[2]+=2;return t;})());
-      var chalkHalf=Math.max(1.1,boardHalfH*0.014*(focal/boardDist)/0.875);
-      var dashPeriod=460,dashFrac=0.44;
-      var cSeg=46,cFirst=Math.floor((camS+roadZNear)/cSeg)*cSeg;
-      var logNear=Math.log(roadZNear),logFar=Math.log(roadZFar);
-      function bandPoint(z){
-        var rp=roadProject(z,0,0);
-        var q=clamp((logFar-Math.log(Math.max(z,roadZNear)))/(logFar-logNear),0,1);
-        var bx=oneTop[0]+(oneBot[0]-oneTop[0])*q;
-        var by=oneTop[1]+(oneBot[1]-oneTop[1])*q;
-        return[bx+(rp[0]-bx)*morphP,by+(rp[1]-by)*morphP,q];
-      }
-      for(var cs=0;cs<140;cs++){
-        var cs0=cFirst+cs*cSeg,cz0=Math.max(cs0-camS,roadZNear),cz1=cs0+cSeg-camS;
-        if(cz1<=roadZNear||cz0>roadZFar)continue;
-        var czMid=(cz0+cz1)/2,sMid=camS+czMid;
-        var phase=((sMid%dashPeriod)+dashPeriod)%dashPeriod/dashPeriod;
-        var profile=1;
-        if(phase>=dashFrac){
-          profile=1-gapP*smooth(dashFrac,dashFrac+0.10,phase)
-                       *(1-smooth(0.92,1,phase));
-        }
-        if(profile<0.01)continue;
-        var bpA=bandPoint(cz0),bpB=bandPoint(cz1);
-        var tx=bpB[0]-bpA[0],ty=bpB[1]-bpA[1];
-        var tl=Math.sqrt(tx*tx+ty*ty)||1;
-        var nx=-ty/tl,ny=tx/tl;
-        var roadHalf=markHalf*roadF/czMid;
-        var halfW=(chalkHalf+(roadHalf-chalkHalf)*morphP)
-                  *(0.25+0.75*profile);
-        if(halfW<0.35)halfW=0.35;
-        var worn=0.82+hashN(Math.floor(cs0/cSeg)*7+31)*0.18;
-        var bandA=(0.55+0.40*morphP)*profile*worn
-                  *(0.25+0.75*roadLight(czMid)+0.35*(1-morphP));
-        if(bandA>0.96)bandA=0.96;
-        quadPts([bpA[0]+nx*halfW,bpA[1]+ny*halfW],
-                [bpA[0]-nx*halfW,bpA[1]-ny*halfW],
-                [bpB[0]-nx*halfW,bpB[1]-ny*halfW],
-                [bpB[0]+nx*halfW,bpB[1]+ny*halfW],
-                "rgba(240,234,216,"+bandA+")");
-      }
-      /* Haken und Fuss der Eins ziehen sich in den Hauptstrich
-         zurueck, waehrend er sich dehnt: keine Reste, kein
-         zweiter Strich dahinter. */
-      if(morphP<0.98){
-        var retract=smooth(0,0.55,morphP);
-        function uvPt(u,v){
-          var t=boardPoint(u,v);t[2]+=2;return projectBoard(t);
-        }
-        var hookA=uvPt(0.615,-0.055),footA=uvPt(0.625,0.205),footB=uvPt(0.745,0.205);
-        var topBand=bandPoint(roadZFar*0.999),botBand=bandPoint(roadZNear);
-        ctx.lineCap="round";ctx.lineJoin="round";
-        ctx.strokeStyle="rgba(255,248,232,"+(0.95*(1-retract))+")";
-        ctx.lineWidth=chalkHalf*2*(1-retract*0.6);
+      /* --- Blaulicht: Lichtbalken-Silhouette mit zwei Kuppeln,
+             Doppelblitz abwechselnd, Reflexion unter der Linie.
+             Klar als Blaulicht lesbar, kein diffuses Blau. --- */
+      var barIn=smooth(0.46,0.58,dt)*(1-smooth(0.70,0.82,dt));
+      if(barIn>0.01){
+        var barW=Math.min(W*0.46,430),barH=barW*0.085;
+        var barX=cx,barY=lineY-Math.min(H*0.17,150);
+        var flashL=Math.exp(-Math.pow((dt-0.585)/0.02,2))
+                  +0.6*Math.exp(-Math.pow((dt-0.705)/0.02,2));
+        var flashR=Math.exp(-Math.pow((dt-0.665)/0.02,2))
+                  +0.6*Math.exp(-Math.pow((dt-0.625)/0.02,2));
+        glow(barX-barW*0.27,barY,barW*(0.55+flashL*0.8),
+             "rgba(37,99,235,"+(0.34*barIn*Math.min(1,flashL+0.18))+")");
+        glow(barX+barW*0.27,barY,barW*(0.55+flashR*0.8),
+             "rgba(59,130,246,"+(0.34*barIn*Math.min(1,flashR+0.18))+")");
+        ctx.save();ctx.globalAlpha=barIn;
+        ctx.fillStyle="#0a0e14";
         ctx.beginPath();
-        ctx.moveTo(hookA[0]+(topBand[0]-hookA[0])*retract,
-                   hookA[1]+(topBand[1]-hookA[1])*retract);
-        ctx.lineTo(topBand[0],topBand[1]);
-        ctx.moveTo(footA[0]+(botBand[0]-footA[0])*retract,
-                   footA[1]+(botBand[1]-footA[1])*retract);
-        ctx.lineTo(botBand[0],botBand[1]);
-        ctx.lineTo(footB[0]+(botBand[0]-footB[0])*retract,
-                   footB[1]+(botBand[1]-footB[1])*retract);
-        ctx.stroke();
+        ctx.roundRect(barX-barW/2,barY-barH/2,barW,barH,barH*0.42);ctx.fill();
+        ctx.strokeStyle="rgba(148,184,230,0.28)";ctx.lineWidth=1;ctx.stroke();
+        for(var domeI=-1;domeI<=1;domeI+=2){
+          var domeX=barX+domeI*barW*0.27;
+          var domeF=domeI<0?flashL:flashR;
+          var dg=ctx.createRadialGradient(domeX,barY-barH*0.2,0,
+                                          domeX,barY,barW*0.20);
+          dg.addColorStop(0,"rgba(219,238,255,"+(0.25+0.75*Math.min(1,domeF))+")");
+          dg.addColorStop(0.35,"rgba(96,165,250,"+(0.35+0.6*Math.min(1,domeF))+")");
+          dg.addColorStop(1,"rgba(29,78,216,0.12)");
+          ctx.fillStyle=dg;ctx.beginPath();
+          ctx.ellipse(domeX,barY,barW*0.20,barH*0.62,0,0,Math.PI*2);ctx.fill();
+        }
+        ctx.fillStyle="rgba(10,14,20,0.9)";
+        ctx.fillRect(barX-barW*0.045,barY-barH*0.5,barW*0.09,barH);
+        ctx.restore();
+        /* Reflexion auf dunklem Boden unter der Linie */
+        ctx.save();ctx.translate(barX,lineY+barH*1.5);ctx.scale(1,0.16);
+        var rg=ctx.createRadialGradient(0,0,0,0,0,barW*0.72);
+        rg.addColorStop(0,"rgba(59,130,246,"+(0.30*barIn*Math.min(1,blueFlash))+")");
+        rg.addColorStop(1,"rgba(59,130,246,0)");
+        ctx.fillStyle=rg;ctx.beginPath();ctx.arc(0,0,barW*0.72,0,Math.PI*2);ctx.fill();
+        ctx.restore();
+      }
+      if(warmP>0.01)
+        glow(cx,lineY,Math.min(W,H)*0.62,"rgba(255,176,102,"+(0.16*warmP)+")");
+
+      /* --- Karel-Labyrinth: Gitter in leichter Perspektive --- */
+      var labW=Math.min(W*0.78,760),labH=labW*0.52;
+      var labCx=cx,labCy=H*0.45;
+      function labPt(col,row){
+        var persp=0.72+0.28*(row/6);
+        return[labCx+(col-4.5)/9*labW*persp,
+               labCy+(row-3)/6*labH-(1-persp)*labH*0.22];
+      }
+      var walls=[[0,0,9,0],[9,0,9,6],[9,6,0,6],[0,6,0,0],
+        [2,0,2,4],[2,4,5,4],[5,4,5,1],[5,1,7,1],[7,1,7,5],
+        [4,6,4,5],[0,2,1,2],[8,3,9,3]];
+      var route=[[0.5,5.5],[1.5,5.5],[1.5,1.5],[3.5,1.5],[3.5,3.5],
+                 [4.5,3.5],[4.5,0.5],[6.5,0.5],[6.5,2.5],[8.5,2.5],[8.5,5.5]];
+      function routePoint(f){
+        var total=route.length-1,pos=clamp(f,0,1)*total;
+        var i=Math.min(total-1,Math.floor(pos)),t=pos-i;
+        return[route[i][0]+(route[i+1][0]-route[i][0])*t,
+               route[i][1]+(route[i+1][1]-route[i][1])*t];
+      }
+      if(labP>0.01&&projP<0.98){
+        var labA=labP*(1-projP);
+        /* Boden des Gitters: dunkle Flaeche, keine Kaestchen-Ebene */
+        ctx.save();ctx.globalAlpha=labA*0.55;ctx.fillStyle="#06121c";
+        ctx.beginPath();
+        var lc=[labPt(0,0),labPt(9,0),labPt(9,6),labPt(0,6)];
+        ctx.moveTo(lc[0][0],lc[0][1]);
+        for(var lci2=1;lci2<4;lci2++)ctx.lineTo(lc[lci2][0],lc[lci2][1]);
+        ctx.closePath();ctx.fill();ctx.restore();
+        ctx.save();ctx.lineCap="round";
+        for(var wi2=0;wi2<walls.length;wi2++){
+          var grow=smooth(wi2/walls.length*0.7,wi2/walls.length*0.7+0.3,labP);
+          if(grow<=0.01)continue;
+          var wa=labPt(walls[wi2][0],walls[wi2][1]);
+          var wb=labPt(walls[wi2][2],walls[wi2][3]);
+          var wm=[wa[0]+(wb[0]-wa[0])*grow,wa[1]+(wb[1]-wa[1])*grow];
+          ctx.strokeStyle="rgba(56,189,248,"+(0.10*labA)+")";
+          ctx.lineWidth=7;ctx.beginPath();
+          ctx.moveTo(wa[0],wa[1]);ctx.lineTo(wm[0],wm[1]);ctx.stroke();
+          ctx.strokeStyle="rgba(165,225,255,"+(0.75*labA)+")";
+          ctx.lineWidth=2;ctx.beginPath();
+          ctx.moveTo(wa[0],wa[1]);ctx.lineTo(wm[0],wm[1]);ctx.stroke();
+        }
+        /* Geloeste Route leuchtet hinter dem Roboter */
+        if(solveP>0.01){
+          ctx.strokeStyle="rgba(52,211,153,"+(0.8*labA)+")";
+          ctx.lineWidth=2.6;ctx.beginPath();
+          var steps2=Math.max(2,Math.round(solveP*90));
+          for(var rs=0;rs<=steps2;rs++){
+            var rp2=routePoint(solveP*rs/steps2);
+            var rsp=labPt(rp2[0],rp2[1]);
+            if(rs===0)ctx.moveTo(rsp[0],rsp[1]);else ctx.lineTo(rsp[0],rsp[1]);
+          }
+          ctx.stroke();
+          /* Beeper: eingesammelt = weg, offen = Bernstein-Punkt */
+          for(var bpI=1;bpI<route.length-1;bpI+=2){
+            if(bpI/(route.length-1)<solveP)continue;
+            var bpp=labPt(route[bpI][0],route[bpI][1]);
+            ctx.fillStyle="rgba(251,191,36,"+(0.9*labA)+")";
+            ctx.beginPath();ctx.arc(bpp[0],bpp[1],3.4,0,Math.PI*2);ctx.fill();
+          }
+          var rob=routePoint(solveP),robS=labPt(rob[0],rob[1]);
+          var robN=routePoint(Math.min(1,solveP+0.02)),robNS=labPt(robN[0],robN[1]);
+          var robAng=Math.atan2(robNS[1]-robS[1],robNS[0]-robS[0]);
+          glow(robS[0],robS[1],44,"rgba(52,211,153,"+(0.30*labA)+")");
+          ctx.save();ctx.translate(robS[0],robS[1]);ctx.rotate(robAng);
+          ctx.fillStyle="rgba(236,253,245,"+labA+")";
+          ctx.beginPath();
+          ctx.moveTo(11,0);ctx.lineTo(-8,-7.5);ctx.lineTo(-4.5,0);ctx.lineTo(-8,7.5);
+          ctx.closePath();ctx.fill();
+          ctx.fillStyle="rgba(6,40,30,"+labA+")";
+          ctx.beginPath();ctx.arc(2.5,0,2.4,0,Math.PI*2);ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      /* --- Die Linie selbst: Eins -> Linie -> Herzschlag ->
+             Route. Ein Pfad, Punkte morphen weiter. --- */
+      var lineA=(1-projP)*(1-smooth(0.02,0.14,zt));
+      if(lineA>0.01){
+        var oneUV=[[0.615,-0.055],[0.675,-0.205],[0.685,0.205],[0.625,0.205],[0.745,0.205]];
+        function oneSample(f){
+          var lens=[],tot=0;
+          for(var i2=0;i2<oneUV.length-1;i2++){
+            var dx2=oneUV[i2+1][0]-oneUV[i2][0],dy2=oneUV[i2+1][1]-oneUV[i2][1];
+            var l2=Math.sqrt(dx2*dx2+dy2*dy2);lens.push(l2);tot+=l2;
+          }
+          var target=f*tot,acc=0;
+          for(var i3=0;i3<lens.length;i3++){
+            if(acc+lens[i3]>=target||i3===lens.length-1){
+              var lt=lens[i3]?clamp((target-acc)/lens[i3],0,1):0;
+              return[oneUV[i3][0]+(oneUV[i3+1][0]-oneUV[i3][0])*lt,
+                     oneUV[i3][1]+(oneUV[i3+1][1]-oneUV[i3][1])*lt];
+            }
+            acc+=lens[i3];
+          }
+          return oneUV[oneUV.length-1];
+        }
+        var N=110;
+        ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
+        for(var pass=0;pass<2;pass++){
+          ctx.beginPath();
+          for(var ni=0;ni<=N;ni++){
+            var u=ni/N;
+            var uv=oneSample(u);
+            var bp3=boardPoint(uv[0],uv[1]);bp3[2]+=2;
+            var sp3=projectBoard(bp3);
+            var lx=cx-lineHalf+u*lineHalf*2;
+            var ly=lineY+ecgY(u)*ecgMorph*(1-labP);
+            var x3=sp3[0]+(lx-sp3[0])*lineMorph;
+            var y3=sp3[1]+(ly-sp3[1])*lineMorph;
+            if(labP>0){
+              var rpt=routePoint(u),rsp2=labPt(rpt[0],rpt[1]);
+              x3+=(rsp2[0]-x3)*labP;y3+=(rsp2[1]-y3)*labP;
+            }
+            if(ni===0)ctx.moveTo(x3,y3);else ctx.lineTo(x3,y3);
+          }
+          if(pass===0){
+            ctx.strokeStyle="rgba(125,211,252,"+(0.16*lineA*(1+blueFlash))+")";
+            ctx.lineWidth=9;
+          }else{
+            var warmMix=warmP;
+            var cr=Math.round(245+10*warmMix),cg=Math.round(241-52*warmMix),
+                cb=Math.round(234-120*warmMix);
+            ctx.strokeStyle="rgba("+cr+","+cg+","+cb+","+(0.95*lineA)+")";
+            ctx.lineWidth=2.8;
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      /* --- Projektflug: Kamera fliegt durchs Studium, Panels
+             ploppen links/rechts auf, Kamera schaut kurz hin. --- */
+      if(kt>0.58&&zt<0.30){
+        var flyP=clamp((kt-0.60)/0.40,0,1);
+        var flyOut=1-smooth(0.06,0.28,zt);
+        /* Vorbeirauschende Fragmente als Korridor */
+        for(var fi3=0;fi3<150;fi3++){
+          var fz=((hashN(fi3*7+1)*9+flyP*7)%1);
+          var fSide=hashN(fi3*13+2)<0.5?-1:1;
+          var fLat=fSide*(0.30+hashN(fi3*17+3)*0.75);
+          var fVer=(hashN(fi3*19+4)-0.5)*1.5;
+          var fScale=1/(0.16+fz*1.5);
+          var fx=cx+fLat*W*0.34*fScale*0.55;
+          var fy=H*0.46+fVer*H*0.34*fScale*0.55;
+          if(fx<-30||fx>W+30||fy<-30||fy>H+30)continue;
+          var fA=flyOut*smooth(0.02,0.14,fz)*(1-smooth(0.82,1,fz))*0.75;
+          drawChar(fi3%CHARS.length,0,fx,fy,clamp(15*fScale*0.4,3,26),fA);
+        }
+        var projects=[
+          {t:lang==="de"?"3D-RAUM":"3D SPACE",
+           s:lang==="de"?"Aus einer 2D-Aufgabe wurde eine begehbare 3D-Welt.":"A 2D assignment became a buildable 3D world.",
+           m:"Programmieren 2 \u00b7 camera \u00b7 recursion",side:-1,kind:0},
+          {t:"CULINARY ARCHIVE",
+           s:lang==="de"?"Rezepte mit Konten, Suche, Timern und Rangliste.":"Recipes with accounts, search, timers and ranks.",
+           m:"Full stack \u00b7 database \u00b7 auth",side:1,kind:1},
+          {t:"RL BREAKOUT",
+           s:lang==="de"?"Eine KI, die aus ihren eigenen Logdaten lernte.":"An agent that learned from its own log data.",
+           m:"Rewards \u2191 \u00b7 logs \u00b7 evaluation",side:-1,kind:2}
+        ];
+        for(var pi=0;pi<3;pi++){
+          var localP=clamp((flyP-pi*0.31)/0.40,0,1);
+          if(localP<=0||localP>=1)continue;
+          var enter=smooth(0,0.30,localP),exit=smooth(0.78,1,localP);
+          var pA=enter*(1-exit)*flyOut;
+          if(pA<0.01)continue;
+          var depthP=0.55+0.45*Math.sin(clamp(localP,0,1)*Math.PI);
+          var pw=Math.min(W*0.72,520)*depthP,ph=pw*0.62;
+          var lookX=projects[pi].side*W*0.045*Math.sin(clamp(localP,0,1)*Math.PI);
+          var px2=cx+projects[pi].side*(W*0.24)*(1-exit*0.4)-lookX
+                 +projects[pi].side*exit*W*0.30;
+          var py2=H*0.44+(1-enter)*46-exit*30;
+          var x0=px2-pw/2,y0=py2-ph/2;
+          ctx.save();ctx.globalAlpha=pA;
+          ctx.fillStyle="rgba(7,13,20,0.88)";
+          ctx.beginPath();ctx.roundRect(x0,y0,pw,ph,18);ctx.fill();
+          ctx.strokeStyle="rgba(148,199,240,0.30)";ctx.lineWidth=1;ctx.stroke();
+          ctx.save();ctx.beginPath();ctx.roundRect(x0,y0,pw,ph,18);ctx.clip();
+          var scY=y0+ph*0.42;
+          if(projects[pi].kind===0){
+            /* Isometrische Bloecke + rekursiver Baum */
+            for(var bi2=0;bi2<14;bi2++){
+              var bx3=x0+pw*(0.16+hashN(bi2*3+1)*0.62);
+              var by3=scY+ph*(hashN(bi2*5+2)-0.32)*0.55;
+              var bs=pw*(0.045+hashN(bi2*7+3)*0.05);
+              ctx.strokeStyle="rgba(125,211,252,0.75)";ctx.lineWidth=1.3;
+              ctx.strokeRect(bx3-bs/2,by3-bs/2,bs,bs);
+              ctx.beginPath();
+              ctx.moveTo(bx3-bs/2,by3-bs/2);ctx.lineTo(bx3-bs/2+bs*0.4,by3-bs*0.9);
+              ctx.lineTo(bx3+bs/2+bs*0.4,by3-bs*0.9);ctx.lineTo(bx3+bs/2,by3-bs/2);
+              ctx.moveTo(bx3+bs/2,by3+bs/2);ctx.lineTo(bx3+bs/2+bs*0.4,by3+bs*0.1);
+              ctx.lineTo(bx3+bs/2+bs*0.4,by3-bs*0.9);
+              ctx.stroke();
+            }
+            ctx.strokeStyle="rgba(52,211,153,0.8)";
+            (function tree(tx,ty,ang,len,d){
+              if(d===0||len<3)return;
+              var ex=tx+Math.cos(ang)*len,ey=ty+Math.sin(ang)*len;
+              ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(ex,ey);ctx.stroke();
+              tree(ex,ey,ang-0.42,len*0.72,d-1);
+              tree(ex,ey,ang+0.42,len*0.72,d-1);
+            })(x0+pw*0.82,y0+ph*0.62,-Math.PI/2,ph*0.20,6);
+          }else if(projects[pi].kind===1){
+            for(var ci3=0;ci3<3;ci3++){
+              var cardX=x0+pw*(0.14+ci3*0.27),cardY=scY-ph*0.24+ci3*8;
+              var cardW=pw*0.23,cardH=ph*0.46;
+              ctx.fillStyle="rgba(245,241,234,"+(0.92-ci3*0.14)+")";
+              ctx.beginPath();ctx.roundRect(cardX,cardY,cardW,cardH,10);ctx.fill();
+              ctx.fillStyle=ci3===0?"#b45309":(ci3===1?"#166534":"#1d4ed8");
+              ctx.beginPath();ctx.roundRect(cardX,cardY,cardW,cardH*0.34,10);ctx.fill();
+              ctx.fillStyle="rgba(30,35,42,0.55)";
+              for(var ln=0;ln<3;ln++)
+                ctx.fillRect(cardX+10,cardY+cardH*(0.46+ln*0.16),cardW*(0.72-ln*0.14),3);
+            }
+            ctx.strokeStyle="rgba(251,191,36,0.95)";ctx.lineWidth=3;
+            ctx.beginPath();
+            ctx.arc(x0+pw*0.86,scY-ph*0.16,ph*0.11,-Math.PI/2,
+                    -Math.PI/2+Math.PI*1.55);
+            ctx.stroke();
+          }else{
+            for(var row=0;row<4;row++)for(var col=0;col<9;col++){
+              if(hashN(row*31+col*7)>0.78)continue;
+              ctx.fillStyle=["rgba(248,113,113,0.85)","rgba(251,191,36,0.85)",
+                             "rgba(52,211,153,0.85)","rgba(96,165,250,0.85)"][row];
+              ctx.fillRect(x0+pw*(0.12+col*0.082),y0+ph*(0.10+row*0.085),
+                           pw*0.070,ph*0.062);
+            }
+            ctx.strokeStyle="rgba(245,241,234,0.9)";ctx.lineWidth=2;
+            ctx.beginPath();
+            ctx.moveTo(x0+pw*0.30,scY+ph*0.16);
+            ctx.lineTo(x0+pw*0.48,y0+ph*0.30);
+            ctx.lineTo(x0+pw*0.62,scY+ph*0.05);
+            ctx.stroke();
+            ctx.fillStyle="#f5f1ea";ctx.beginPath();
+            ctx.arc(x0+pw*0.62,scY+ph*0.05,4.5,0,Math.PI*2);ctx.fill();
+            ctx.fillRect(x0+pw*0.20,scY+ph*0.20,pw*0.20,5);
+            /* Reward-Graph steigt */
+            ctx.strokeStyle="rgba(52,211,153,0.95)";ctx.lineWidth=2.4;
+            ctx.beginPath();
+            for(var gi3=0;gi3<=24;gi3++){
+              var gu=gi3/24;
+              var gx2=x0+pw*(0.66+gu*0.26);
+              var gy2=scY+ph*0.24-Math.pow(gu,1.7)*ph*0.42
+                      +Math.sin(gu*22)*2.2*(1-gu);
+              if(gi3===0)ctx.moveTo(gx2,gy2);else ctx.lineTo(gx2,gy2);
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+          ctx.textAlign="left";ctx.textBaseline="alphabetic";
+          ctx.fillStyle="rgba(234,244,255,0.96)";
+          ctx.font="700 "+Math.max(15,pw*0.052)+"px 'Plus Jakarta Sans',sans-serif";
+          ctx.fillText(projects[pi].t,x0+22,y0+ph*0.80);
+          ctx.fillStyle="rgba(200,212,226,0.82)";
+          ctx.font="400 "+Math.max(12,pw*0.036)+"px 'Plus Jakarta Sans',sans-serif";
+          ctx.fillText(projects[pi].s,x0+22,y0+ph*0.885);
+          ctx.fillStyle="rgba(125,211,252,0.85)";
+          ctx.font="500 "+Math.max(10,pw*0.028)+"px 'JetBrains Mono',monospace";
+          ctx.fillText(projects[pi].m.toUpperCase(),x0+22,y0+ph*0.955);
+          ctx.restore();
+        }
+      }
+
+      /* --- 03 DATA: chaotische Geodaten-Punktwolke wird
+             bereinigt, Ausreisser fliegen raus, Punkte rasten
+             als topografische Karte mit PostGIS-Struktur ein,
+             dann Netzwerk. --- */
+      if(zt>0.01){
+        var cleanP=smooth(0.16,0.62,zt);
+        var mapP=smooth(0.52,0.82,zt);
+        var netP=smooth(0.80,0.97,zt);
+        var mapW=Math.min(W*0.84,880),mapH=mapW*0.54;
+        var mapCx=cx,mapCy=H*0.43;
+        function heightAt(u,v){
+          return Math.exp(-(Math.pow(u+0.32,2)+Math.pow(v+0.10,2))*4.2)*0.95
+               + Math.exp(-(Math.pow(u-0.30,2)+Math.pow(v-0.22,2))*5.4)*0.78
+               + Math.exp(-(Math.pow(u-0.05,2)+Math.pow(v+0.38,2))*7.5)*0.55;
+        }
+        /* PostGIS-Strukturlinien unter der Karte */
+        if(mapP>0.01){
+          ctx.save();ctx.strokeStyle="rgba(56,189,248,"+(0.20*mapP)+")";
+          ctx.lineWidth=1;
+          for(var gl=0;gl<=8;gl++){
+            var gu2=-1+gl/4;
+            ctx.beginPath();
+            for(var gs2=0;gs2<=24;gs2++){
+              var gv=-1+gs2/12;
+              var gxx=mapCx+gu2*mapW/2*(0.82+0.18*(gv+1)/2);
+              var gyy=mapCy+gv*mapH/2-heightAt(gu2,gv)*mapH*0.16*mapP;
+              if(gs2===0)ctx.moveTo(gxx,gyy);else ctx.lineTo(gxx,gyy);
+            }
+            ctx.stroke();
+            ctx.beginPath();
+            for(var gs3=0;gs3<=24;gs3++){
+              var gu3=-1+gs3/12;
+              var gxx2=mapCx+gu3*mapW/2*(0.82+0.18*(gu2+1)/2);
+              var gyy2=mapCy+gu2*mapH/2-heightAt(gu3,gu2)*mapH*0.16*mapP;
+              if(gs3===0)ctx.moveTo(gxx2,gyy2);else ctx.lineTo(gxx2,gyy2);
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        var NP=W<600?650:950,netNodes=[];
+        for(var di3=0;di3<NP;di3++){
+          var hA=hashN(di3*3+11),hB=hashN(di3*5+23),hC=hashN(di3*7+37);
+          var mu=(hA*2-1)*0.96,mv=(hB*2-1)*0.96;
+          var hh=heightAt(mu,mv);
+          var outlier=hC>0.86;
+          /* Chaos: Wolke mit Tiefe, driftet langsam */
+          var drift=reduced?0:Math.sin(now*0.0004+di3)*8;
+          var chaosX=cx+(hA-0.5)*W*0.92+drift;
+          var chaosY=H*0.45+(hB-0.5)*H*0.62+Math.cos(now*0.0003+di3*1.7)*(reduced?0:6);
+          var mapX=mapCx+mu*mapW/2*(0.82+0.18*(mv+1)/2);
+          var mapY=mapCy+mv*mapH/2-hh*mapH*0.16;
+          var px3,py3,pAlpha;
+          if(outlier){
+            var outP=smooth(0.30,0.62,zt);
+            var angO=Math.atan2(chaosY-H*0.45,chaosX-cx);
+            px3=chaosX+Math.cos(angO)*outP*W*0.42;
+            py3=chaosY+Math.sin(angO)*outP*H*0.34-outP*40;
+            pAlpha=(1-outP)*0.85;
+          }else{
+            var stagger=smooth(hC*0.35,hC*0.35+0.55,cleanP);
+            px3=chaosX+(mapX-chaosX)*stagger;
+            py3=chaosY+(mapY-chaosY)*stagger
+                -Math.sin(stagger*Math.PI)*(14+hC*30);
+            pAlpha=0.35+0.65*stagger;
+          }
+          if(pAlpha<0.02)continue;
+          var pSize=outlier?2.2:(1.4+hh*2.6+cleanP*0.8);
+          var col=outlier?"248,113,113"
+            :(hh>0.72?"251,191,36":(hh>0.42?"52,211,153":"96,197,250"));
+          ctx.fillStyle="rgba("+col+","+(pAlpha*(0.55+0.45*cleanP))+")";
+          ctx.beginPath();ctx.arc(px3,py3,pSize,0,Math.PI*2);ctx.fill();
+          if(!outlier&&di3%26===0)netNodes.push([px3,py3]);
+        }
+        /* Netzwerk aus den Kartenpunkten */
+        if(netP>0.01&&netNodes.length>2){
+          ctx.save();ctx.lineWidth=1;
+          for(var ni2=0;ni2<netNodes.length;ni2++){
+            for(var nj=ni2+1;nj<Math.min(netNodes.length,ni2+4);nj++){
+              var ndx=netNodes[ni2][0]-netNodes[nj][0];
+              var ndy=netNodes[ni2][1]-netNodes[nj][1];
+              var nd=Math.sqrt(ndx*ndx+ndy*ndy);
+              if(nd>Math.min(W,H)*0.34)continue;
+              ctx.strokeStyle="rgba(125,211,252,"
+                +(0.34*netP*(1-nd/(Math.min(W,H)*0.34)))+")";
+              ctx.beginPath();
+              ctx.moveTo(netNodes[ni2][0],netNodes[ni2][1]);
+              ctx.lineTo(netNodes[nj][0],netNodes[nj][1]);
+              ctx.stroke();
+            }
+            var pulseR=2.6+Math.sin(now*0.002+ni2*1.3)*(reduced?0:0.9);
+            ctx.fillStyle="rgba(234,244,255,"+(0.9*netP)+")";
+            ctx.beginPath();
+            ctx.arc(netNodes[ni2][0],netNodes[ni2][1],pulseR,0,Math.PI*2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+        glow(mapCx,mapCy,mapW*0.62,"rgba(14,116,144,"+(0.13*mapP)+")");
       }
       ctx.globalAlpha=1;
     }
@@ -1358,7 +1540,7 @@
     for(var sj2=0;sj2<states.length;sj2++){
       var st2=states[sj2];
       if(bf>0.01&&st2.leftover&&!st2.front&&envP<0.5)continue;
-      if(ct>0.03&&dt<0.30&&st2.chalkSrc!==undefined&&st2.chalkSrc!==null)continue;
+      if(ct>0.03&&dt<0.26&&st2.chalkSrc!==undefined&&st2.chalkSrc!==null)continue;
       drawState(st2);
     }
     ctx.globalAlpha=1;
@@ -1399,7 +1581,7 @@
         return projectBoard(pt);
       }
       /* Geschriebene Eins (sichtbarer Teil des Pfades) */
-      if(writeP>0&&dt<0.24){
+      if(writeP>0&&dt<0.20){
         var steps=Math.max(2,Math.round(writeP*90));
         ctx.beginPath();
         for(var wi=0;wi<=steps;wi++){
@@ -1622,24 +1804,33 @@
       }
     }
     /* Satz unter der Tafel: erst Schule, nach der Eins Mathematik */
-var sentState=dt>0.70?3:(dt>0.10?2:(ct>0.70?1:0));
+var sentState=zt>0.86?8:(zt>0.52?7:(kt>0.34?6:(kt>0.08?5:(dt>0.80?4:(dt>0.50?3:(dt>0.08?2:(ct>0.70?1:0)))))));
     if(sentState!==chalkSentenceState){
       chalkSentenceState=sentState;
       chalkSentenceEl.textContent=CHALK_TEXT[lang][sentState];
     }
-    var sentAlpha=smooth(0.28,0.58,bt)*(1-smooth(0.62,0.70,ct))
-                 +smooth(0.72,0.84,ct);
-    if(dt>0){
-      sentAlpha=(1-smooth(0.03,0.10,dt))
-        +smooth(0.13,0.22,dt)*(1-smooth(0.56,0.66,dt))
-        +smooth(0.74,0.86,dt);
-    }
+    var sentAlpha=0;
+    if(sentState===0)sentAlpha=smooth(0.28,0.58,bt)*(1-smooth(0.62,0.70,ct));
+    else if(sentState===1)sentAlpha=smooth(0.72,0.84,ct)*(1-smooth(0.02,0.08,dt));
+    else if(sentState===2)sentAlpha=pulse(0.10,0.18,0.32,0.42,dt);
+    else if(sentState===3)sentAlpha=pulse(0.52,0.60,0.72,0.80,dt);
+    else if(sentState===4)sentAlpha=smooth(0.82,0.90,dt)*(1-smooth(0.02,0.08,kt));
+    else if(sentState===5)sentAlpha=pulse(0.10,0.16,0.24,0.32,kt);
+    else if(sentState===6)sentAlpha=pulse(0.36,0.42,0.54,0.62,kt);
+    else if(sentState===7)sentAlpha=pulse(0.56,0.64,0.80,0.87,zt);
+    else sentAlpha=smooth(0.88,0.96,zt);
     chalkSentenceEl.style.opacity=clamp(sentAlpha,0,1).toFixed(3);
     chalkSentenceEl.style.visibility=sentAlpha>0.01?"visible":"hidden";
     var boardBottom=(boardBottomY!==null?boardBottomY
       :H*0.47+viewShiftY+boardHalfH*(focal/boardDist))+34;
-    chalkSentenceEl.style.top=Math.min(H-92,boardBottom)+"px";
+    var sentTop=dt>0.45?H*0.76:Math.min(H-92,boardBottom);
+    if(zt>0.80)sentTop=H*0.20;
+    chalkSentenceEl.style.top=sentTop+"px";
     chalkSentenceEl.style.transform="translate(-50%,"+((1-clamp(sentAlpha,0,1))*10)+"px)";
+    var contactIn=smooth(0.86,0.97,zt);
+    contactCard.style.opacity=contactIn.toFixed(3);
+    contactCard.style.pointerEvents=contactIn>0.6?"auto":"none";
+    contactCard.style.transform="translate(-50%,"+((1-contactIn)*14)+"px)";
 
     nameEl.style.opacity=nameAlpha.toFixed(3);
     /* Kein Versatz/Skalieren beim Scrollen: Schrift und Fragmente
@@ -1649,13 +1840,15 @@ var sentState=dt>0.70?3:(dt>0.10?2:(ct>0.70?1:0));
     sentenceEl.style.opacity=(sentIn*(1-clamp(sp/0.05,0,1))).toFixed(3);
     sentenceEl.style.transform="translateY("+((1-sentIn)*14-sp*28)+"px)";
     hintEl.style.opacity=(smooth(0.94,1,intro)*(1-clamp(sp/0.035,0,1))).toFixed(3);
-    var chState=dt>0.64?1:0;
+    var chState=zt>0.48?2:(kt>0.26?1:0);
     if(chState!==chapterState){
       chapterState=chState;
       chapterEl.textContent=CHAPTER[lang][chapterState];
     }
     var chapterIn=smooth(0.90,0.98,sp)*(1-smooth(0.04,0.32,bt));
-    if(dt>0)chapterIn=smooth(0.66,0.78,dt);
+    if(dt>0)chapterIn=0;
+    if(kt>0)chapterIn=pulse(0.26,0.36,0.94,1.0,kt)*(1-smooth(0.02,0.10,zt));
+    if(zt>0.40)chapterIn=smooth(0.48,0.60,zt);
     chapterEl.style.opacity=chapterIn.toFixed(3);
     chapterEl.style.visibility=chapterIn>0.01?"visible":"hidden";
     chapterEl.style.transform="translate(-50%,"+((1-chapterIn)*10)+"px)";
