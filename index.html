@@ -537,7 +537,24 @@
        schwenkt leicht zur Eins, bis sie groß im Bild steht.
        Reine Funktion von ct, also reversibel. */
     var approach=easeInOut(clamp((ct-0.28)/0.40,0,1));
-    var boardDist=609+(800-609)*smooth(0,0.5,bt)-approach*290;
+    /* EIN monotoner Formungsparameter fuer den ganzen Tafel-
+       Abschnitt: Kamera-Rueckzug, Partikel-Verdichtung und
+       Mittelpunkts-Wanderung laufen auf derselben Kurve qBoard.
+       Frueher hatte die Partikel-Geometrie eine eigene, schnellere
+       Kurve (lf) als der Kamera-Rueckzug: Die schon gruene
+       Silhouette ging dadurch erst wieder auseinander (Breite
+       +30% ueber Endmass) und schrumpfte dann zurueck, ein
+       sichtbarer zweiter Anlauf. Mit qBoard bleibt die
+       Bildschirm-Silhouette waehrend der Verdichtung konstant
+       (Start- und Endfaktor beide 0,875, Zaehler und Tiefe
+       wachsen proportional), nur der Tilt morpht sie zur
+       schraegen Tafel. */
+    var qBoard=smooth(0,0.5,bt);
+    var boardDist=609+(800-609)*qBoard-approach*290;
+    /* Mittelpunkt wandert mit derselben Kurve von der Strom-
+       Mitte (0,46H, Anschluss an sp) zur Tafel-Mitte (0,47H),
+       statt bei bt=0 um 1% Hoehe zu springen. */
+    var centerY=H*(0.46+0.01*qBoard);
     var boardScaleNow=700/boardDist;
     var viewShiftX=-approach*Math.max(0,0.68*boardHalfW*boardScaleNow-W*0.14);
     var viewShiftY=-approach*H*0.03;
@@ -565,7 +582,7 @@
     }
     function projectBoard(pt){
       var depth=boardCamZ-pt[2],scale=focal/depth;
-      return[cx+viewShiftX+pt[0]*scale,H*0.47+viewShiftY+pt[1]*scale,scale,depth];
+      return[cx+viewShiftX+pt[0]*scale,centerY+viewShiftY+pt[1]*scale,scale,depth];
     }
 
     /* Verwandlung statt Crossfade: Partikel bilden die Namensform dicht
@@ -605,14 +622,20 @@
       var wz=-travel*p.speed;
       if(order>0){
         var edgeFirst=clamp((order-(1-p.edge)*0.45)/0.55,0,1);
-        var of=edgeFirst*edgeFirst*(3-2*edgeFirst)*0.94;
+        /* Vollstaendige Konvergenz (frueher 0,94 / Tiefe 0,9):
+           Am Ende von sp steht jedes Tafel-Partikel exakt auf der
+           Silhouette (0,675 * Halbbreite bei Tiefe 540, also
+           Bildschirmfaktor 0,875 wie die fertige Tafel), ohne
+           geschwindigkeitsabhaengigen Restversatz. Nur so geht
+           die Formung in bt monoton weiter statt neu anzusetzen. */
+        var of=edgeFirst*edgeFirst*(3-2*edgeFirst);
         /* Uebrige bleiben zurueck, waehrend der Rest die Tafel formt:
            sie folgen der Formung nur zu einem kleinen Teil und
            loesen sich sichtbar aus dem Strom heraus. */
         if(p.leftover)of*=0.15;
         wx+=(-p.bu*boardHalfW*0.675-wx)*of;
         wy+=(p.bv*boardHalfH*0.675-wy)*of;
-        wz+=(-1831-wz)*of*0.9;
+        wz+=(-1831-wz)*of;
         p._formed=p.leftover?0:of;
       }else p._formed=0;
       if(bt>0 && p.leftover){
@@ -647,21 +670,33 @@
         continue;
       }
       if(bt>0){
+        /* lf steuert nur noch Farbvertiefung und Groesse pro
+           Partikel (Kanten zuerst). Die Geometrie laeuft auf
+           qBoard, derselben Kurve wie der Kamera-Rueckzug:
+           px waechst von 0,675 auf 1,0 Halbbreiten, waehrend die
+           Tiefe proportional von 540 auf 800 waechst, der
+           Bildschirmfaktor bleibt konstant 0,875. Kein
+           Auseinandergehen, kein zweiter Anlauf. Start ist exakt
+           die sp-Endposition (px=-wx, py=wy, pz=wz, gleiche
+           Kamera), also kein Sprung in Position/Groesse/Alpha. */
         var lf=easeInOut(clamp((bt-p.formDelay)/0.30,0,1));
         var bp2=boardPoint(p.bu,p.bv);
-        var ex=lf,ey=clamp(lf*1.3,0,1),ez=lf*lf*(3-2*lf);
-        var px=-wx+(bp2[0]+wx)*ex;
-        var py=wy+(bp2[1]-wy)*ey;
-        var pz=wz+(bp2[2]-wz)*ez;
+        var px=-wx+(bp2[0]+wx)*qBoard;
+        var py=wy+(bp2[1]-wy)*qBoard;
+        var pz=wz+(bp2[2]-wz)*qBoard;
         var bDepth=boardCamZ-pz;
         if(bDepth<46)continue;
         var bScale=focal/bDepth;
         var bx2=cx+viewShiftX+px*bScale;
-        var by2=H*0.47+viewShiftY+py*bScale;
+        var by2=centerY+viewShiftY+py*bScale;
         if(bx2<-60||bx2>W+60||by2<-60||by2>H+60)continue;
         var bAlpha=(0.25+0.75*p.depth)*smooth(46,240,bDepth);
         bAlpha*=1-smooth(2400,3400,bDepth)*0.75;
-        var bTone=lf<0.4?0:(lf<0.78?3:4);
+        /* Farbe nur einmal Blau -> Gruen: Am Ende von sp sind die
+           Partikel schon gruen (Ton 3), hier vertieft sie sich
+           nur noch zu Ton 4. Frueher setzte bt wieder bei Blau
+           (Ton 0) an, der sichtbare Rueckfall. */
+        var bTone=lf<0.78?3:4;
         /* Kein Crossfade: Partikel bleiben sichtbar, bis die Flaeche
            darunter deckend steht, und schrumpfen dann in sie hinein */
         var gAlpha=bAlpha*(1-smooth(0.52,0.78,bt));
