@@ -175,8 +175,9 @@
     glowGrad.addColorStop(0.55,"rgba(2,132,199,0.045)");
     glowGrad.addColorStop(1,"rgba(0,0,0,0)");
     if(!atlas.length)buildAtlas();
-    /* Kreidestaub im Lichtkegel: Punkte einmal erzeugt (Position
-       entlang der Kegelachse), pro Frame nur guenstig gezeichnet. */
+    /* Kreidestaub vor der Tafel: Punkte einmal erzeugt, pro Frame
+       nur guenstig gezeichnet; sichtbar nur im Lampenlicht
+       (Alpha aus dem Lichtmodell lampI). */
     dust=[];
     for(var di2=0;di2<110;di2++){
       dust.push({t:Math.pow(Math.random(),0.72),
@@ -326,12 +327,15 @@
     ctx.moveTo(corners[0][0],corners[0][1]);
     for(var ci=1;ci<4;ci++)ctx.lineTo(corners[ci][0],corners[ci][1]);
     ctx.closePath();ctx.clip();
-    /* Sattes, mattes Tafelgruen, Licht von oben links: Verlauf
-       entlang der echten Diagonalen des Vierecks */
+    /* Sattes, mattes Tafelgruen als Grundmaterial. Die eigentliche
+       Beleuchtung (Lampenpool, Abfall zu den Raendern) legt danach
+       ein einziges Licht-Overlay ueber Flaeche, Karo, Gleichung
+       und Rahmen, damit alles konsistent auf dieselbe Lichtquelle
+       reagiert statt jede Ebene einzeln aufgehellt zu werden. */
     var grad=ctx.createLinearGradient(corners[0][0],corners[0][1],
                                       corners[2][0],corners[2][1]);
-    grad.addColorStop(0,"#27573f");grad.addColorStop(0.45,"#1e4a35");
-    grad.addColorStop(1,"#153a2a");
+    grad.addColorStop(0,"#2b5d43");grad.addColorStop(0.5,"#235239");
+    grad.addColorStop(1,"#1b4530");
     ctx.fillStyle=grad;
     ctx.beginPath();
     ctx.moveTo(corners[0][0],corners[0][1]);
@@ -425,17 +429,6 @@
       ctx.fillStyle="rgba(240,248,242,"+(next()*0.14)+")";
       ctx.fillRect(dp[0],dp[1],4*pxScale,4*pxScale);
     }
-    /* Sanfter Lichtabfall nach rechts unten, keine additive Ebene */
-    var lg=ctx.createLinearGradient(corners[0][0],corners[0][1],
-                                    corners[2][0],corners[2][1]);
-    lg.addColorStop(0,"rgba(255,255,244,0.07)");
-    lg.addColorStop(0.45,"rgba(255,255,244,0)");
-    lg.addColorStop(1,"rgba(0,0,0,0.20)");
-    ctx.fillStyle=lg;
-    ctx.beginPath();
-    ctx.moveTo(corners[0][0],corners[0][1]);
-    for(var ck=1;ck<4;ck++)ctx.lineTo(corners[ck][0],corners[ck][1]);
-    ctx.closePath();ctx.fill();
     ctx.restore();
     ctx.setTransform(DPR,0,0,DPR,0,0);
     ctx.globalCompositeOperation="source-over";
@@ -610,6 +603,31 @@
       var depth=boardCamZ-pt[2],scale=focal/depth;
       return[cx+viewShiftX+pt[0]*scale,centerY+viewShiftY+pt[1]*scale,scale,depth];
     }
+    /* Lampenlicht statt gleichmaessiger Beleuchtung: dunkler
+       Klassenraum, eine warme Lampe oben leicht links vor der
+       Tafel, auf die Formel gerichtet. KEIN sichtbarer Kegel mit
+       harten Kanten (das wurde als unrealistisch abgelehnt),
+       sondern nur der Lichtpool auf der Tafel selbst: Spot-
+       Abfall cos^4 ueber den Winkel zur Lampenachse, Abstand-
+       Abfall 1/d^2, Einfallswinkel, kleiner Ambient-Boden.
+       lampI(u,v) ist die normierte Helligkeit in Tafel-UV
+       (1,0 an der Formel, ca. 0,35-0,45 in den Ecken, Potenz
+       0,75 als wahrnehmungsnaehere Kennlinie). Dasselbe Modell
+       steuert das Licht-Overlay auf der Tafel, Kreidestaub,
+       Kreide-Schatten/-Koerper und die Daempfung der uebrigen
+       Fragmente ausserhalb des Pools. */
+    var lampAspect=boardHalfW/boardHalfH;
+    function rawLamp(u,v){
+      var dx=u*lampAspect+0.45,dy=v+1.45;
+      var d2=dx*dx+dy*dy+4.41,d=Math.sqrt(d2);
+      var cosAng=(0.0782*dx+0.5668*dy+1.724)/d;
+      if(cosAng<0)cosAng=0;
+      return 0.025+(2.1/d)*Math.pow(cosAng,4)/d2;
+    }
+    var lampRef=rawLamp(-0.12,0);
+    function lampI(u,v){
+      return clamp(Math.pow(rawLamp(u,v)/lampRef,0.75),0,1.2);
+    }
 
     /* Verwandlung statt Crossfade: Partikel bilden die Namensform dicht
        (bis intro ~0.8), erst dann tritt der DOM-Name heraus (0.8-0.97),
@@ -625,7 +643,7 @@
     ctx.setTransform(DPR,0,0,DPR,0,0);
     ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;
     ctx.clearRect(0,0,W,H);
-    ctx.globalAlpha=(1-turnP*0.4-follow*0.2)*(1-bt*0.45);
+    ctx.globalAlpha=(1-turnP*0.4-follow*0.2)*(1-bt*0.45)*(1-surface*0.55);
     ctx.fillStyle=glowGrad;ctx.fillRect(0,0,W,H);
 
     /* Partikel-Zustaende einmal berechnen, dann in Ebenen zeichnen:
@@ -801,15 +819,46 @@
         leftover:!!p.leftover,front:!!(p.leftover&&p.leftover.front)});
     }
     function drawState(st){
+      var a=st.alpha;
+      if(st.leftover&&surface>0.01){
+        /* Uebrige Fragmente ausserhalb des Lampenpools sind
+           gedaempft, im Pool fangen sie das warme Licht. */
+        var lu=(st.x-cx-viewShiftX)/(boardHalfW*boardScaleNow);
+        var lv=(st.y-centerY-viewShiftY)/(boardHalfH*boardScaleNow);
+        a*=1-surface*(1-(0.38+0.62*clamp(lampI(lu,lv),0,1)));
+      }
       if(st.trail>0.03){
         drawChar(st.ch,st.tone,
           st.trailX+(st.x-st.trailX)*0.38,st.trailY+(st.y-st.trailY)*0.38,
-          st.size*0.94,st.alpha*0.16*st.trail);
+          st.size*0.94,a*0.16*st.trail);
         drawChar(st.ch,st.tone,
           st.trailX+(st.x-st.trailX)*0.68,st.trailY+(st.y-st.trailY)*0.68,
-          st.size*0.97,st.alpha*0.28*st.trail);
+          st.size*0.97,a*0.28*st.trail);
       }
-      drawChar(st.ch,st.tone,st.x,st.y,st.size,st.alpha);
+      drawChar(st.ch,st.tone,st.x,st.y,st.size,a);
+    }
+    /* Tafel-Geometrie vor dem Zeichnen der hinteren Fragmente
+       berechnen: morphCorner ist die EINZIGE Projektion fuer
+       alle Tafel-Maler, auch fuer den Lampenpool. Ecken morphen
+       mit qBoard von der exakten Partikel-Silhouette (0,675 *
+       Halbmass bei z=-1831, deckungsgleich mit den ankommenden
+       gruenen Partikeln) zur schraegen Tafel. */
+    var corners=null,backCorners=null,morphCorner=null;
+    if(bf>0.01){
+      morphCorner=function(u,v,back){
+        var tgt=boardPoint(u,v,back);
+        return projectBoard([
+          u*boardHalfW*0.675+(tgt[0]-u*boardHalfW*0.675)*qBoard,
+          v*boardHalfH*0.675+(tgt[1]-v*boardHalfH*0.675)*qBoard,
+          -1831+(tgt[2]+1831)*qBoard]);
+      };
+      corners=[morphCorner(-1,-1),morphCorner(1,-1),
+               morphCorner(1,1),morphCorner(-1,1)];
+      var THICK=34;
+      backCorners=[morphCorner(-1,-1,THICK),morphCorner(1,-1,THICK),
+                   morphCorner(1,1,THICK),morphCorner(-1,1,THICK)];
+      boardBottomY=Math.max(corners[2][1],corners[3][1],
+                            backCorners[2][1],backCorners[3][1]);
     }
     if(bf>0.01){
       for(var si2=0;si2<states.length;si2++)
@@ -830,27 +879,6 @@
        starrer Koerper mit, keine Ebene bleibt zurueck. */
     var boardBottomY=null;
     if(bf>0.01){
-      /* Ecken morphen mit qBoard von der exakten Partikel-
-         Silhouette (0,675 * Halbmass bei z=-1831, deckungs-
-         gleich mit den ankommenden gruenen Partikeln) zur
-         schraegen Tafel. Die Flaeche waechst so aus dem
-         Rechteck heraus, statt als groessere Ebene dahinter
-         einzublenden. morphCorner ist die EINZIGE Projektion
-         fuer alle Tafel-Maler. */
-      function morphCorner(u,v,back){
-        var tgt=boardPoint(u,v,back);
-        return projectBoard([
-          u*boardHalfW*0.675+(tgt[0]-u*boardHalfW*0.675)*qBoard,
-          v*boardHalfH*0.675+(tgt[1]-v*boardHalfH*0.675)*qBoard,
-          -1831+(tgt[2]+1831)*qBoard]);
-      }
-      var corners=[morphCorner(-1,-1),morphCorner(1,-1),
-                   morphCorner(1,1),morphCorner(-1,1)];
-      var THICK=34;
-      var backCorners=[morphCorner(-1,-1,THICK),morphCorner(1,-1,THICK),
-                       morphCorner(1,1,THICK),morphCorner(-1,1,THICK)];
-      boardBottomY=Math.max(corners[2][1],corners[3][1],
-                            backCorners[2][1],backCorners[3][1]);
       /* Schatten und Reflexion aus der echten Unterkante der
          Tafel abgeleitet (Mitte, Winkel, Laenge), statt achsen-
          parallel an einem eigenen Punkt zu haengen: Dreht sich
@@ -874,22 +902,47 @@
         ctx.beginPath();ctx.arc(0,0,rad,0,Math.PI*2);ctx.fill();
         ctx.restore();
       }
-      /* Gruenliche Reflexion, dann weicher Schatten */
-      groundGlow(shW*1.15,shH*1.7,"rgba(52,140,96,"+(0.27*surface)+")");
+      /* Lampenpool-Geometrie in Tafel-UV, durch dieselbe
+         Projektion: Zentrum leicht links und oberhalb der
+         Formel (Lampe oben links, Ziel Formel), Achsen aus den
+         projizierten Tafelachsen, Pool dreht also mit der Tafel.
+         Sehr weicher Verlauf ohne sichtbare Kante, kein Kegel. */
+      var poolC=morphCorner(-0.16,-0.45);
+      var poolRx0=morphCorner(1,-0.45),poolRx1=morphCorner(-1,-0.45);
+      var poolRy0=morphCorner(-0.16,1),poolRy1=morphCorner(-0.16,-1);
+      var poolEx=(poolRx0[0]-poolRx1[0])/2,poolEy=(poolRx0[1]-poolRx1[1])/2;
+      var poolHx=Math.sqrt(poolEx*poolEx+poolEy*poolEy)||1;
+      var poolHy=Math.sqrt(Math.pow(poolRy0[0]-poolRy1[0],2)
+                          +Math.pow(poolRy0[1]-poolRy1[1],2))/2||1;
+      var poolAng=Math.atan2(poolEy,poolEx);
+      var poolScaleY=(poolHy*1.5)/(poolHx*1.25);
+      /* Hauch warmer Lichtschein in der Luft um die Tafel,
+         fast nur oben links, Rest bleibt schwarzer Klassenraum */
+      ctx.save();ctx.translate(poolC[0],poolC[1]);ctx.rotate(poolAng);
+      ctx.scale(1,poolScaleY);
+      var halo=ctx.createRadialGradient(0,0,0,0,0,poolHx*2.1);
+      halo.addColorStop(0,"rgba(255,205,145,"+(0.055*surface)+")");
+      halo.addColorStop(0.55,"rgba(255,205,145,"+(0.02*surface)+")");
+      halo.addColorStop(1,"rgba(255,205,145,0)");
+      ctx.fillStyle=halo;
+      ctx.beginPath();ctx.arc(0,0,poolHx*2.1,0,Math.PI*2);ctx.fill();
+      ctx.restore();
+      /* Warme Reflexion des beleuchteten Gruens, dann Schatten */
+      groundGlow(shW*1.15,shH*1.7,"rgba(104,148,102,"+(0.20*surface)+")");
       groundGlow(shW,shH,"rgba(0,0,0,"+(0.80*surface)+")");
       /* Tafeldicke: Seitenflaechen der Extrusion mit eigener
          Schattierung (eine Lichtquelle oben links), Rueckseite
          dunkel. Erst dadurch liest sich die Tafel als Koerper
          im Raum statt als flaches Rechteck. */
-      fillQuad(backCorners,"#10181a",surface);
+      fillQuad(backCorners,"#0d1214",surface);
       fillQuad([corners[0],corners[1],backCorners[1],backCorners[0]],
-        "#495359",surface);            /* Oberkante, Licht */
+        "#5c5c50",surface);            /* Oberkante, Lampenlicht */
       fillQuad([corners[3],corners[0],backCorners[0],backCorners[3]],
-        "#394247",surface);            /* linke Kante */
+        "#454a44",surface);            /* linke Kante, Lichtseite */
       fillQuad([corners[1],corners[2],backCorners[2],backCorners[1]],
-        "#2b3337",surface);            /* rechte Kante, abgewandt */
+        "#242a2c",surface);            /* rechte Kante, abgewandt */
       fillQuad([corners[2],corners[3],backCorners[3],backCorners[2]],
-        "#1c2225",surface);            /* Unterkante, dunkelste */
+        "#161b1d",surface);            /* Unterkante, dunkelste */
       drawBoardPanel(corners,morphCorner,surface);
       if(frameIn>0){
         /* Duenner dunkler Metallrahmen auf denselben Ecken:
@@ -907,9 +960,9 @@
                    morphCorner(1-duI,1-dvI),morphCorner(-1+duI,1-dvI)];
         strokeQuad(inset,0.8,"rgba(8,20,15,0.5)",frameIn*0.85);
         strokeLine(corners[0],corners[1],1,
-          "rgba(220,232,238,0.14)",frameIn);
+          "rgba(255,226,190,0.24)",frameIn);
         strokeLine(corners[3],corners[0],1,
-          "rgba(220,232,238,0.10)",frameIn);
+          "rgba(255,226,190,0.16)",frameIn);
         strokeLine(corners[1],corners[2],1,
           "rgba(16,22,25,0.6)",frameIn);
         strokeLine(corners[2],corners[3],1,
@@ -918,19 +971,56 @@
           strokeLine(corners[ki],backCorners[ki],0.8,
             "rgba(24,31,35,0.55)",frameIn);
       }
-      /* Kein Lichtkegel, kein additiver Schimmer ("lighter" ist
-         komplett raus): nur feiner Kreidestaub vor der Tafel in
-         normaler Komposition, Positionen in Tafel-UV durch
-         dieselbe Projektion, dreht also mit der Tafel mit. */
-      ctx.globalCompositeOperation="source-over";
+      /* Licht-Overlay ueber Flaeche, Karo, Gleichung und Rahmen:
+         erst Abdunklung zu Raendern/Ecken (Vignette aus dem
+         Lampenmodell, Stops aus lampI gesampelt), dann warmer
+         Pool bei der Formel. Normale Komposition, kein
+         "lighter", kein Weiss-Flash, keine Kegelkante: beide
+         Verlaeufe enden weit ausserhalb der Tafel bei Alpha 0
+         bzw. konstantem Ambient, geclippt auf das Tafelviereck. */
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(corners[0][0],corners[0][1]);
+      for(var lci=1;lci<4;lci++)ctx.lineTo(corners[lci][0],corners[lci][1]);
+      ctx.closePath();ctx.clip();
+      ctx.translate(poolC[0],poolC[1]);ctx.rotate(poolAng);
+      ctx.scale(1,poolScaleY);
+      var poolR=poolHx*1.25*1.3;
+      var darkG=ctx.createRadialGradient(0,0,0,0,0,poolR);
+      darkG.addColorStop(0,"rgba(3,10,7,0)");
+      darkG.addColorStop(0.19,"rgba(3,10,7,"+(0.03*surface)+")");
+      darkG.addColorStop(0.35,"rgba(3,10,7,"+(0.20*surface)+")");
+      darkG.addColorStop(0.50,"rgba(3,10,7,"+(0.38*surface)+")");
+      darkG.addColorStop(0.65,"rgba(3,10,7,"+(0.52*surface)+")");
+      darkG.addColorStop(0.81,"rgba(3,10,7,"+(0.61*surface)+")");
+      darkG.addColorStop(1,"rgba(3,10,7,"+(0.66*surface)+")");
+      ctx.fillStyle=darkG;
+      ctx.beginPath();ctx.arc(0,0,poolR,0,Math.PI*2);ctx.fill();
+      var warmG=ctx.createRadialGradient(0,0,0,0,0,poolR);
+      warmG.addColorStop(0,"rgba(255,205,145,"+(0.20*surface)+")");
+      warmG.addColorStop(0.19,"rgba(255,205,145,"+(0.16*surface)+")");
+      warmG.addColorStop(0.35,"rgba(255,205,145,"+(0.10*surface)+")");
+      warmG.addColorStop(0.50,"rgba(255,205,145,"+(0.06*surface)+")");
+      warmG.addColorStop(0.65,"rgba(255,205,145,"+(0.035*surface)+")");
+      warmG.addColorStop(0.81,"rgba(255,205,145,"+(0.018*surface)+")");
+      warmG.addColorStop(1,"rgba(255,205,145,"+(0.008*surface)+")");
+      ctx.fillStyle=warmG;
+      ctx.beginPath();ctx.arc(0,0,poolR,0,Math.PI*2);ctx.fill();
+      ctx.restore();
+      ctx.setTransform(DPR,0,0,DPR,0,0);
+      ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;
+      /* Feiner Kreidestaub vor der Tafel, nur im Lampenpool
+         sichtbar (Alpha aus lampI an seiner UV-Position),
+         Positionen durch dieselbe Projektion, dreht mit. */
       for(var dui=0;dui<dust.length;dui++){
         var du=dust[dui];
         var driftX=reduced?0:Math.sin(tSec*0.14*du.speed+du.phase)*9;
         var driftY=reduced?0:Math.cos(tSec*0.11*du.speed+du.phase*1.4)*7;
-        var dpt=morphCorner(du.off*1.3,(du.t-0.5)*2.4);
+        var duU=du.off*1.3,duV=(du.t-0.5)*2.4;
+        var dpt=morphCorner(duU,duV);
         var tw=reduced?0.75:0.55+0.45*Math.sin(tSec*0.6*du.speed+du.phase*3);
-        ctx.fillStyle="rgba(255,246,224,"
-          +(surface*0.10*tw).toFixed(3)+")";
+        ctx.fillStyle="rgba(255,240,214,"
+          +(surface*0.17*tw*lampI(duU,duV)).toFixed(3)+")";
         ctx.beginPath();
         ctx.arc(dpt[0]+driftX,dpt[1]+driftY,du.size,0,Math.PI*2);
         ctx.fill();
@@ -991,7 +1081,7 @@
           var ws=uvScreen(wp[0],wp[1],2);
           if(wi===0)ctx.moveTo(ws[0],ws[1]);else ctx.lineTo(ws[0],ws[1]);
         }
-        ctx.strokeStyle="rgba(248,250,246,0.95)";
+        ctx.strokeStyle="rgba(255,248,232,"+(0.62+0.33*clamp(lampI(0.68,0),0,1)).toFixed(3)+")";
         ctx.lineWidth=Math.max(2.2,boardHalfH*0.028*(focal/boardDist)/0.875);
         ctx.lineCap="round";ctx.lineJoin="round";ctx.stroke();
         /* Kreidestaub entlang des geschriebenen Strichs */
@@ -999,7 +1089,8 @@
           var dp=onePointAt(writeP*((di*37)%100)/100);
           var ds=uvScreen(dp[0]+Math.sin(di*91.7)*0.012,
                           dp[1]+0.02+((di*53)%40)/40*0.09,2);
-          ctx.fillStyle="rgba(240,248,242,"+(0.05+((di*29)%50)/50*0.13)+")";
+          ctx.fillStyle="rgba(255,240,214,"
+            +((0.05+((di*29)%50)/50*0.13)*lampI(dp[0],dp[1])).toFixed(3)+")";
           ctx.fillRect(ds[0],ds[1],1.5,1.5);
         }
       }
@@ -1048,16 +1139,37 @@
          mit Lichtverlauf, Spitze, Endflaeche, feine Textur */
       if(formP>0.55){
         var ca=smooth(0.55,0.92,formP);
+        /* Kreide reagiert auf dieselbe Lampe: Koerperhelligkeit
+           aus lampI an der Spitzen-UV, warmer Ton im Pool. */
+        var chalkI=clamp(lampI(tipUV[0],tipUV[1]),0,1.1);
+        var cf=0.45+0.55*chalkI;
+        function shade(r,g,b){return "rgb("+Math.round(r*cf)+","
+          +Math.round(g*cf)+","+Math.round(b*cf)+")";}
         ctx.save();ctx.globalAlpha=ca;
-        ctx.fillStyle="rgba(0,0,0,0.34)";
-        ctx.beginPath();
-        ctx.ellipse(tip[0]+chalkLen*0.34,tip[1]+chalkWid*1.15,
-          chalkLen*0.52,chalkWid*0.62,ang,0,Math.PI*2);ctx.fill();
+        /* Weicher Schatten weg von der Lampe (oben links), also
+           nach unten rechts versetzt, Versatz und Weichheit
+           wachsen mit dem Abstand lift zur Tafel, Radialverlauf
+           statt harter Ellipse. */
+        var shCx2=(tip[0]+tailX)/2+(4+lift*0.5)*chalkScale;
+        var shCy2=(tip[1]+tailY)/2+(6+lift*0.75)*chalkScale;
+        var shRx=chalkLen*0.58+lift*0.35*chalkScale;
+        var shRy=chalkWid*(0.85+lift*0.03);
+        ctx.save();ctx.translate(shCx2,shCy2);ctx.rotate(ang);
+        ctx.scale(1,shRy/shRx);
+        var chalkSh=ctx.createRadialGradient(0,0,0,0,0,shRx);
+        chalkSh.addColorStop(0,"rgba(0,0,0,"+(0.42/(1+lift*0.02)).toFixed(3)+")");
+        chalkSh.addColorStop(0.62,"rgba(0,0,0,"+(0.22/(1+lift*0.02)).toFixed(3)+")");
+        chalkSh.addColorStop(1,"rgba(0,0,0,0)");
+        ctx.fillStyle=chalkSh;
+        ctx.beginPath();ctx.arc(0,0,shRx,0,Math.PI*2);ctx.fill();
+        ctx.restore();
         var bodyGrad=ctx.createLinearGradient(
           tip[0]+perpX*chalkWid,tip[1]+perpY*chalkWid,
           tip[0]-perpX*chalkWid,tip[1]-perpY*chalkWid);
-        bodyGrad.addColorStop(0,"#ffffff");bodyGrad.addColorStop(0.42,"#f2efe6");
-        bodyGrad.addColorStop(0.78,"#cfc9ba");bodyGrad.addColorStop(1,"#a9a294");
+        bodyGrad.addColorStop(0,shade(255,248,236));
+        bodyGrad.addColorStop(0.42,shade(244,236,220));
+        bodyGrad.addColorStop(0.78,shade(216,205,182));
+        bodyGrad.addColorStop(1,shade(179,167,143));
         var tipBaseX=tip[0]+dirX*chalkLen*0.16,tipBaseY=tip[1]+dirY*chalkLen*0.16;
         ctx.fillStyle=bodyGrad;ctx.beginPath();
         ctx.moveTo(tip[0],tip[1]);
@@ -1067,12 +1179,12 @@
         ctx.lineTo(tipBaseX-perpX*chalkWid*0.52,tipBaseY-perpY*chalkWid*0.52);
         ctx.closePath();ctx.fill();
         /* Endflaeche */
-        ctx.fillStyle="#e8e3d5";ctx.beginPath();
+        ctx.fillStyle=shade(232,227,213);ctx.beginPath();
         ctx.ellipse(tailX,tailY,chalkWid*0.5,chalkWid*0.34,ang+Math.PI/2,0,Math.PI*2);
         ctx.fill();
         ctx.strokeStyle="rgba(120,112,96,0.45)";ctx.lineWidth=1;ctx.stroke();
         /* Glanzlinie und Kreide-Textur */
-        ctx.strokeStyle="rgba(255,255,255,0.85)";
+        ctx.strokeStyle="rgba(255,250,238,"+(0.45+0.4*chalkI).toFixed(3)+")";
         ctx.lineWidth=Math.max(1,chalkWid*0.14);ctx.lineCap="round";
         ctx.beginPath();
         ctx.moveTo(tipBaseX+perpX*chalkWid*0.28,tipBaseY+perpY*chalkWid*0.28);
