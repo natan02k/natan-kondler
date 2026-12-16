@@ -18,7 +18,7 @@
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   body{background:#000;color:#f5f1ea;font-family:"Plus Jakarta Sans",system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-  .scroll-track{height:850vh;position:relative}
+  .scroll-track{height:760vh;position:relative}
   .stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#000}
   canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 90% 70% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
@@ -469,12 +469,17 @@
     scrollSmooth+=(scrollTarget-scrollSmooth)*0.09;
     if(Math.abs(scrollTarget-scrollSmooth)<0.0004)scrollSmooth=scrollTarget;
     var cx=W/2,cy=H*0.46;
-    /* Strecke 850vh (750vh Scrollweg): 350vh Hero + Kamera (sp),
-       180vh Tafel (bt), 220vh Kreide (ct). Die bisherigen Abschnitte
-       laufen pro Scrollpixel exakt wie abgenommen. */
-    var sp=clamp(scrollSmooth/(350/750),0,1);
-    var bt=clamp((scrollSmooth-350/750)/(180/750),0,1);
-    var ct=clamp((scrollSmooth-530/750)/(220/750),0,1);
+    /* Strecke 760vh (660vh Scrollweg): 350vh Hero + Kamera (sp),
+       90vh Tafel (bt), 220vh Kreide (ct). Der Tafel-Abschnitt ist
+       von 180vh auf 90vh verkuerzt: Frueher stand die Tafel ab
+       bt 90vh, der Satz war erst bei 153vh voll da und die Kreide
+       formte sich erst ab 198vh (bt+ct). Jetzt steht die Tafel
+       bei ca. 65vh, der Satz fliegt 48-75vh ein, steht kurz und
+       die Kreide formt sich ab ca. 97vh. Formungs-Kurven (bf,
+       lf, peel) laufen vh-basiert exakt wie abgenommen. */
+    var sp=clamp(scrollSmooth/(350/660),0,1);
+    var bt=clamp((scrollSmooth-350/660)/(90/660),0,1);
+    var ct=clamp((scrollSmooth-440/660)/(220/660),0,1);
     /* Scroll-Film, Phasen (sp = Scroll-Fortschritt 0-1):
        A 0.00-0.16: Der Name wird wieder zu Fragmenten (umgekehrte
          Verwandlung des Intros, deckungsgleich, nichts fliegt).
@@ -525,7 +530,7 @@
     var camZpos=-700-591*chase;
 
     /* Tafel-Abschnitt (bt 0-1):
-       0.00-0.50: Die schon geformte Tafel-Silhouette verdichtet
+       0.00-0.72: Die schon geformte Tafel-Silhouette verdichtet
          sich zur Flaeche eines einzigen Tafel-Rechtecks, Farbe
          Hellblau -> Tafelgruen, Kamera faehrt zurueck, bis die
          Tafel gerahmt im Bild steht.
@@ -549,19 +554,19 @@
        (Start- und Endfaktor beide 0,875, Zaehler und Tiefe
        wachsen proportional), nur der Tilt morpht sie zur
        schraegen Tafel. */
-    var qBoard=smooth(0,0.5,bt);
+    var qBoard=smooth(0,0.72,bt); /* 65vh statt 90vh */
     /* EIN durchgehender Formungsprozess ohne Haltezustand:
        bf beginnt schon, waehrend die Partikel sich sammeln und
        gruen werden (sp 0,82, noch vor dem fertigen Rechteck),
        und laeuft nahtlos in den Tafel-Abschnitt weiter
-       (fertig bei bt ca. 0,42). Flaeche, Rahmen, Schatten und
+       (fertig bei bt ca. 0,84). Flaeche, Rahmen, Schatten und
        Lichtschimmer haengen an bf, erscheinen also als Teil
        derselben Verwandlung unter den ankommenden Partikeln,
        statt erst nach einer Pause als spaetere Ebene. Frueher
        startete die Flaeche erst bei bt 0,30: Das gruene
        Rechteck stand 54vh Scrollweg still, dann verstreuten
        sich die blauen Uebrig-Fragmente, erst dann kam die Tafel. */
-    var bf=clamp(((sp-0.82)*350+bt*180)/138.6,0,1);
+    var bf=clamp(((sp-0.82)*350+bt*90)/138.6,0,1); /* vh-basiert: Verlauf pro Scrollpixel wie abgenommen */
     var boardDist=609+(800-609)*qBoard-approach*290;
     /* Mittelpunkt wandert mit derselben Kurve von der Strom-
        Mitte (0,46H, Anschluss an sp) zur Tafel-Mitte (0,47H),
@@ -578,7 +583,7 @@
     var boardCamZ=bt>0?BOARD_Z+boardDist:camZpos;
     var surface=smooth(0.08,0.75,bf);
     var frameIn=smooth(0.10,0.70,bf);
-    var tiltIn=smooth(0,0.45,bt);
+    var tiltIn=smooth(0,0.72,bt);
     var floatAmp=reduced?0:surface;
     var boardYaw=(-0.215+Math.sin(now*0.00032)*0.014*floatAmp)*tiltIn;
     var boardPitch=(0.078+Math.cos(now*0.00027)*0.009*floatAmp)*tiltIn;
@@ -667,7 +672,7 @@
            und sitzen vor dem fertigen Rechteck (350vh) schon
            auf ihren Schwebeplaetzen. Kein erneutes Verstreuen
            blauer Partikel nach dem gruenen Rechteck. */
-        var scrollVh=sp*350+bt*180;
+        var scrollVh=sp*350+bt*90;
         var peel=easeInOut(clamp((scrollVh-245-L.delay*40)/85,0,1));
         /* Start = exakte Bildschirmposition am Ende des Kameraflugs
            (sp=1, Kamera hinter dem Strom), nahtloser Anschluss */
@@ -711,7 +716,7 @@
            Auseinandergehen, kein zweiter Anlauf. Start ist exakt
            die sp-Endposition (px=-wx, py=wy, pz=wz, gleiche
            Kamera), also kein Sprung in Position/Groesse/Alpha. */
-        var lf=easeInOut(clamp((bt-p.formDelay)/0.30,0,1));
+        var lf=easeInOut(clamp((bt*90-p.formDelay*180)/54,0,1)); /* vh-basiert wie abgenommen */
         var bp2=boardPoint(p.bu,p.bv);
         var px=-wx+(bp2[0]+wx)*qBoard;
         var py=wy+(bp2[1]-wy)*qBoard;
@@ -803,7 +808,7 @@
     if(bf>0.01){
       for(var si2=0;si2<states.length;si2++)
         if(states[si2].leftover&&!states[si2].front
-           &&!(ct>0.08&&states[si2].chalkSrc!==undefined&&states[si2].chalkSrc!==null))
+           &&!(ct>0.03&&states[si2].chalkSrc!==undefined&&states[si2].chalkSrc!==null))
           drawState(states[si2]);
     }
 
@@ -935,19 +940,19 @@
     for(var sj2=0;sj2<states.length;sj2++){
       var st2=states[sj2];
       if(bf>0.01&&st2.leftover&&!st2.front)continue;
-      if(ct>0.08&&st2.chalkSrc!==undefined&&st2.chalkSrc!==null)continue;
+      if(ct>0.03&&st2.chalkSrc!==undefined&&st2.chalkSrc!==null)continue;
       drawState(st2);
     }
     ctx.globalAlpha=1;
 
     /* Kreide-Abschnitt (ct 0-1), kurz gehalten:
-       0.08-0.30 Fragmente sammeln sich zur Kreide,
+       0.03-0.28 Fragmente sammeln sich zur Kreide,
        0.30-0.42 Kreide schwebt zum Gleichheitszeichen,
        0.42-0.68 sie schreibt die Eins Strich fuer Strich,
        0.68-0.84 sie schwebt zur Seite, Satz wechselt, Halten.
        Reine Funktion von ct, also voll reversibel. */
     if(bt>0.9){
-      var formP=smooth(0.08,0.30,ct);
+      var formP=smooth(0.03,0.28,ct);
       var moveP=easeInOut(clamp((ct-0.30)/0.12,0,1));
       var writeP=clamp((ct-0.42)/0.26,0,1);
       var asideP=easeInOut(clamp((ct-0.68)/0.16,0,1));
@@ -1086,7 +1091,7 @@
       chalkSentenceState=sentState;
       chalkSentenceEl.textContent=CHALK_TEXT[lang][sentState];
     }
-    var sentAlpha=smooth(0.55,0.85,bt)*(1-smooth(0.62,0.70,ct))
+    var sentAlpha=smooth(0.53,0.83,bt) /* Einflug 48-75vh, dann kurz stehen */*(1-smooth(0.62,0.70,ct))
                  +smooth(0.72,0.84,ct);
     chalkSentenceEl.style.opacity=clamp(sentAlpha,0,1).toFixed(3);
     chalkSentenceEl.style.visibility=sentAlpha>0.01?"visible":"hidden";
@@ -1102,7 +1107,7 @@
     sentenceEl.style.opacity=(sentIn*(1-clamp(sp/0.05,0,1))).toFixed(3);
     sentenceEl.style.transform="translateY("+((1-sentIn)*14-sp*28)+"px)";
     hintEl.style.opacity=(smooth(0.94,1,intro)*(1-clamp(sp/0.035,0,1))).toFixed(3);
-    var chapterIn=smooth(0.90,0.98,sp)*(1-smooth(0.02,0.16,bt));
+    var chapterIn=smooth(0.90,0.98,sp)*(1-smooth(0.04,0.32,bt)); /* vh wie abgenommen */
     chapterEl.style.opacity=chapterIn.toFixed(3);
     chapterEl.style.visibility=chapterIn>0.01?"visible":"hidden";
     chapterEl.style.transform="translate(-50%,"+((1-chapterIn)*10)+"px)";
