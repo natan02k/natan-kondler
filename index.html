@@ -478,10 +478,15 @@
     /* Scroll-Film, Phasen (sp = Scroll-Fortschritt 0-1):
        A 0.00-0.16: Der Name wird wieder zu Fragmenten (umgekehrte
          Verwandlung des Intros, deckungsgleich, nichts fliegt).
-       B 0.16-0.44: Fragmente fliegen auf die Kamera zu und an ihr vorbei.
-       C 0.44-0.72: Die Kamera dreht sich um 180 Grad mit (Schwenk nach
-         rechts), der Strom bleibt im Bild und fegt als Fluss durchs Bild.
-       D 0.70-1.00: Kamera fliegt hinter/mit dem Strom her; sobald er
+       B 0.16-0.44: Fragmente fliegen frontal auf die Kamera zu, sie
+         steht MITTENDRIN im Strom, sie rauschen links/rechts/oben/
+         unten nah an ihr vorbei (Weltraumfilm-Gefuehl).
+       C 0.38-0.78: Waehrend sie durch die Kamera fliegen, dreht sich
+         die Kamera mit, nur zu einer Seite (links), und haengt dabei
+         etwas hinterher, sodass noch Fragmente der linken Flanke im
+         Blickfeld bleiben, waehrend sie vorbeifliegen.
+       D 0.66-1.00: Kamera hat sich um 180 Grad mitgedreht, betrachtet
+         den Strom von hinten und fliegt ihm hinterher; sobald er
          in der Mitte zusammenkommt, beginnt die Tafelbildung:
          Fragmente sammeln sich in der Tafelform, Kanten zuerst.
          Kapitel-Label erscheint.
@@ -490,23 +495,34 @@
     var journey=clamp((sp-0.16)/0.84,0,1);
     var travelFactor=journey*0.55+(journey*journey*(3-2*journey))*0.45;
     var travel=1650*travelFactor;
-    var yawP=easeInOut(clamp((sp-0.44)/0.28,0,1));
+    /* Kamera MITTENDRIN im Strom, kein Orbit ausserhalb: Sie steht
+       auf der Stromachse, waehrend die Fragmente frontal auf sie
+       zu- und an ihr vorbeifliegen. Waehrend sie durch die Kamera
+       fliegen, dreht sie sich nur nach links mit (theta 0 -> PI
+       ueber -x), mit Lag: Die Potenz 1.15 laesst die Drehung
+       gegenueber den vorbeifliegenden Fragmenten hinterherhaengen,
+       sodass die linke Flanke des Stroms im Blickfeld bleibt,
+       statt dass die Kamera den ganzen Strom von aussen betrachtet.
+       Ein Versatz innerhalb des Stroms (max. 160px, weiterhin
+       innerhalb seiner Breite) plus ein waehrend der Drehung
+       aufgeweitetes Sichtfeld (focal 700 -> 510 -> 700, Weitwinkel
+       wie im Weltraumfilm) halten diese Flanke im Bild; beides geht
+       am Ende exakt auf die Achse zurueck. Danach beschleunigt die
+       Kamera hinter dem Strom her (chase) und endet exakt an der
+       bisherigen Anschlussposition (0,-1291), Blick -z, damit die
+       Tafel-Formung nahtlos weiterlaeuft. */
+    var turnRaw=clamp((sp-0.38)/0.40,0,1);
+    var turnSmooth=turnRaw*turnRaw*(3-2*turnRaw);
+    var turnP=Math.pow(turnSmooth,1.15);
     var follow=smooth(0.70,1,sp);
     var order=smooth(0.70,1,sp);
-    /* Kamera als Tracking-Shot: Sie steht erst still, waehrend der Strom
-       auf sie zufliegt, zieht dann zurueck und schwenkt in einem Bogen
-       um 180 Grad um den Strom herum (nach rechts), den Blick immer auf
-       den Strom gerichtet. Am Ende fliegt sie hinter ihm her und der
-       Abstand schrumpft langsam (follow). */
-    var focal=700,centroidZ=-travel*1.11;
-    var phi=yawP*Math.PI,orbitR=720-follow*180;
-    var blend=smooth(0.40,0.58,sp);
-    var camXpos=orbitR*Math.sin(phi)*blend;
-    var camZpos=-700*(1-blend)+(centroidZ-orbitR*Math.cos(phi))*blend;
-    var fwdX=-camXpos,fwdZ=centroidZ-camZpos;
-    var fwdLen=Math.sqrt(fwdX*fwdX+fwdZ*fwdZ)||1;
-    fwdX/=fwdLen;fwdZ/=fwdLen;
+    var theta=turnP*Math.PI;
+    var focal=700-Math.sin(theta)*190;
+    var fwdX=-Math.sin(theta),fwdZ=Math.cos(theta);
     var rightX=fwdZ,rightZ=-fwdX;
+    var camXpos=Math.sin(theta)*Math.min(160,W*0.20);
+    var chase=smooth(0.66,1,sp);
+    var camZpos=-700-591*chase;
 
     /* Tafel-Abschnitt (bt 0-1):
        0.00-0.50: Die schon geformte Tafel-Silhouette verdichtet
@@ -564,7 +580,7 @@
     var nameAlpha=nameIn*(1-smooth(0.22,1,transform));
 
     ctx.clearRect(0,0,W,H);
-    ctx.globalAlpha=(1-yawP*0.4-follow*0.2)*(1-bt*0.45);
+    ctx.globalAlpha=(1-turnP*0.4-follow*0.2)*(1-bt*0.45);
     ctx.fillStyle=glowGrad;ctx.fillRect(0,0,W,H);
 
     /* Partikel-Zustaende einmal berechnen, dann in Ebenen zeichnen:
@@ -657,10 +673,9 @@
       var dx=wx-camXpos,dy=wy,dz=wz-camZpos;
       var camX=dx*rightX+dz*rightZ;
       var camZ=dx*fwdX+dz*fwdZ;
-      if(camZ<46)continue;
+      if(camZ<16)continue;
       var scale=focal/camZ;
       var x=cx+camX*scale,y=cy+dy*scale;
-      if(x<-60||x>W+60||y<-60||y>H+60)continue;
       var merge=smooth(0.72,1,local);
       var tone=merge>0.66?2:(merge>0.33?1:0);
       if(sp>0){
@@ -669,16 +684,55 @@
         if(p._formed>0.55)tone=3;
         else if(p._formed>0.3)tone=0;
       }
+      /* Geschwindigkeitsgefuehl durch Parallaxe: Nahe Fragmente
+         werden gross und rauschen vorbei (hohe Kappe statt 44px),
+         ferne bleiben klein und langsamer. Erst ganz nah an der
+         Kameraebene blenden sie weich aus, kein hartes Poppen am
+         Clip-Plane. */
+      var near=clamp((340-camZ)/340,0,1);
       var size=p.size*(1-merge*0.28)*scale;
-      if(size>44)size=44;
+      var sizeCap=44+near*116;
+      if(size>sizeCap)size=sizeCap;
+      var margin=size*0.75+40;
+      if(x<-margin||x>W+margin||y<-margin||y>H+margin)continue;
       var alpha=(0.25+0.75*p.depth)*clamp(local*2.2,0,1);
       alpha*=Math.max(particleFade,scrollParticleIn);
-      alpha*=smooth(46,240,camZ);
+      alpha*=smooth(16,115,camZ);
       alpha*=1-smooth(2400,3400,camZ)*0.75;
+      alpha*=1-near*0.22;
+      /* Motion-Stretch in Flugrichtung: Die vorherige Position auf
+         der Flugbahn wird exakt projiziert, zwei schwache Kopien
+         dazwischen ziehen das Zeichen in Bewegungsrichtung lang.
+         Nur fuer nahe Fragmente, kein shadowBlur. */
+      var trailX=x,trailY=y,trail=0;
+      if(!reduced&&near>0.12&&sp>0.16){
+        var pdz=(wz+110*p.speed)-camZpos;
+        var pCamX=dx*rightX+pdz*rightZ;
+        var pCamZ=dx*fwdX+pdz*fwdZ;
+        if(pCamZ>16){
+          var pScale=focal/pCamZ;
+          trailX=cx+pCamX*pScale;trailY=cy+dy*pScale;
+          var tdx=x-trailX,tdy=y-trailY;
+          var tLen=Math.sqrt(tdx*tdx+tdy*tdy);
+          if(tLen>150){trailX=x-tdx/tLen*150;trailY=y-tdy/tLen*150;tLen=150;}
+          trail=near*clamp(tLen/90,0,1);
+        }
+      }
       states.push({ch:p.ch,tone:tone,x:x,y:y,size:size,alpha:alpha,
+        trailX:trailX,trailY:trailY,trail:trail,
         leftover:!!p.leftover,front:!!(p.leftover&&p.leftover.front)});
     }
-    function drawState(st){drawChar(st.ch,st.tone,st.x,st.y,st.size,st.alpha);}
+    function drawState(st){
+      if(st.trail>0.03){
+        drawChar(st.ch,st.tone,
+          st.trailX+(st.x-st.trailX)*0.38,st.trailY+(st.y-st.trailY)*0.38,
+          st.size*0.94,st.alpha*0.16*st.trail);
+        drawChar(st.ch,st.tone,
+          st.trailX+(st.x-st.trailX)*0.68,st.trailY+(st.y-st.trailY)*0.68,
+          st.size*0.97,st.alpha*0.28*st.trail);
+      }
+      drawChar(st.ch,st.tone,st.x,st.y,st.size,st.alpha);
+    }
     if(bt>0.02){
       for(var si2=0;si2<states.length;si2++)
         if(states[si2].leftover&&!states[si2].front
