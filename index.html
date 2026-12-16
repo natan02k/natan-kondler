@@ -18,7 +18,7 @@
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   body{background:#000;color:#f5f1ea;font-family:"Plus Jakarta Sans",system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-  .scroll-track{height:710vh;position:relative}
+  .scroll-track{height:950vh;position:relative}
   .stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#000}
   canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 90% 70% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
@@ -76,10 +76,11 @@
     en:"To understand why I work with data today, you have to see where I started.",
     de:"Um zu verstehen, warum ich heute mit Daten arbeite, musst du sehen, wo ich angefangen habe."
   };
-  var CHAPTER={en:"01 \u00b7 SCHOOL",de:"01 \u00b7 SCHULE"};
+  var CHAPTER={en:["01 \u00b7 SCHOOL","02 \u00b7 POLICE"],de:["01 \u00b7 SCHULE","02 \u00b7 POLIZEI"]};
+  var chapterState=0;
   var CHALK_TEXT={
-    en:["School didn't make sense to me. At first.","Math was the first thing that made sense."],
-    de:["Schule ergab f\u00fcr mich keinen Sinn. Am Anfang.","Mathematik war das Erste, das Sinn ergab."]
+    en:["School didn't make sense to me. At first.","Math was the first thing that made sense.","I just didn't know where it led yet.","Half my family wore the uniform. So I tried it too."],
+    de:["Schule ergab f\u00fcr mich keinen Sinn. Am Anfang.","Mathematik war das Erste, das Sinn ergab.","Ich wusste nur noch nicht, wohin es f\u00fchrt.","Die H\u00e4lfte meiner Familie trug die Uniform. Also habe ich es auch versucht."]
   };
   var chalkSentenceState=0;
   var lang="en";
@@ -92,7 +93,7 @@
     lang=l;
     document.documentElement.lang=l;
     sentenceEl.textContent=TEXT[l];
-    chapterEl.textContent=CHAPTER[l];
+    chapterEl.textContent=CHAPTER[l][chapterState];
     chalkSentenceEl.textContent=CHALK_TEXT[l][chalkSentenceState];
     btnDe.setAttribute("aria-pressed",l==="de"?"true":"false");
     btnEn.setAttribute("aria-pressed",l==="en"?"true":"false");
@@ -465,9 +466,17 @@
        Tafel war auch nach der ersten Verkuerzung noch zu lang:
        Jetzt steht die Tafel bei ca. 24vh, der Satz fliegt
        11-23vh ein und die Kreide formt sich ab ca. 43vh. */
-    var sp=clamp(scrollSmooth/(350/610),0,1);
-    var bt=clamp((scrollSmooth-350/610)/(40/610),0,1);
-    var ct=clamp((scrollSmooth-390/610)/(160/610),0,1);
+    var sp=clamp(scrollSmooth/(350/850),0,1);
+    var bt=clamp((scrollSmooth-350/850)/(40/850),0,1);
+    var ct=clamp((scrollSmooth-390/850)/(160/850),0,1);
+    /* Uebergang Tafel -> Polizei (dt, 240vh): Brueckensatz,
+       Kreide/Tafel zerfallen in Fragmente, nur der Eins-Strich
+       bleibt, Kamera kippt nach unten und fliegt tief nach vorn,
+       Strich wird Mittellinie der Nachtstrasse, Blaulicht. */
+    var dt=clamp((scrollSmooth-550/850)/(240/850),0,1);
+    var dissolve=smooth(0.12,0.46,dt);
+    var roadP=easeInOut(clamp((dt-0.30)/0.38,0,1));
+    var glide=smooth(0.52,1,dt);
     /* Scroll-Film, Phasen (sp = Scroll-Fortschritt 0-1):
        A 0.00-0.16: Der Name wird wieder zu Fragmenten (umgekehrte
          Verwandlung des Intros, deckungsgleich, nichts fliegt).
@@ -510,7 +519,7 @@
     var follow=smooth(0.70,1,sp);
     var order=smooth(0.70,1,sp);
     var theta=turnP*Math.PI;
-    var focal=700-Math.sin(theta)*190;
+    var focal=700-Math.sin(theta)*190-130*roadP*(1-glide*0.35);
     var fwdX=-Math.sin(theta),fwdZ=Math.cos(theta);
     var rightX=fwdZ,rightZ=-fwdX;
     var camXpos=Math.sin(theta)*Math.min(160,W*0.20);
@@ -529,7 +538,7 @@
        (ct 0.28-0.68), fährt die Kamera langsam näher heran und
        schwenkt leicht zur Eins, bis sie groß im Bild steht.
        Reine Funktion von ct, also reversibel. */
-    var approach=easeInOut(clamp((ct-0.28)/0.40,0,1));
+    var approach=easeInOut(clamp((ct-0.28)/0.40,0,1))*(1-smooth(0.08,0.52,dt)*0.82);
     /* EIN monotoner Formungsparameter fuer den ganzen Tafel-
        Abschnitt: Kamera-Rueckzug, Partikel-Verdichtung und
        Mittelpunkts-Wanderung laufen auf derselben Kurve qBoard.
@@ -569,8 +578,8 @@
        synchronisierte Rueckzug (qBoard). Am Uebergang sp=1/bt=0
        sind beide identisch (-1291), kein Sprung. */
     var boardCamZ=bt>0?BOARD_Z+boardDist:camZpos;
-    var surface=smooth(0.08,0.75,bf);
-    var frameIn=smooth(0.10,0.70,bf);
+    var surface=smooth(0.08,0.75,bf)*(1-smooth(0.16,0.48,dt));
+    var frameIn=smooth(0.10,0.70,bf)*(1-smooth(0.14,0.44,dt));
     var tiltIn=smooth(0,0.6,bt);
     var floatAmp=reduced?0:surface;
     var boardYaw=(-0.215+Math.sin(now*0.00032)*0.014*floatAmp)*tiltIn;
@@ -745,6 +754,16 @@
         var px=-wx+(bp2[0]+wx)*qBoard;
         var py=wy+(bp2[1]-wy)*qBoard;
         var pz=wz+(bp2[2]-wz)*qBoard;
+        if(dt>0){
+          /* Tafel zerfaellt: dieselben Partikel, die sie geformt
+             haben, loesen sich von exakt ihren Flaechenplaetzen,
+             streuen nach aussen und fliegen an der Kamera vorbei,
+             waehrend die Flaeche darunter zuruecktritt. */
+          var sc=dissolve*dissolve;
+          px+=(p.bu*620+Math.sin(p.phase*7)*180)*sc;
+          py+=(p.bv*380-140+Math.cos(p.phase*5)*120)*sc;
+          pz+=1250*sc*(0.45+p.depth*0.75);
+        }
         var bDepth=boardCamZ-pz;
         if(bDepth<46)continue;
         var bScale=focal/bDepth;
@@ -757,11 +776,12 @@
            Partikel schon gruen (Ton 3), hier vertieft sie sich
            nur noch zu Ton 4. Frueher setzte bt wieder bei Blau
            (Ton 0) an, der sichtbare Rueckfall. */
-        var bTone=lf<0.78?3:4;
+        var bTone=dt>0?(dissolve>0.55?0:(dissolve>0.25?1:3)):(lf<0.78?3:4);
         /* Kein Crossfade: Partikel bleiben sichtbar, bis die Flaeche
            darunter deckend steht, und schrumpfen dann in sie hinein */
         var gAlpha=bAlpha*(1-smooth(0.62,0.88,bf));
-        var bSize=p.size*(0.72+lf*0.03)*bScale*(1-smooth(0.50,0.82,bf)*0.55);
+        if(dt>0)gAlpha=bAlpha*smooth(0.14,0.34,dt)*(1-smooth(0.62,0.92,dt));
+        var bSize=p.size*(0.72+lf*0.03)*bScale*(1-smooth(0.50,0.82,bf)*0.55)*(1+dissolve*0.8);
         if(bSize>44)bSize=44;
         states.push({ch:p.ch,tone:bTone,x:bx2,y:by2,size:bSize,alpha:gAlpha,leftover:false,front:false});
         continue;
@@ -1037,6 +1057,139 @@
     }
 
 
+
+    /* Nachtstrasse: entsteht aus dem Eins-Strich. Die Kamera
+       kippt nach unten (Horizont steigt, Fluchtpunkt wandert mit
+       Lag zur Mitte), fliegt tief nach vorn (Mittellinien-
+       Striche, Lichtspuren und Querlinien rasen perspektivisch
+       vorbei), nasser Asphalt spiegelt Spuren und Blaulicht.
+       Alles reine Funktion von dt, reversibel. */
+    if(dt>0.18){
+      var vpX=cx+(W*0.02)*Math.sin(roadP*Math.PI)*(reduced?0:1);
+      var vpY=H*(0.58-0.18*roadP);
+      var roadHalfBot=W*(0.62+0.55*roadP);
+      var bluePulse=Math.exp(-Math.pow((dt-0.64)/0.028,2))
+                   +0.85*Math.exp(-Math.pow((dt-0.70)/0.028,2))
+                   +0.7*Math.exp(-Math.pow((dt-0.86)/0.04,2))
+                   +0.45*smooth(0.78,1,dt);
+      if(roadP>0.01){
+        var asph=ctx.createLinearGradient(0,vpY,0,H);
+        asph.addColorStop(0,"rgba(10,16,26,"+(0.92*roadP)+")");
+        asph.addColorStop(0.45,"rgba(13,20,30,"+(0.96*roadP)+")");
+        asph.addColorStop(1,"rgba(7,11,18,"+(0.98*roadP)+")");
+        ctx.fillStyle=asph;ctx.beginPath();
+        ctx.moveTo(vpX-roadHalfBot*0.035,vpY);
+        ctx.lineTo(vpX+roadHalfBot*0.035,vpY);
+        ctx.lineTo(vpX+roadHalfBot,H*1.02);
+        ctx.lineTo(vpX-roadHalfBot,H*1.02);
+        ctx.closePath();ctx.fill();
+        /* Dezente Koordinaten-/Vektorlinien im Asphalt (Daten) */
+        ctx.lineCap="round";
+        for(var gl2=-3;gl2<=3;gl2++){
+          if(gl2===0)continue;
+          ctx.strokeStyle="rgba(125,211,252,"+(0.10*roadP)+")";
+          ctx.lineWidth=1;ctx.beginPath();
+          ctx.moveTo(vpX+gl2*roadHalfBot*0.012,vpY);
+          ctx.lineTo(vpX+gl2*roadHalfBot*0.34,H*1.02);ctx.stroke();
+        }
+        var crossOff=(glide*2.4)%1;
+        for(var cr2=0;cr2<9;cr2++){
+          var cz=((cr2/9)+crossOff)%1;
+          var cy2=vpY+(H*1.02-vpY)*Math.pow(cz,2.1);
+          var cw2=roadHalfBot*(0.035+0.965*Math.pow(cz,2.1));
+          ctx.strokeStyle="rgba(125,211,252,"+(0.13*roadP*cz)+")";
+          ctx.lineWidth=1;ctx.beginPath();
+          ctx.moveTo(vpX-cw2,cy2);ctx.lineTo(vpX+cw2,cy2);ctx.stroke();
+        }
+        /* Blaulicht voraus: Schein am Fluchtpunkt + Reflexion
+           als vertikale Spur auf nassem Asphalt */
+        if(bluePulse>0.02){
+          var bg=ctx.createRadialGradient(vpX,vpY,0,vpX,vpY,W*0.42);
+          bg.addColorStop(0,"rgba(59,130,246,"+(0.34*bluePulse*roadP)+")");
+          bg.addColorStop(0.4,"rgba(37,99,235,"+(0.16*bluePulse*roadP)+")");
+          bg.addColorStop(1,"rgba(37,99,235,0)");
+          ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+          var refl=ctx.createLinearGradient(0,vpY,0,H);
+          refl.addColorStop(0,"rgba(96,165,250,"+(0.30*bluePulse*roadP)+")");
+          refl.addColorStop(1,"rgba(96,165,250,0)");
+          ctx.fillStyle=refl;ctx.beginPath();
+          ctx.moveTo(vpX-W*0.012,vpY);ctx.lineTo(vpX+W*0.012,vpY);
+          ctx.lineTo(vpX+W*0.10,H);ctx.lineTo(vpX-W*0.10,H);
+          ctx.closePath();ctx.fill();
+        }
+        /* Lichtspuren wie Datenpakete: weiss rechts, rot links,
+           perspektivisch vorbeirasend, mit nasser Reflexion */
+        var trailA=smooth(0.48,0.68,dt);
+        if(trailA>0.01){
+          for(var tr2=0;tr2<26;tr2++){
+            var lane=(tr2%2===0)?1:-1;
+            var tz=((tr2*0.618)+(glide*1.7))%1;
+            var tz2=Math.min(1,tz+0.10+tz*0.16);
+            function lanePt(zz){
+              var yy=vpY+(H*1.04-vpY)*Math.pow(zz,2.0);
+              var xx=vpX+lane*roadHalfBot*(0.05+0.52*Math.pow(zz,2.0))
+                     *(0.75+((tr2*37)%40)/100);
+              return[xx,yy];
+            }
+            var lp1=lanePt(tz),lp2=lanePt(tz2);
+            var col=lane>0?"255,244,214":"248,113,113";
+            ctx.strokeStyle="rgba("+col+","+(0.55*trailA*tz)+")";
+            ctx.lineWidth=0.8+tz*tz*5;ctx.beginPath();
+            ctx.moveTo(lp1[0],lp1[1]);ctx.lineTo(lp2[0],lp2[1]);ctx.stroke();
+            ctx.strokeStyle="rgba("+col+","+(0.16*trailA*tz)+")";
+            ctx.lineWidth=2+tz*tz*11;ctx.beginPath();
+            ctx.moveTo(lp1[0],lp1[1]+4+tz*14);
+            ctx.lineTo(lp2[0],lp2[1]+4+tz2*14);ctx.stroke();
+          }
+        }
+      }
+      /* Eins-Strich morph: Hauptstrich dehnt sich in die Tiefe,
+         oberes Ende zum Fluchtpunkt, unteres zur Kamera, und
+         teilt sich dann in die gestrichelte Mittellinie. */
+      var oneUV=[[0.615,-0.055],[0.675,-0.205],[0.685,0.205],[0.625,0.205],[0.745,0.205]];
+      var morphA=smooth(0.20,0.30,dt);
+      var dashP=smooth(0.55,0.76,dt);
+      if(morphA>0.01&&dashP<0.99){
+        ctx.lineCap="round";ctx.lineJoin="round";
+        ctx.strokeStyle="rgba(255,248,232,"+(0.95*morphA*(1-dashP))+")";
+        ctx.lineWidth=Math.max(2.2,boardHalfH*0.028*(focal/boardDist)/0.875)
+                      *(1+roadP*2.2);
+        ctx.beginPath();
+        for(var op2=0;op2<oneUV.length;op2++){
+          var bp3=boardPoint(oneUV[op2][0],oneUV[op2][1]);bp3[2]+=2;
+          var sp3=projectBoard(bp3);
+          var tx3,ty3;
+          if(op2===1){tx3=vpX;ty3=vpY;}
+          else if(op2===2){tx3=vpX;ty3=H*1.06;}
+          else{
+            var mainT=op2===0?0.18:1;
+            tx3=vpX;ty3=vpY+(H*1.06-vpY)*mainT;
+          }
+          var mx3=sp3[0]+(tx3-sp3[0])*roadP;
+          var my3=sp3[1]+(ty3-sp3[1])*roadP;
+          if(op2===0)ctx.moveTo(mx3,my3);else ctx.lineTo(mx3,my3);
+        }
+        ctx.stroke();
+      }
+      if(dashP>0.01){
+        var dashOff=(glide*2.4)%1;
+        for(var da2=0;da2<10;da2++){
+          var dz=((da2/10)+dashOff)%1;
+          var dz2=Math.min(1,dz+0.055);
+          var dy1=vpY+(H*1.06-vpY)*Math.pow(dz,2.0);
+          var dy2=vpY+(H*1.06-vpY)*Math.pow(dz2,2.0);
+          ctx.strokeStyle="rgba(255,248,232,"+(0.92*dashP*Math.pow(dz,0.6))+")";
+          ctx.lineWidth=1+Math.pow(dz,2)*Math.min(26,W*0.045);
+          ctx.beginPath();ctx.moveTo(vpX,dy1);ctx.lineTo(vpX,dy2);ctx.stroke();
+          /* nasse Reflexion des Strichs */
+          ctx.strokeStyle="rgba(255,248,232,"+(0.18*dashP*dz)+")";
+          ctx.lineWidth=2+Math.pow(dz,2)*Math.min(44,W*0.07);
+          ctx.beginPath();ctx.moveTo(vpX,dy1+3);ctx.lineTo(vpX,dy2+3);ctx.stroke();
+        }
+      }
+      ctx.globalAlpha=1;
+    }
+
     for(var sj2=0;sj2<states.length;sj2++){
       var st2=states[sj2];
       if(bf>0.01&&st2.leftover&&!st2.front)continue;
@@ -1052,7 +1205,7 @@
        0.68-0.84 sie schwebt zur Seite, Satz wechselt, Halten.
        Reine Funktion von ct, also voll reversibel. */
     if(bt>0.9){
-      var formP=smooth(0.03,0.28,ct);
+      var formP=smooth(0.03,0.28,ct)*(1-smooth(0.06,0.28,dt)); /* Kreide zerfaellt zurueck in ihre Fragmente */
       var moveP=easeInOut(clamp((ct-0.30)/0.12,0,1));
       var writeP=clamp((ct-0.42)/0.26,0,1);
       var asideP=easeInOut(clamp((ct-0.68)/0.16,0,1));
@@ -1081,7 +1234,7 @@
         return projectBoard(pt);
       }
       /* Geschriebene Eins (sichtbarer Teil des Pfades) */
-      if(writeP>0){
+      if(writeP>0&&dt<0.30){
         var steps=Math.max(2,Math.round(writeP*90));
         ctx.beginPath();
         for(var wi=0;wi<=steps;wi++){
@@ -1304,13 +1457,18 @@
       }
     }
     /* Satz unter der Tafel: erst Schule, nach der Eins Mathematik */
-    var sentState=ct>0.70?1:0;
+var sentState=dt>0.70?3:(dt>0.10?2:(ct>0.70?1:0));
     if(sentState!==chalkSentenceState){
       chalkSentenceState=sentState;
       chalkSentenceEl.textContent=CHALK_TEXT[lang][sentState];
     }
-    var sentAlpha=smooth(0.28,0.58,bt) /* Einflug 11-23vh, dann kurz stehen */*(1-smooth(0.62,0.70,ct))
+    var sentAlpha=smooth(0.28,0.58,bt)*(1-smooth(0.62,0.70,ct))
                  +smooth(0.72,0.84,ct);
+    if(dt>0){
+      sentAlpha=(1-smooth(0.03,0.10,dt))
+        +smooth(0.13,0.22,dt)*(1-smooth(0.56,0.66,dt))
+        +smooth(0.74,0.86,dt);
+    }
     chalkSentenceEl.style.opacity=clamp(sentAlpha,0,1).toFixed(3);
     chalkSentenceEl.style.visibility=sentAlpha>0.01?"visible":"hidden";
     var boardBottom=(boardBottomY!==null?boardBottomY
@@ -1326,7 +1484,13 @@
     sentenceEl.style.opacity=(sentIn*(1-clamp(sp/0.05,0,1))).toFixed(3);
     sentenceEl.style.transform="translateY("+((1-sentIn)*14-sp*28)+"px)";
     hintEl.style.opacity=(smooth(0.94,1,intro)*(1-clamp(sp/0.035,0,1))).toFixed(3);
-    var chapterIn=smooth(0.90,0.98,sp)*(1-smooth(0.04,0.32,bt)); /* vh wie abgenommen */
+    var chState=dt>0.64?1:0;
+    if(chState!==chapterState){
+      chapterState=chState;
+      chapterEl.textContent=CHAPTER[lang][chapterState];
+    }
+    var chapterIn=smooth(0.90,0.98,sp)*(1-smooth(0.04,0.32,bt));
+    if(dt>0)chapterIn=smooth(0.66,0.78,dt);
     chapterEl.style.opacity=chapterIn.toFixed(3);
     chapterEl.style.visibility=chapterIn>0.01?"visible":"hidden";
     chapterEl.style.transform="translate(-50%,"+((1-chapterIn)*10)+"px)";
