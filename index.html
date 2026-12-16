@@ -216,7 +216,9 @@
       bp.bu=-1+2*(bc+0.5)/boardCols+rand(-0.004,0.004);
       bp.bv=-1+2*(br+0.5)/boardRows+rand(-0.004,0.004);
       bp.speckle=(bi%7===0);
-      bp.formDelay=((bp.bv+1)/2)*0.14+Math.random()*0.05;
+      /* Kanten zuerst lesbar, Flaeche fuellt sich danach */
+      bp.edge=Math.max(Math.abs(bp.bu),Math.abs(bp.bv));
+      bp.formDelay=(1-bp.edge)*0.16+Math.random()*0.03;
     }
     ambient=[];
     var nAmb=W<600?26:44;
@@ -302,7 +304,7 @@
      mit affiner Abbildung, damit Fluegel beim Aufklappen korrekt
      verzerrt werden statt flach gestaucht zu wirken. */
   function drawBoardPanel(corners,tex,alpha){
-    var strips=28;
+    var strips=48;
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(corners[0][0],corners[0][1]);
@@ -330,9 +332,10 @@
     var minX=Math.min(corners[0][0],corners[3][0]);
     var maxX=Math.max(corners[1][0],corners[2][0]);
     var lg=ctx.createLinearGradient(minX,0,maxX,0);
-    lg.addColorStop(0,"rgba(255,255,244,0.07)");
-    lg.addColorStop(0.5,"rgba(255,255,244,0)");
-    lg.addColorStop(1,"rgba(0,0,0,0.16)");
+    lg.addColorStop(0,"rgba(255,255,244,0.13)");
+    lg.addColorStop(0.38,"rgba(255,255,244,0.02)");
+    lg.addColorStop(0.72,"rgba(0,0,0,0.05)");
+    lg.addColorStop(1,"rgba(0,0,0,0.24)");
     ctx.globalAlpha=alpha;ctx.fillStyle=lg;
     ctx.beginPath();
     ctx.moveTo(corners[0][0],corners[0][1]);
@@ -347,6 +350,18 @@
     ctx.moveTo(corners[0][0],corners[0][1]);
     for(var ci=1;ci<4;ci++)ctx.lineTo(corners[ci][0],corners[ci][1]);
     ctx.closePath();ctx.stroke();ctx.globalAlpha=1;
+  }
+
+  function fillQuad(corners,style,alpha){
+    ctx.globalAlpha=alpha;ctx.fillStyle=style;ctx.beginPath();
+    ctx.moveTo(corners[0][0],corners[0][1]);
+    for(var ci=1;ci<4;ci++)ctx.lineTo(corners[ci][0],corners[ci][1]);
+    ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+  }
+  function strokeLine(a,b,width,style,alpha){
+    ctx.globalAlpha=alpha;ctx.lineWidth=width;ctx.lineCap="round";
+    ctx.strokeStyle=style;ctx.beginPath();
+    ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.globalAlpha=1;
   }
 
   function frame(now){
@@ -368,8 +383,10 @@
        B 0.16-0.44: Fragmente fliegen auf die Kamera zu und an ihr vorbei.
        C 0.44-0.72: Die Kamera dreht sich um 180 Grad mit (Schwenk nach
          rechts), der Strom bleibt im Bild und fegt als Fluss durchs Bild.
-       D 0.70-1.00: Kamera fliegt hinter/mit dem Strom her, der sich
-         langsam in Reihen zu ordnen beginnt. Kapitel-Label erscheint.
+       D 0.70-1.00: Kamera fliegt hinter/mit dem Strom her; sobald er
+         in der Mitte zusammenkommt, beginnt die Tafelbildung:
+         Fragmente sammeln sich in der Tafelform, Kanten zuerst.
+         Kapitel-Label erscheint.
        Alles ist eine reine Funktion von sp, also voll reversibel. */
     var transform=clamp(sp/0.16,0,1);
     var journey=clamp((sp-0.16)/0.84,0,1);
@@ -377,7 +394,7 @@
     var travel=1650*travelFactor;
     var yawP=easeInOut(clamp((sp-0.44)/0.28,0,1));
     var follow=smooth(0.70,1,sp);
-    var order=smooth(0.74,1,sp);
+    var order=smooth(0.70,1,sp);
     /* Kamera als Tracking-Shot: Sie steht erst still, waehrend der Strom
        auf sie zufliegt, zieht dann zurueck und schwenkt in einem Bogen
        um 180 Grad um den Strom herum (nach rechts), den Blick immer auf
@@ -394,27 +411,34 @@
     var rightX=fwdZ,rightZ=-fwdX;
 
     /* Tafel-Abschnitt (bt 0-1):
-       0.00-0.55: Strom verlangsamt sich, Reihen werden zu Zeilen,
-         Zeilen verdichten sich zur Flaeche eines einzigen
-         Tafel-Rechtecks, Farbe Hellblau -> Tafelgruen, Kamera
-         faehrt zurueck, bis die Tafel gerahmt im Bild steht.
+       0.00-0.50: Die schon geformte Tafel-Silhouette verdichtet
+         sich zur Flaeche eines einzigen Tafel-Rechtecks, Farbe
+         Hellblau -> Tafelgruen, Kamera faehrt zurueck, bis die
+         Tafel gerahmt im Bild steht.
        Die Tafel steht leicht schraeg im Raum (kleiner Gier- und
        Nickwinkel) und schwebt dezent, statt flach-parallel zur
        Kamera zu stehen. Danach Halten. Kein Aufklappen. */
-    var boardDist=609+(800-609)*smooth(0,0.55,bt);
+    var boardDist=609+(800-609)*smooth(0,0.5,bt);
     var boardCamZ=BOARD_Z+boardDist;
-    var surface=smooth(0.32,0.58,bt);
-    var frameIn=smooth(0.38,0.60,bt);
-    var tiltIn=smooth(0.1,0.6,bt);
+    var surface=smooth(0.16,0.44,bt);
+    var frameIn=smooth(0.20,0.46,bt);
+    var tiltIn=smooth(0,0.45,bt);
     var floatAmp=reduced?0:surface;
-    var boardYaw=(-0.135+Math.sin(now*0.00032)*0.012*floatAmp)*tiltIn;
-    var boardPitch=(0.045+Math.cos(now*0.00027)*0.008*floatAmp)*tiltIn;
+    var boardYaw=(-0.215+Math.sin(now*0.00032)*0.014*floatAmp)*tiltIn;
+    var boardPitch=(0.078+Math.cos(now*0.00027)*0.009*floatAmp)*tiltIn;
     var boardFloatY=reduced?0:Math.sin(now*0.00045)*7*floatAmp;
-    function boardPoint(u,v){
+    function boardPoint(u,v,back){
       var lx=u*boardHalfW,ly=v*boardHalfH;
       var x=lx*Math.cos(boardYaw);
       var z=BOARD_Z-lx*Math.sin(boardYaw);
       var y=ly*Math.cos(boardPitch)-(z-BOARD_Z)*Math.sin(boardPitch);
+      if(back){
+        /* Tafeldicke: Rueckseite entlang der Flaechennormalen
+           versetzt, damit Kanten/Seitenflaechen sichtbar werden */
+        x+=-Math.sin(boardYaw)*back;
+        y+=Math.sin(boardPitch)*back;
+        z+=-Math.cos(boardYaw)*back;
+      }
       return[x,y+boardFloatY,z];
     }
     function projectBoard(pt){
@@ -437,6 +461,25 @@
     ctx.globalAlpha=(1-yawP*0.4-follow*0.2)*(1-bt*0.45);
     ctx.fillStyle=glowGrad;ctx.fillRect(0,0,W,H);
 
+    /* Ambient-Partikel in zwei Tiefenebenen (hinter/vor der Tafel)
+       fuer Parallaxe, damit der Raum Tiefe bekommt. */
+    function drawAmbient(front){
+      for(var ai=0;ai<ambient.length;ai++){
+        var a=ambient[ai];
+        if((a.depth>0.32)!==front)continue;
+        var ax=a.x+Math.sin(now*0.00012*a.speed*10+a.phase)*12*a.depth
+                 +boardYaw*90*a.depth*surface;
+        var ay=a.y+Math.cos(now*0.0001*a.speed*10+a.phase)*9*a.depth
+                 +boardFloatY*a.depth*0.7;
+        var sc=1+travelFactor*1.7*a.depth;
+        drawChar(a.ch,0,cx+(ax-cx)*sc,cy+(ay-cy)*sc,
+          a.size*(1+travelFactor*a.depth*1.6),
+          (0.02+0.07*a.depth)*intro*(1-yawP)*(1-travelFactor*0.4)
+            *(1-smooth(0,0.3,bt)*0.45)*((front||bt<=0.02)?1:0.7));
+      }
+    }
+    drawAmbient(false);
+
     /* Tafel: ein einziges deckendes Rechteck mit Karo-Kreuzen und
        duennem, metallischem Rahmen. Keine Kreideablage, keine
        Scharniere, keine Fluegel. */
@@ -445,8 +488,16 @@
       /* Weicher Schatten unter der schwebenden Tafel */
       var shC=projectBoard([0,boardHalfH+86,BOARD_Z]);
       var shW=boardHalfW*shC[2]*1.08,shH=Math.max(12,boardHalfH*shC[2]*0.14);
+      /* Gruenliche Reflexion unter der schwebenden Tafel */
+      var glGrad=ctx.createRadialGradient(shC[0],shC[1],0,shC[0],shC[1],shW*1.15);
+      glGrad.addColorStop(0,"rgba(52,140,96,"+(0.20*surface)+")");
+      glGrad.addColorStop(1,"rgba(52,140,96,0)");
+      ctx.save();ctx.translate(shC[0],shC[1]);ctx.scale(1,(shH*1.7)/(shW*1.15));
+      ctx.translate(-shC[0],-shC[1]);ctx.fillStyle=glGrad;
+      ctx.beginPath();ctx.arc(shC[0],shC[1],shW*1.15,0,Math.PI*2);ctx.fill();
+      ctx.restore();
       var shGrad=ctx.createRadialGradient(shC[0],shC[1],0,shC[0],shC[1],shW);
-      shGrad.addColorStop(0,"rgba(0,0,0,"+(0.5*surface)+")");
+      shGrad.addColorStop(0,"rgba(0,0,0,"+(0.62*surface)+")");
       shGrad.addColorStop(1,"rgba(0,0,0,0)");
       ctx.save();ctx.translate(shC[0],shC[1]);ctx.scale(1,shH/shW);
       ctx.translate(-shC[0],-shC[1]);ctx.fillStyle=shGrad;
@@ -454,6 +505,23 @@
       ctx.restore();
       var corners=[boardPoint(-1,-1),boardPoint(1,-1),boardPoint(1,1),boardPoint(-1,1)]
         .map(projectBoard);
+      /* Tafeldicke: Seitenflaechen der Extrusion mit eigener
+         Schattierung (eine Lichtquelle oben links), Rueckseite
+         dunkel. Erst dadurch liest sich die Tafel als Koerper
+         im Raum statt als flaches Rechteck. */
+      var THICK=34;
+      var backCorners=[boardPoint(-1,-1,THICK),boardPoint(1,-1,THICK),
+                       boardPoint(1,1,THICK),boardPoint(-1,1,THICK)]
+        .map(projectBoard);
+      fillQuad(backCorners,"#10181a",surface);
+      fillQuad([corners[0],corners[1],backCorners[1],backCorners[0]],
+        "#5d686e",surface);            /* Oberkante, Licht */
+      fillQuad([corners[3],corners[0],backCorners[0],backCorners[3]],
+        "#454f54",surface);            /* linke Kante */
+      fillQuad([corners[1],corners[2],backCorners[2],backCorners[1]],
+        "#2b3337",surface);            /* rechte Kante, abgewandt */
+      fillQuad([corners[2],corners[3],backCorners[3],backCorners[2]],
+        "#1c2225",surface);            /* Unterkante, dunkelste */
       drawBoardPanel(corners,boardTexture,surface);
       if(frameIn>0){
         /* Duenner Alurahmen mit metallischem Lichtverlauf:
@@ -475,18 +543,24 @@
           return[c[0]+dx/dl*fw*0.85,c[1]+dy/dl*fw*0.85];
         });
         strokeQuad(inset,Math.max(0.8,fw*0.24),"rgba(8,20,15,0.5)",frameIn*0.85);
+        /* Rahmenkanten einzeln schattiert: oben/links Glanzband,
+           unten/rechts dunkler; Verbindungslinien zur Rueckseite
+           zeigen die Dicke des Rahmens. */
+        strokeLine(corners[0],corners[1],Math.max(1,fw*0.34),
+          "rgba(240,248,250,0.85)",frameIn);
+        strokeLine(corners[3],corners[0],Math.max(1,fw*0.3),
+          "rgba(205,220,226,0.6)",frameIn);
+        strokeLine(corners[1],corners[2],Math.max(1,fw*0.3),
+          "rgba(30,38,42,0.75)",frameIn);
+        strokeLine(corners[2],corners[3],Math.max(1,fw*0.34),
+          "rgba(16,22,25,0.85)",frameIn);
+        for(var ki=0;ki<4;ki++)
+          strokeLine(corners[ki],backCorners[ki],Math.max(0.8,fw*0.22),
+            ki<2?"rgba(190,205,212,0.55)":"rgba(24,31,35,0.7)",frameIn);
       }
     }
 
-    for(var i=0;i<ambient.length;i++){
-      var a=ambient[i];
-      var ax=a.x+Math.sin(now*0.00012*a.speed*10+a.phase)*12*a.depth;
-      var ay=a.y+Math.cos(now*0.0001*a.speed*10+a.phase)*9*a.depth;
-      var sc=1+travelFactor*1.7*a.depth;
-      drawChar(a.ch,0,cx+(ax-cx)*sc,cy+(ay-cy)*sc,
-        a.size*(1+travelFactor*a.depth*1.6),
-        (0.02+0.07*a.depth)*intro*(1-yawP)*(1-travelFactor*0.4)*(1-smooth(0,0.3,bt)));
-    }
+    drawAmbient(true);
 
     for(var j=0;j<particles.length;j++){
       var p=particles[j];
@@ -506,10 +580,22 @@
              +p.oy*travelFactor*55*(0.3+p.depth)-travelFactor*20*p.depth;
       var wz=-travel*p.speed;
       if(order>0){
-        wx+=(p.laneX-wx)*order*0.88;
-        wy+=(p.laneY-wy)*order*0.88;
-        wz+=(Math.round(wz/170)*170-wz)*order*0.55;
-      }
+        /* Keine durcheinander schwebende Phase mehr: Sobald der
+           Strom nach der Drehung in der Mitte zusammenkommt,
+           beginnt die Tafelbildung. Fragmente sammeln sich gezielt
+           in der Tafelform, Eckpunkte/Kanten zuerst lesbar, dann
+           fuellt sich die Flaeche. Ziel ist die Silhouette der
+           spaeteren Tafel (Ansicht ist hier gespiegelt, daher -bu),
+           auf einer gemeinsamen Tiefenebene. */
+        var edgeFirst=clamp((order-(1-p.edge)*0.45)/0.55,0,1);
+        var of=edgeFirst*edgeFirst*(3-2*edgeFirst)*0.94;
+        /* Faktor 0.675 = Tiefenverhaeltnis, damit die Silhouette
+           schon in der endgueltigen Tafelgroesse im Bild steht */
+        wx+=(-p.bu*boardHalfW*0.675-wx)*of;
+        wy+=(p.bv*boardHalfH*0.675-wy)*of;
+        wz+=(-1831-wz)*of*0.9;
+        p._formed=of;
+      }else p._formed=0;
       if(bt>0){
         /* Verwandlung Daten -> Tafel: Reihen werden zu Zeilen (y
            rastet zuerst ein), Zeilen zur Flaeche (x, dann z).
@@ -517,7 +603,7 @@
            Kamera-Uebergangs (dort war die Ansicht gespiegelt, daher
            -wx), Zielpunkt der feste Platz auf der Tafelflaeche,
            inklusive leichter Schraegstellung der Tafel. */
-        var lf=easeInOut(clamp((bt-p.formDelay)/0.34,0,1));
+        var lf=easeInOut(clamp((bt-p.formDelay)/0.30,0,1));
         var bp2=boardPoint(p.bu,p.bv);
         var ex=lf,ey=clamp(lf*1.3,0,1),ez=lf*lf*(3-2*lf);
         var px=-wx+(bp2[0]+wx)*ex;
@@ -556,6 +642,8 @@
       if(sp>0){
         var blueAt=0.03+p.depth*0.13;
         tone=travelFactor<blueAt?2:(travelFactor<blueAt+0.16?1:0);
+        if(p._formed>0.55)tone=3;
+        else if(p._formed>0.3)tone=0;
       }
       var size=p.size*(1-merge*0.28)*scale;
       if(size>44)size=44;
