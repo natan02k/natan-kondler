@@ -78,8 +78,8 @@
   };
   var CHAPTER={en:"01 \u00b7 SCHOOL",de:"01 \u00b7 SCHULE"};
   var CHALK_TEXT={
-    en:["School didn't make sense to me. At first.","Math was the first thing that made sense to me."],
-    de:["Schule ergab f\u00fcr mich keinen Sinn. Am Anfang.","Mathematik war das Erste, das f\u00fcr mich Sinn ergab."]
+    en:["School didn't make sense to me. At first.","Math was the first thing that made sense."],
+    de:["Schule ergab f\u00fcr mich keinen Sinn. Am Anfang.","Mathematik war das Erste, das Sinn ergab."]
   };
   var chalkSentenceState=0;
   var lang="en";
@@ -105,7 +105,7 @@
   var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var canvas=document.getElementById("scene"),ctx=canvas.getContext("2d");
   var nameEl=document.getElementById("name"),hintEl=document.getElementById("hint");
-  var W=0,H=0,DPR=1,particles=[],ambient=[],glowGrad=null;
+  var W=0,H=0,DPR=1,particles=[],ambient=[],glowGrad=null,dust=[];
   var boardHalfW=300,boardHalfH=200,boardCols=60,boardRows=30;
   var BOARD_Z=-1900;
   var CHARS="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+-=<>∑π√∞λΔx";
@@ -175,6 +175,15 @@
     glowGrad.addColorStop(0.55,"rgba(2,132,199,0.045)");
     glowGrad.addColorStop(1,"rgba(0,0,0,0)");
     if(!atlas.length)buildAtlas();
+    /* Kreidestaub im Lichtkegel: Punkte einmal erzeugt (Position
+       entlang der Kegelachse), pro Frame nur guenstig gezeichnet. */
+    dust=[];
+    for(var di2=0;di2<110;di2++){
+      dust.push({t:Math.pow(Math.random(),0.72),
+        off:(Math.random()+Math.random()+Math.random()-1.5)/1.5,
+        size:0.6+Math.random()*1.3,phase:rand(0,Math.PI*2),
+        speed:rand(0.5,1.3)});
+    }
     var pts=sampleNamePoints();
     var maxP=W<600?2400:3600;
     if(pts.length>maxP){
@@ -500,7 +509,15 @@
        Die Tafel steht leicht schraeg im Raum (kleiner Gier- und
        Nickwinkel) und schwebt dezent, statt flach-parallel zur
        Kamera zu stehen. Danach Halten. Kein Aufklappen. */
-    var boardDist=609+(800-609)*smooth(0,0.5,bt);
+    /* Kamera-Annäherung: Während die Kreide die Eins schreibt
+       (ct 0.28-0.68), fährt die Kamera langsam näher heran und
+       schwenkt leicht zur Eins, bis sie groß im Bild steht.
+       Reine Funktion von ct, also reversibel. */
+    var approach=easeInOut(clamp((ct-0.28)/0.40,0,1));
+    var boardDist=609+(800-609)*smooth(0,0.5,bt)-approach*290;
+    var boardScaleNow=700/boardDist;
+    var viewShiftX=-approach*Math.max(0,0.68*boardHalfW*boardScaleNow-W*0.14);
+    var viewShiftY=-approach*H*0.03;
     var boardCamZ=BOARD_Z+boardDist;
     var surface=smooth(0.16,0.44,bt);
     var frameIn=smooth(0.20,0.46,bt);
@@ -525,7 +542,7 @@
     }
     function projectBoard(pt){
       var depth=boardCamZ-pt[2],scale=focal/depth;
-      return[cx+pt[0]*scale,H*0.47+pt[1]*scale,scale,depth];
+      return[cx+viewShiftX+pt[0]*scale,H*0.47+viewShiftY+pt[1]*scale,scale,depth];
     }
 
     /* Verwandlung statt Crossfade: Partikel bilden die Namensform dicht
@@ -736,6 +753,50 @@
           strokeLine(corners[ki],backCorners[ki],Math.max(0.8,fw*0.22),
             ki<2?"rgba(190,205,212,0.55)":"rgba(24,31,35,0.7)",frameIn);
       }
+      /* Lichtkegel von oben links wie in einem dunklen
+         Klassenzimmer: Die Tafel wird zur Bühne, der Rest bleibt
+         schwarz. Drei weiche Schichten statt shadowBlur, dazu
+         feiner Kreidestaub, der im Licht schwebt. Lichtquelle
+         konsistent zum Lichtverlauf auf Fläche und Rahmen. */
+      var bcx=(corners[0][0]+corners[2][0])/2,bcy=(corners[0][1]+corners[2][1])/2;
+      var srcX=W*0.05,srcY=-H*0.12;
+      var axX=bcx-srcX,axY=bcy-srcY,axLen=Math.sqrt(axX*axX+axY*axY)||1;
+      var perpCX=-axY/axLen,perpCY=axX/axLen;
+      var coneHalf=boardHalfW*corners[0][2]*1.08;
+      ctx.save();
+      ctx.globalCompositeOperation="lighter";
+      for(var layer=0;layer<3;layer++){
+        var lw=coneHalf*(1-layer*0.30);
+        var coneGrad=ctx.createLinearGradient(srcX,srcY,bcx,bcy);
+        var ca2=surface*(0.055+layer*0.045)*(0.9+approach*0.25);
+        coneGrad.addColorStop(0,"rgba(255,243,214,"+(ca2*1.7)+")");
+        coneGrad.addColorStop(0.55,"rgba(255,240,205,"+ca2+")");
+        coneGrad.addColorStop(1,"rgba(255,238,198,0)");
+        ctx.fillStyle=coneGrad;
+        ctx.beginPath();
+        ctx.moveTo(srcX,srcY);
+        ctx.quadraticCurveTo(bcx+perpCX*lw*0.72-axX*0.10,bcy+perpCY*lw*0.72-axY*0.10,
+          bcx+perpCX*lw,bcy+perpCY*lw);
+        ctx.quadraticCurveTo(bcx,bcy+coneHalf*0.34,bcx-perpCX*lw,bcy-perpCY*lw);
+        ctx.quadraticCurveTo(bcx-perpCX*lw*0.72-axX*0.10,bcy-perpCY*lw*0.72-axY*0.10,
+          srcX,srcY);
+        ctx.closePath();ctx.fill();
+      }
+      /* Kreidestaub im Licht */
+      for(var dui=0;dui<dust.length;dui++){
+        var du=dust[dui];
+        var driftX=reduced?0:Math.sin(tSec*0.14*du.speed+du.phase)*9;
+        var driftY=reduced?0:Math.cos(tSec*0.11*du.speed+du.phase*1.4)*7
+          +Math.sin(tSec*0.05*du.speed+du.phase)*5;
+        var dpx=srcX+axX*du.t+perpCX*du.off*coneHalf*du.t+driftX;
+        var dpy=srcY+axY*du.t+perpCY*du.off*coneHalf*du.t+driftY;
+        var tw=reduced?0.75:0.55+0.45*Math.sin(tSec*0.6*du.speed+du.phase*3);
+        ctx.fillStyle="rgba(255,246,224,"
+          +(surface*0.26*tw*(1-du.t*0.45)).toFixed(3)+")";
+        ctx.beginPath();ctx.arc(dpx,dpy,du.size,0,Math.PI*2);ctx.fill();
+      }
+      ctx.restore();
+      ctx.globalAlpha=1;
     }
 
 
@@ -794,7 +855,7 @@
             if(wi===0)ctx.moveTo(ws[0],ws[1]);else ctx.lineTo(ws[0],ws[1]);
           }
           ctx.strokeStyle="rgba(248,250,246,"+(pass2===0?0.92:0.18)+")";
-          ctx.lineWidth=Math.max(2.2,boardHalfH*0.028)*(pass2===0?1:1.9);
+          ctx.lineWidth=Math.max(2.2,boardHalfH*0.028*(focal/boardDist)/0.875)*(pass2===0?1:1.9);
           ctx.lineCap="round";ctx.lineJoin="round";ctx.stroke();
         }
         /* Kreidestaub entlang des geschriebenen Strichs */
@@ -894,7 +955,7 @@
                  +smooth(0.72,0.84,ct);
     chalkSentenceEl.style.opacity=clamp(sentAlpha,0,1).toFixed(3);
     chalkSentenceEl.style.visibility=sentAlpha>0.01?"visible":"hidden";
-    var boardBottom=H*0.47+boardHalfH*(focal/800)+34;
+    var boardBottom=H*0.47+viewShiftY+boardHalfH*(focal/boardDist)+34;
     chalkSentenceEl.style.top=Math.min(H-92,boardBottom)+"px";
     chalkSentenceEl.style.transform="translate(-50%,"+((1-clamp(sentAlpha,0,1))*10)+"px)";
 
