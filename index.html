@@ -305,78 +305,137 @@
   });
 
 
-  /* Tafelflaeche vektoriell statt Textur-Streifen: Die fruehere
-     48-Streifen-Abbildung einer Canvas-Textur plus additiver
-     Lichtschimmer konnte auf dem iPhone als weisse Flaeche bzw.
-     schwarze Flaeche mit dickem weissen Rahmen ausfallen. Jetzt
-     wird die Flaeche in einem einzigen affinen Transform direkt
-     gemalt: sattes mattes Gruen, Karo-Kreuze, Gleichung. Kein
-     drawImage, kein "lighter", kein Weiss in keiner Phase. */
-  function drawBoardPanel(corners,alpha){
+  /* Tafelflaeche perspektivisch exakt statt affin: Die fruehere
+     Fassung malte die Flaeche in EINEM affinen Transform aus drei
+     Ecken (Parallelogramm), der Rahmen folgte aber dem echten
+     perspektivischen Viereck aller vier Ecken. Die vierte Ecke
+     (unten rechts) lief dadurch auseinander: dunkler Keil zwischen
+     gruener Flaeche und Rahmen, sobald die Tafel sich drehte.
+     Jetzt kommt JEDER Punkt der Flaeche (Fuellung, Karo, Kreuze,
+     Rauschen, Gleichung, Lichtabfall) aus derselben Projektion
+     mapUV(u,v) wie Rahmen, Kanten und Schatten: ein starrer
+     3D-Koerper, keine Ebene bleibt zurueck. Kein drawImage, kein
+     "lighter", kein Weiss in keiner Phase. */
+  function drawBoardPanel(corners,mapUV,alpha){
     var TW=1280,TH=Math.round(TW/Math.max(1.2,(boardHalfW*2)/(boardHalfH*2)));
+    function P(px,py){return mapUV(px/TW*2-1,py/TH*2-1);}
     ctx.save();
     ctx.globalCompositeOperation="source-over";
+    ctx.globalAlpha=alpha;
     ctx.beginPath();
     ctx.moveTo(corners[0][0],corners[0][1]);
     for(var ci=1;ci<4;ci++)ctx.lineTo(corners[ci][0],corners[ci][1]);
     ctx.closePath();ctx.clip();
-    ctx.globalAlpha=alpha;
-    var ex=[(corners[1][0]-corners[0][0])/TW,(corners[1][1]-corners[0][1])/TW];
-    var ey=[(corners[3][0]-corners[0][0])/TH,(corners[3][1]-corners[0][1])/TH];
-    ctx.setTransform(DPR*ex[0],DPR*ex[1],DPR*ey[0],DPR*ey[1],
-      DPR*corners[0][0],DPR*corners[0][1]);
-    /* Sattes, mattes Tafelgruen, Licht von oben links */
-    var grad=ctx.createLinearGradient(0,0,TW,TH);
+    /* Sattes, mattes Tafelgruen, Licht von oben links: Verlauf
+       entlang der echten Diagonalen des Vierecks */
+    var grad=ctx.createLinearGradient(corners[0][0],corners[0][1],
+                                      corners[2][0],corners[2][1]);
     grad.addColorStop(0,"#27573f");grad.addColorStop(0.45,"#1e4a35");
     grad.addColorStop(1,"#153a2a");
-    ctx.fillStyle=grad;ctx.fillRect(0,0,TW,TH);
+    ctx.fillStyle=grad;
+    ctx.beginPath();
+    ctx.moveTo(corners[0][0],corners[0][1]);
+    for(var cj=1;cj<4;cj++)ctx.lineTo(corners[cj][0],corners[cj][1]);
+    ctx.closePath();ctx.fill();
     var rnd=12345;
     function next(){rnd=(rnd*16807)%2147483647;return rnd/2147483647;}
-    /* Karo-Linien und -Kreuze, gebatcht in je einem Pfad */
+    /* Karo-Linien: Linien konstanten u bzw. v sind in der
+       Projektion gerade Strecken zwischen den projizierten
+       Randpunkten, also exakt perspektivisch. */
     var step=64;
-    ctx.lineWidth=3.4;ctx.strokeStyle="rgba(235,246,238,0.045)";
+    var pxScale=Math.max(0.2,(corners[1][0]-corners[0][0])/TW);
+    ctx.lineWidth=3.4*pxScale;ctx.strokeStyle="rgba(235,246,238,0.045)";
     ctx.beginPath();
-    for(var gx=step;gx<TW;gx+=step){ctx.moveTo(gx,0);ctx.lineTo(gx,TH);}
-    for(var gy=step;gy<TH;gy+=step){ctx.moveTo(0,gy);ctx.lineTo(TW,gy);}
+    for(var gx=step;gx<TW;gx+=step){
+      var ga=P(gx,0),gb=P(gx,TH);ctx.moveTo(ga[0],ga[1]);ctx.lineTo(gb[0],gb[1]);
+    }
+    for(var gy=step;gy<TH;gy+=step){
+      var gc=P(0,gy),gd=P(TW,gy);ctx.moveTo(gc[0],gc[1]);ctx.lineTo(gd[0],gd[1]);
+    }
     ctx.stroke();
-    ctx.lineCap="round";ctx.lineWidth=5;
+    /* Karo-Kreuze: Mittelpunkt und Arme aus derselben Projektion */
+    ctx.lineCap="round";ctx.lineWidth=5*pxScale;
     ctx.strokeStyle="rgba(238,248,240,0.13)";
     ctx.beginPath();
     for(var cy=step;cy<TH;cy+=step){
       for(var cx2=step;cx2<TW;cx2+=step){
         var jx=(next()-0.5)*2.4,jy=(next()-0.5)*2.4,arm=7+next()*2.5;
-        ctx.moveTo(cx2-arm+jx,cy+jy);ctx.lineTo(cx2+arm+jx,cy+jy);
-        ctx.moveTo(cx2+jx,cy-arm+jy);ctx.lineTo(cx2+jx,cy+arm+jy);
+        var h1=P(cx2-arm+jx,cy+jy),h2=P(cx2+arm+jx,cy+jy);
+        var v1=P(cx2+jx,cy-arm+jy),v2=P(cx2+jx,cy+arm+jy);
+        ctx.moveTo(h1[0],h1[1]);ctx.lineTo(h2[0],h2[1]);
+        ctx.moveTo(v1[0],v1[1]);ctx.lineTo(v2[0],v2[1]);
       }
     }
     ctx.stroke();
-    /* Feines Rauschen, sehr dezent */
+    /* Feines Rauschen, sehr dezent, Punkte in Tafel-UV */
     for(var k=0;k<220;k++){
+      var np=P(next()*TW,next()*TH);
       ctx.fillStyle=next()>0.5?"rgba(235,248,240,0.04)":"rgba(4,18,12,0.07)";
-      ctx.fillRect(next()*TW,next()*TH,4,4);
+      ctx.fillRect(np[0],np[1],4*pxScale,4*pxScale);
     }
-    /* Gleichung mit leerem Gleichheitszeichen, Kreide-Handschrift */
+    /* Gleichung mit leerem Gleichheitszeichen, Kreide-Handschrift.
+       Jedes Zeichen wird an seiner Tafel-Position mit der lokalen
+       Jacobi-Matrix derselben Projektion gesetzt, damit die
+       Schrift der Drehung exakt folgt statt affin zurueckzubleiben. */
     var eq="\u222b (x\u00b2 + 7) / \u221a(\u03c0 \u2212 e) dx =";
-    var fs=TH*0.24;
-    ctx.textAlign="right";ctx.textBaseline="middle";
-    ctx.font="700 "+fs+"px Caveat,'Segoe Print','Bradley Hand',cursive";
-    var tw=ctx.measureText(eq).width,maxTw=TW*0.70;
-    if(tw>maxTw){fs*=maxTw/tw;
-      ctx.font="700 "+fs+"px Caveat,'Segoe Print','Bradley Hand',cursive";}
-    ctx.save();ctx.translate(TW*0.775,TH*0.505);ctx.rotate(-0.008);
-    ctx.fillStyle="rgba(248,250,246,0.92)";
-    ctx.fillText(eq,0,0);
-    for(var d=0;d<90;d++){
-      ctx.fillStyle="rgba(240,248,242,"+(next()*0.14)+")";
-      ctx.fillRect(-maxTw+next()*maxTw,fs*0.28+next()*fs*0.35,4,4);
+    var fs=TH*0.24,maxTw=TW*0.70;
+    ctx.textAlign="left";ctx.textBaseline="middle";
+    function setEqFont(){
+      ctx.font="700 "+fs+"px Caveat,'Segoe Print','Bradley Hand',cursive";
     }
-    ctx.restore();
+    setEqFont();
+    var glyphs=[],totalW=0;
+    for(var gi=0;gi<eq.length;gi++){
+      var gw=ctx.measureText(eq[gi]).width;
+      glyphs.push({ch:eq[gi],w:gw,x:totalW});totalW+=gw;
+    }
+    if(totalW>maxTw){
+      fs*=maxTw/totalW;setEqFont();totalW=0;
+      for(var gj=0;gj<glyphs.length;gj++){
+        glyphs[gj].w=ctx.measureText(glyphs[gj].ch).width;
+        glyphs[gj].x=totalW;totalW+=glyphs[gj].w;
+      }
+    }
+    var anchorX=TW*0.775,anchorY=TH*0.505,rot=-0.008;
+    var cosR=Math.cos(rot),sinR=Math.sin(rot);
+    ctx.fillStyle="rgba(248,250,246,0.92)";
+    for(var gk=0;gk<glyphs.length;gk++){
+      var gl=glyphs[gk];
+      if(gl.ch===" ")continue;
+      var lx=gl.x-totalW+gl.w/2,ly=0;
+      var pcx=anchorX+lx*cosR-ly*sinR,pcy=anchorY+lx*sinR+ly*cosR;
+      var ctr=P(pcx,pcy);
+      var d=6;
+      var px1=P(pcx+d,pcy),px0=P(pcx-d,pcy);
+      var py1=P(pcx,pcy+d),py0=P(pcx,pcy-d);
+      var ex=[(px1[0]-px0[0])/(2*d),(px1[1]-px0[1])/(2*d)];
+      var ey=[(py1[0]-py0[0])/(2*d),(py1[1]-py0[1])/(2*d)];
+      var bx=[ex[0]*cosR+ey[0]*sinR,ex[1]*cosR+ey[1]*sinR];
+      var by=[-ex[0]*sinR+ey[0]*cosR,-ex[1]*sinR+ey[1]*cosR];
+      ctx.setTransform(DPR*bx[0],DPR*bx[1],DPR*by[0],DPR*by[1],
+        DPR*(ctr[0]-bx[0]*(gl.w/2)-by[0]*0),
+        DPR*(ctr[1]-bx[1]*(gl.w/2)-by[1]*0));
+      ctx.fillText(gl.ch,0,0);
+    }
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    /* Kreidestaub unter der Gleichung, in Tafel-UV */
+    for(var dd=0;dd<90;dd++){
+      var dp=P(anchorX-maxTw+next()*maxTw,
+               anchorY+fs*0.28+next()*fs*0.35);
+      ctx.fillStyle="rgba(240,248,242,"+(next()*0.14)+")";
+      ctx.fillRect(dp[0],dp[1],4*pxScale,4*pxScale);
+    }
     /* Sanfter Lichtabfall nach rechts unten, keine additive Ebene */
-    var lg=ctx.createLinearGradient(0,0,TW,TH);
+    var lg=ctx.createLinearGradient(corners[0][0],corners[0][1],
+                                    corners[2][0],corners[2][1]);
     lg.addColorStop(0,"rgba(255,255,244,0.07)");
     lg.addColorStop(0.45,"rgba(255,255,244,0)");
     lg.addColorStop(1,"rgba(0,0,0,0.20)");
-    ctx.fillStyle=lg;ctx.fillRect(0,0,TW,TH);
+    ctx.fillStyle=lg;
+    ctx.beginPath();
+    ctx.moveTo(corners[0][0],corners[0][1]);
+    for(var ck=1;ck<4;ck++)ctx.lineTo(corners[ck][0],corners[ck][1]);
+    ctx.closePath();ctx.fill();
     ctx.restore();
     ctx.setTransform(DPR,0,0,DPR,0,0);
     ctx.globalCompositeOperation="source-over";
@@ -525,16 +584,25 @@
     var boardPitch=(0.078+Math.cos(now*0.00027)*0.009*floatAmp)*tiltIn;
     var boardFloatY=reduced?0:Math.sin(now*0.00045)*7*floatAmp;
     function boardPoint(u,v,back){
+      /* EIN starrer 3D-Koerper: echte Rotation, erst Gier um die
+         Hochachse, dann Nick um die Querachse. Frueher fehlte der
+         Nick-Anteil in z (Tiefe hing nur von u ab) und der
+         Dicken-Versatz war keine echte Normale, die Tafel wurde
+         dadurch leicht geschert statt starr gedreht. */
       var lx=u*boardHalfW,ly=v*boardHalfH;
-      var x=lx*Math.cos(boardYaw);
-      var z=BOARD_Z-lx*Math.sin(boardYaw);
-      var y=ly*Math.cos(boardPitch)-(z-BOARD_Z)*Math.sin(boardPitch);
+      var cosY=Math.cos(boardYaw),sinY=Math.sin(boardYaw);
+      var cosP=Math.cos(boardPitch),sinP=Math.sin(boardPitch);
+      var x1=lx*cosY,z1=-lx*sinY;
+      var x=x1;
+      var y=ly*cosP-z1*sinP;
+      var z=BOARD_Z+ly*sinP+z1*cosP;
       if(back){
-        /* Tafeldicke: Rueckseite entlang der Flaechennormalen
-           versetzt, damit Kanten/Seitenflaechen sichtbar werden */
-        x+=-Math.sin(boardYaw)*back;
-        y+=Math.sin(boardPitch)*back;
-        z+=-Math.cos(boardYaw)*back;
+        /* Tafeldicke: Rueckseite entlang der echten Flaechen-
+           normalen (rotiertes (0,0,-1)) versetzt, damit Kanten
+           und Seitenflaechen kohärent mitdrehen */
+        x+=-sinY*back;
+        y+=cosY*sinP*back;
+        z+=-cosY*cosP*back;
       }
       return[x,y+boardFloatY,z];
     }
@@ -752,37 +820,23 @@
 
     /* Tafel: ein einziges deckendes Rechteck mit Karo-Kreuzen und
        duennem, metallischem Rahmen. Keine Kreideablage, keine
-       Scharniere, keine Fluegel. */
+       Scharniere, keine Fluegel.
+       KOHÄRENZ: Alle Maler der Tafel (Schatten, Reflexion,
+       Rueckseite, Seitenkanten/Dicke, Flaeche mit Karo und
+       Gleichung, Rahmen inkl. Innenlinie und Glanzkanten,
+       Kreidestaub) leiten ihre Geometrie aus denselben vier
+       projizierten Ecken bzw. derselben Projektion morphCorner
+       ab. Dreht oder schwebt die Tafel, dreht alles als ein
+       starrer Koerper mit, keine Ebene bleibt zurueck. */
+    var boardBottomY=null;
     if(bf>0.01){
-      /* Weicher Schatten unter der schwebenden Tafel */
-      /* Schattenpunkt morpht mit qBoard von der Silhouette zur
-         fertigen Tafel, statt waehrend des Sammelns schon an
-         der Endposition zu haengen. */
-      var shC=projectBoard([0,
-        (boardHalfH*0.675+40)+((boardHalfH+86)-(boardHalfH*0.675+40))*qBoard,
-        -1831+(BOARD_Z+1831)*qBoard]);
-      var shW=boardHalfW*shC[2]*0.99,shH=Math.max(14,boardHalfH*shC[2]*0.20);
-      /* Gruenliche Reflexion unter der schwebenden Tafel */
-      var glGrad=ctx.createRadialGradient(shC[0],shC[1],0,shC[0],shC[1],shW*1.15);
-      glGrad.addColorStop(0,"rgba(52,140,96,"+(0.27*surface)+")");
-      glGrad.addColorStop(1,"rgba(52,140,96,0)");
-      ctx.save();ctx.translate(shC[0],shC[1]);ctx.scale(1,(shH*1.7)/(shW*1.15));
-      ctx.translate(-shC[0],-shC[1]);ctx.fillStyle=glGrad;
-      ctx.beginPath();ctx.arc(shC[0],shC[1],shW*1.15,0,Math.PI*2);ctx.fill();
-      ctx.restore();
-      var shGrad=ctx.createRadialGradient(shC[0],shC[1],0,shC[0],shC[1],shW);
-      shGrad.addColorStop(0,"rgba(0,0,0,"+(0.80*surface)+")");
-      shGrad.addColorStop(1,"rgba(0,0,0,0)");
-      ctx.save();ctx.translate(shC[0],shC[1]);ctx.scale(1,shH/shW);
-      ctx.translate(-shC[0],-shC[1]);ctx.fillStyle=shGrad;
-      ctx.beginPath();ctx.arc(shC[0],shC[1],shW,0,Math.PI*2);ctx.fill();
-      ctx.restore();
       /* Ecken morphen mit qBoard von der exakten Partikel-
          Silhouette (0,675 * Halbmass bei z=-1831, deckungs-
          gleich mit den ankommenden gruenen Partikeln) zur
          schraegen Tafel. Die Flaeche waechst so aus dem
          Rechteck heraus, statt als groessere Ebene dahinter
-         einzublenden. */
+         einzublenden. morphCorner ist die EINZIGE Projektion
+         fuer alle Tafel-Maler. */
       function morphCorner(u,v,back){
         var tgt=boardPoint(u,v,back);
         return projectBoard([
@@ -792,13 +846,41 @@
       }
       var corners=[morphCorner(-1,-1),morphCorner(1,-1),
                    morphCorner(1,1),morphCorner(-1,1)];
+      var THICK=34;
+      var backCorners=[morphCorner(-1,-1,THICK),morphCorner(1,-1,THICK),
+                       morphCorner(1,1,THICK),morphCorner(-1,1,THICK)];
+      boardBottomY=Math.max(corners[2][1],corners[3][1],
+                            backCorners[2][1],backCorners[3][1]);
+      /* Schatten und Reflexion aus der echten Unterkante der
+         Tafel abgeleitet (Mitte, Winkel, Laenge), statt achsen-
+         parallel an einem eigenen Punkt zu haengen: Dreht sich
+         die Tafel seitlich, drehen Schatten/Reflexion mit. */
+      var botDx=corners[2][0]-corners[3][0],botDy=corners[2][1]-corners[3][1];
+      var botLen=Math.sqrt(botDx*botDx+botDy*botDy)||1;
+      var botAng=Math.atan2(botDy,botDx);
+      var scaleAvg=(corners[0][2]+corners[1][2]+corners[2][2]+corners[3][2])/4;
+      var perpX=-botDy/botLen,perpY=botDx/botLen;
+      if(perpY<0){perpX=-perpX;perpY=-perpY;}
+      var shOff=86*scaleAvg;
+      var shCx=(corners[2][0]+corners[3][0])/2+perpX*shOff;
+      var shCy=(corners[2][1]+corners[3][1])/2+perpY*shOff;
+      var shW=botLen/2*0.99,shH=Math.max(14,boardHalfH*scaleAvg*0.20);
+      function groundGlow(rad,height,style0){
+        ctx.save();ctx.translate(shCx,shCy);ctx.rotate(botAng);
+        ctx.scale(1,height/rad);
+        var g=ctx.createRadialGradient(0,0,0,0,0,rad);
+        g.addColorStop(0,style0);g.addColorStop(1,"rgba(0,0,0,0)");
+        ctx.fillStyle=g;
+        ctx.beginPath();ctx.arc(0,0,rad,0,Math.PI*2);ctx.fill();
+        ctx.restore();
+      }
+      /* Gruenliche Reflexion, dann weicher Schatten */
+      groundGlow(shW*1.15,shH*1.7,"rgba(52,140,96,"+(0.27*surface)+")");
+      groundGlow(shW,shH,"rgba(0,0,0,"+(0.80*surface)+")");
       /* Tafeldicke: Seitenflaechen der Extrusion mit eigener
          Schattierung (eine Lichtquelle oben links), Rueckseite
          dunkel. Erst dadurch liest sich die Tafel als Koerper
          im Raum statt als flaches Rechteck. */
-      var THICK=34;
-      var backCorners=[morphCorner(-1,-1,THICK),morphCorner(1,-1,THICK),
-                       morphCorner(1,1,THICK),morphCorner(-1,1,THICK)];
       fillQuad(backCorners,"#10181a",surface);
       fillQuad([corners[0],corners[1],backCorners[1],backCorners[0]],
         "#495359",surface);            /* Oberkante, Licht */
@@ -808,21 +890,21 @@
         "#2b3337",surface);            /* rechte Kante, abgewandt */
       fillQuad([corners[2],corners[3],backCorners[3],backCorners[2]],
         "#1c2225",surface);            /* Unterkante, dunkelste */
-      drawBoardPanel(corners,surface);
+      drawBoardPanel(corners,morphCorner,surface);
       if(frameIn>0){
-        /* Duenner dunkler Metallrahmen: Frueher stapelten sich
-           mehrere helle Metall-Striche (bis #a7b1b6, fw ca. 6px)
-           zu einem dicken weissen Rahmen. Jetzt nur eine dunkle
-           Aussenkante, eine schmale gebuerstete Linie und eine
-           feine innere Schattenlinie, Breite gedeckelt. */
-        var fw=clamp(corners[0][2]*3.4,1.8,3.4);
+        /* Duenner dunkler Metallrahmen auf denselben Ecken:
+           Aussenkante, schmale gebuerstete Linie, feine innere
+           Schattenlinie. Die Innenlinie wird in Tafel-UV
+           eingerueckt und projiziert, statt bildschirmseitig
+           zur Mitte gezogen zu werden, damit sie bei Drehung
+           parallel zum Rahmen bleibt. */
+        var fw=clamp(scaleAvg*3.4,1.8,3.4);
         strokeQuad(corners,fw+1,"#20272b",frameIn);
         strokeQuad(corners,fw*0.55,"#3d474d",frameIn);
-        var ccx=(corners[0][0]+corners[2][0])/2,ccy=(corners[0][1]+corners[2][1])/2;
-        var inset=corners.map(function(c){
-          var dx=ccx-c[0],dy=ccy-c[1],dl=Math.sqrt(dx*dx+dy*dy)||1;
-          return[c[0]+dx/dl*fw*0.9,c[1]+dy/dl*fw*0.9];
-        });
+        var duI=fw*0.9/Math.max(1,boardHalfW*scaleAvg);
+        var dvI=fw*0.9/Math.max(1,boardHalfH*scaleAvg);
+        var inset=[morphCorner(-1+duI,-1+dvI),morphCorner(1-duI,-1+dvI),
+                   morphCorner(1-duI,1-dvI),morphCorner(-1+duI,1-dvI)];
         strokeQuad(inset,0.8,"rgba(8,20,15,0.5)",frameIn*0.85);
         strokeLine(corners[0],corners[1],1,
           "rgba(220,232,238,0.14)",frameIn);
@@ -838,20 +920,20 @@
       }
       /* Kein Lichtkegel, kein additiver Schimmer ("lighter" ist
          komplett raus): nur feiner Kreidestaub vor der Tafel in
-         normaler Komposition. */
-      var bcx=(corners[0][0]+corners[2][0])/2,bcy=(corners[0][1]+corners[2][1])/2;
-      var glowR=Math.max(60,(corners[1][0]-corners[0][0])*0.62);
+         normaler Komposition, Positionen in Tafel-UV durch
+         dieselbe Projektion, dreht also mit der Tafel mit. */
       ctx.globalCompositeOperation="source-over";
       for(var dui=0;dui<dust.length;dui++){
         var du=dust[dui];
         var driftX=reduced?0:Math.sin(tSec*0.14*du.speed+du.phase)*9;
         var driftY=reduced?0:Math.cos(tSec*0.11*du.speed+du.phase*1.4)*7;
-        var dpx=bcx+(du.off*1.6)*glowR*0.62+driftX;
-        var dpy=bcy+(du.t-0.5)*glowR*0.72+driftY;
+        var dpt=morphCorner(du.off*1.3,(du.t-0.5)*2.4);
         var tw=reduced?0.75:0.55+0.45*Math.sin(tSec*0.6*du.speed+du.phase*3);
         ctx.fillStyle="rgba(255,246,224,"
           +(surface*0.10*tw).toFixed(3)+")";
-        ctx.beginPath();ctx.arc(dpx,dpy,du.size,0,Math.PI*2);ctx.fill();
+        ctx.beginPath();
+        ctx.arc(dpt[0]+driftX,dpt[1]+driftY,du.size,0,Math.PI*2);
+        ctx.fill();
       }
       ctx.globalAlpha=1;
     }
@@ -1015,7 +1097,8 @@
                  +smooth(0.72,0.84,ct);
     chalkSentenceEl.style.opacity=clamp(sentAlpha,0,1).toFixed(3);
     chalkSentenceEl.style.visibility=sentAlpha>0.01?"visible":"hidden";
-    var boardBottom=H*0.47+viewShiftY+boardHalfH*(focal/boardDist)+34;
+    var boardBottom=(boardBottomY!==null?boardBottomY
+      :H*0.47+viewShiftY+boardHalfH*(focal/boardDist))+34;
     chalkSentenceEl.style.top=Math.min(H-92,boardBottom)+"px";
     chalkSentenceEl.style.transform="translate(-50%,"+((1-clamp(sentAlpha,0,1))*10)+"px)";
 
