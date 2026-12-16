@@ -200,8 +200,17 @@
        Handy. Jedes Partikel bekommt einen festen Platz auf der
        Tafelflaeche, damit die Datenzeilen sich zur Flaeche
        verdichten koennen. */
-    var openW=Math.min(W*(W<600?0.94:0.88),1180);
-    var openH=Math.min(openW*(W<600?0.60:0.48),H*0.62);
+    /* Echtes Tafelverhaeltnis immer erhalten (Hoehenbegrenzung darf
+       die Tafel nie langziehen): Desktop/Querformat ca. 2,1:1, max.
+       75% Breite / 60% Hoehe mit viel Schwarz drumherum; Handy
+       Hochformat ca. 1,7:1 bei 88% Breite. */
+    var portrait=H>W;
+    var ratio=portrait?1.7:2.1;
+    var openW=portrait?W*0.88:Math.min(W*0.75,1250);
+    var openH=openW/ratio;
+    var maxH=H*(portrait?0.55:0.60);
+    if(openH>maxH){openH=maxH;openW=openH*ratio;}
+    boardTexture=null;
     var endScale=700/800;
     boardHalfW=(openW/2)/endScale;
     boardHalfH=(openH/2)/endScale;
@@ -247,15 +256,16 @@
      wie transparente Partikel-Kaestchen. */
   var boardTexture=null;
   function makeBoardTexture(){
-    var c=document.createElement("canvas");c.width=1024;c.height=640;
+    var TW=1280,TH=Math.round(TW/Math.max(1.2,(boardHalfW*2)/(boardHalfH*2)));
+    var c=document.createElement("canvas");c.width=TW;c.height=TH;
     var g=c.getContext("2d");
     /* Sattes, mattes Tafelgruen mit ruhigem Lichtverlauf von
        oben links (Lichtquelle) nach unten rechts. Keine
        Wischwolken, keine Schwammspuren. */
-    var grad=g.createLinearGradient(0,0,1024,640);
+    var grad=g.createLinearGradient(0,0,TW,TH);
     grad.addColorStop(0,"#27573f");grad.addColorStop(0.45,"#1e4a35");
     grad.addColorStop(1,"#153a2a");
-    g.fillStyle=grad;g.fillRect(0,0,1024,640);
+    g.fillStyle=grad;g.fillRect(0,0,TW,TH);
     var rnd=12345;
     function next(){rnd=(rnd*16807)%2147483647;return rnd/2147483647;}
     /* Karo-Kreuze wie auf einer Mathe-Tafel: feine Kreidekreuze an
@@ -263,17 +273,17 @@
        dezent in die Flaeche eingearbeitet. */
     var step=64;
     g.lineWidth=1;
-    for(var gx=step;gx<1024;gx+=step){
+    for(var gx=step;gx<TW;gx+=step){
       g.strokeStyle="rgba(235,246,238,0.045)";
-      g.beginPath();g.moveTo(gx,0);g.lineTo(gx,640);g.stroke();
+      g.beginPath();g.moveTo(gx,0);g.lineTo(gx,TH);g.stroke();
     }
-    for(var gy=step;gy<640;gy+=step){
+    for(var gy=step;gy<TH;gy+=step){
       g.strokeStyle="rgba(235,246,238,0.045)";
-      g.beginPath();g.moveTo(0,gy);g.lineTo(1024,gy);g.stroke();
+      g.beginPath();g.moveTo(0,gy);g.lineTo(TW,gy);g.stroke();
     }
     g.lineCap="round";
-    for(var cy=step;cy<640;cy+=step){
-      for(var cx2=step;cx2<1024;cx2+=step){
+    for(var cy=step;cy<TH;cy+=step){
+      for(var cx2=step;cx2<TW;cx2+=step){
         var jx=(next()-0.5)*2.4,jy=(next()-0.5)*2.4;
         var arm=7+next()*2.5;
         g.strokeStyle="rgba(238,248,240,"+(0.10+next()*0.07)+")";
@@ -289,12 +299,22 @@
       var light=next()>0.5;
       g.fillStyle=light?"rgba(235,248,240,"+(next()*0.055)+")"
                        :"rgba(4,18,12,"+(next()*0.09)+")";
-      g.fillRect(next()*1024,next()*640,1.3,1.3);
+      g.fillRect(next()*TW,next()*TH,1.3,1.3);
+    }
+    /* Minimale Kreide-Unruhe: fast unsichtbare, weiche Helligkeits-
+       schwankungen (keine Wischwolken), damit das Gruen lebt. */
+    for(var u=0;u<26;u++){
+      var ux=next()*TW,uy=next()*TH,ur=90+next()*260;
+      var ug=g.createRadialGradient(ux,uy,0,ux,uy,ur);
+      var lite=next()>0.45;
+      ug.addColorStop(0,lite?"rgba(225,242,230,0.028)":"rgba(3,16,10,0.035)");
+      ug.addColorStop(1,"rgba(0,0,0,0)");
+      g.fillStyle=ug;g.beginPath();g.arc(ux,uy,ur,0,Math.PI*2);g.fill();
     }
     /* Sanfte Vignette zu den Kanten */
-    var vg=g.createRadialGradient(512,300,300,512,320,760);
+    var vg=g.createRadialGradient(TW/2,TH*0.47,TH*0.45,TW/2,TH/2,TW*0.72);
     vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,0.22)");
-    g.fillStyle=vg;g.fillRect(0,0,1024,640);
+    g.fillStyle=vg;g.fillRect(0,0,TW,TH);
     return c;
   }
   function ensureBoardTexture(){
@@ -487,17 +507,17 @@
       ensureBoardTexture();
       /* Weicher Schatten unter der schwebenden Tafel */
       var shC=projectBoard([0,boardHalfH+86,BOARD_Z]);
-      var shW=boardHalfW*shC[2]*1.08,shH=Math.max(12,boardHalfH*shC[2]*0.14);
+      var shW=boardHalfW*shC[2]*1.14,shH=Math.max(14,boardHalfH*shC[2]*0.20);
       /* Gruenliche Reflexion unter der schwebenden Tafel */
       var glGrad=ctx.createRadialGradient(shC[0],shC[1],0,shC[0],shC[1],shW*1.15);
-      glGrad.addColorStop(0,"rgba(52,140,96,"+(0.20*surface)+")");
+      glGrad.addColorStop(0,"rgba(52,140,96,"+(0.27*surface)+")");
       glGrad.addColorStop(1,"rgba(52,140,96,0)");
       ctx.save();ctx.translate(shC[0],shC[1]);ctx.scale(1,(shH*1.7)/(shW*1.15));
       ctx.translate(-shC[0],-shC[1]);ctx.fillStyle=glGrad;
       ctx.beginPath();ctx.arc(shC[0],shC[1],shW*1.15,0,Math.PI*2);ctx.fill();
       ctx.restore();
       var shGrad=ctx.createRadialGradient(shC[0],shC[1],0,shC[0],shC[1],shW);
-      shGrad.addColorStop(0,"rgba(0,0,0,"+(0.62*surface)+")");
+      shGrad.addColorStop(0,"rgba(0,0,0,"+(0.80*surface)+")");
       shGrad.addColorStop(1,"rgba(0,0,0,0)");
       ctx.save();ctx.translate(shC[0],shC[1]);ctx.scale(1,shH/shW);
       ctx.translate(-shC[0],-shC[1]);ctx.fillStyle=shGrad;
@@ -515,9 +535,9 @@
         .map(projectBoard);
       fillQuad(backCorners,"#10181a",surface);
       fillQuad([corners[0],corners[1],backCorners[1],backCorners[0]],
-        "#5d686e",surface);            /* Oberkante, Licht */
+        "#495359",surface);            /* Oberkante, Licht */
       fillQuad([corners[3],corners[0],backCorners[0],backCorners[3]],
-        "#454f54",surface);            /* linke Kante */
+        "#394247",surface);            /* linke Kante */
       fillQuad([corners[1],corners[2],backCorners[2],backCorners[1]],
         "#2b3337",surface);            /* rechte Kante, abgewandt */
       fillQuad([corners[2],corners[3],backCorners[3],backCorners[2]],
@@ -531,9 +551,9 @@
         var minFx=Math.min(corners[0][0],corners[3][0]);
         var maxFx=Math.max(corners[1][0],corners[2][0]);
         var metal=ctx.createLinearGradient(minFx,corners[0][1],maxFx,corners[2][1]);
-        metal.addColorStop(0,"#7d878d");metal.addColorStop(0.28,"#d9e1e4");
-        metal.addColorStop(0.52,"#98a3a8");metal.addColorStop(0.76,"#e9eff1");
-        metal.addColorStop(1,"#6d777d");
+        metal.addColorStop(0,"#525b60");metal.addColorStop(0.28,"#939ea4");
+        metal.addColorStop(0.52,"#687278");metal.addColorStop(0.76,"#a7b1b6");
+        metal.addColorStop(1,"#474f54");
         strokeQuad(corners,fw+1.6,"#2e3438",frameIn);
         strokeQuad(corners,fw,metal,frameIn);
         /* Innere Schattenlinie, leicht zur Flaeche versetzt */
@@ -547,9 +567,9 @@
            unten/rechts dunkler; Verbindungslinien zur Rueckseite
            zeigen die Dicke des Rahmens. */
         strokeLine(corners[0],corners[1],Math.max(1,fw*0.34),
-          "rgba(240,248,250,0.85)",frameIn);
+          "rgba(235,244,247,0.38)",frameIn);
         strokeLine(corners[3],corners[0],Math.max(1,fw*0.3),
-          "rgba(205,220,226,0.6)",frameIn);
+          "rgba(200,214,220,0.26)",frameIn);
         strokeLine(corners[1],corners[2],Math.max(1,fw*0.3),
           "rgba(30,38,42,0.75)",frameIn);
         strokeLine(corners[2],corners[3],Math.max(1,fw*0.34),
@@ -663,8 +683,9 @@
     sentenceEl.style.opacity=(sentIn*(1-clamp(sp/0.05,0,1))).toFixed(3);
     sentenceEl.style.transform="translateY("+((1-sentIn)*14-sp*28)+"px)";
     hintEl.style.opacity=(smooth(0.94,1,intro)*(1-clamp(sp/0.035,0,1))).toFixed(3);
-    var chapterIn=smooth(0.88,0.99,sp)*(1-smooth(0.08,0.28,bt));
+    var chapterIn=smooth(0.90,0.98,sp)*(1-smooth(0.02,0.16,bt));
     chapterEl.style.opacity=chapterIn.toFixed(3);
+    chapterEl.style.visibility=chapterIn>0.01?"visible":"hidden";
     chapterEl.style.transform="translate(-50%,"+((1-chapterIn)*10)+"px)";
     requestAnimationFrame(frame);
   }
