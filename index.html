@@ -550,6 +550,18 @@
        wachsen proportional), nur der Tilt morpht sie zur
        schraegen Tafel. */
     var qBoard=smooth(0,0.5,bt);
+    /* EIN durchgehender Formungsprozess ohne Haltezustand:
+       bf beginnt schon, waehrend die Partikel sich sammeln und
+       gruen werden (sp 0,82, noch vor dem fertigen Rechteck),
+       und laeuft nahtlos in den Tafel-Abschnitt weiter
+       (fertig bei bt ca. 0,42). Flaeche, Rahmen, Schatten und
+       Lichtschimmer haengen an bf, erscheinen also als Teil
+       derselben Verwandlung unter den ankommenden Partikeln,
+       statt erst nach einer Pause als spaetere Ebene. Frueher
+       startete die Flaeche erst bei bt 0,30: Das gruene
+       Rechteck stand 54vh Scrollweg still, dann verstreuten
+       sich die blauen Uebrig-Fragmente, erst dann kam die Tafel. */
+    var bf=clamp(((sp-0.82)*350+bt*180)/138.6,0,1);
     var boardDist=609+(800-609)*qBoard-approach*290;
     /* Mittelpunkt wandert mit derselben Kurve von der Strom-
        Mitte (0,46H, Anschluss an sp) zur Tafel-Mitte (0,47H),
@@ -558,9 +570,14 @@
     var boardScaleNow=700/boardDist;
     var viewShiftX=-approach*Math.max(0,0.68*boardHalfW*boardScaleNow-W*0.14);
     var viewShiftY=-approach*H*0.03;
-    var boardCamZ=BOARD_Z+boardDist;
-    var surface=smooth(0.30,0.58,bt);
-    var frameIn=smooth(0.20,0.46,bt);
+    /* Waehrend sp ist die Kamera noch im Anflug: boardCamZ folgt
+       ihr exakt, damit die entstehende Flaeche deckungsgleich
+       unter der Partikel-Silhouette liegt. Ab bt uebernimmt der
+       synchronisierte Rueckzug (qBoard). Am Uebergang sp=1/bt=0
+       sind beide identisch (-1291), kein Sprung. */
+    var boardCamZ=bt>0?BOARD_Z+boardDist:camZpos;
+    var surface=smooth(0.08,0.75,bf);
+    var frameIn=smooth(0.10,0.70,bf);
     var tiltIn=smooth(0,0.45,bt);
     var floatAmp=reduced?0:surface;
     var boardYaw=(-0.215+Math.sin(now*0.00032)*0.014*floatAmp)*tiltIn;
@@ -638,19 +655,26 @@
         wz+=(-1831-wz)*of;
         p._formed=p.leftover?0:of;
       }else p._formed=0;
-      if(bt>0 && p.leftover){
+      if((bt>0||sp>0.70) && p.leftover){
         /* Abloesen: Start ist die exakte Strom-Position am Ende des
            Kamera-Uebergangs, Ziel der Schwebeplatz um die Tafel.
            So kommen sie mit dem Strom an und bleiben uebrig, statt
            als separate Ebene schon vorher da zu sein. */
         var L=p.leftover;
-        var peel=easeInOut(clamp((bt-L.delay)/0.58,0,1));
+        /* Abloesen waehrend des Sammelns (Scrollposition 245vh
+           = sp 0,70, Dauer 85vh): Die Uebrig-Fragmente trennen
+           sich, waehrend der Rest sich sammelt und gruen wird,
+           und sitzen vor dem fertigen Rechteck (350vh) schon
+           auf ihren Schwebeplaetzen. Kein erneutes Verstreuen
+           blauer Partikel nach dem gruenen Rechteck. */
+        var scrollVh=sp*350+bt*180;
+        var peel=easeInOut(clamp((scrollVh-245-L.delay*40)/85,0,1));
         /* Start = exakte Bildschirmposition am Ende des Kameraflugs
            (sp=1, Kamera hinter dem Strom), nahtloser Anschluss */
         var sdx=wx-camXpos,sdz=wz-camZpos;
         var sCamX=sdx*rightX+sdz*rightZ;
         var sDepth=sdx*fwdX+sdz*fwdZ;
-        if(sDepth<46)continue;
+        if(sDepth<16)continue;
         var sScale=focal/sDepth;
         var startX=cx+sCamX*sScale, startY=cy+wy*sScale;
         var wanderX=reduced?0:Math.sin(tSec*0.22*L.speed+L.phase)*(14+24*L.depth)
@@ -661,10 +685,18 @@
         var lx2=startX+(targetX-startX)*peel;
         var ly2=startY+(targetY-startY)*peel-Math.sin(peel*Math.PI)*(L.front?18:-10);
         if(lx2<-80||lx2>W+80||ly2<-80||ly2>H+80)continue;
-        var streamAlpha=(0.25+0.75*p.depth)*smooth(46,240,sDepth);
+        /* Startgroesse/-Alpha exakt wie im Strom gezeichnet,
+           damit das Abloesen ohne Sprung an der sichtbaren
+           Position beginnt (Identitaetskontinuitaet). */
+        var sNear=clamp((340-sDepth)/340,0,1);
+        var startSize=Math.min(p.size*0.72*sScale,44+sNear*116);
+        var streamAlpha=(0.25+0.75*p.depth)*clamp(local*2.2,0,1)
+          *Math.max(particleFade,scrollParticleIn)
+          *smooth(16,115,sDepth)
+          *(1-smooth(2400,3400,sDepth)*0.75)*(1-sNear*0.22);
         var gate=L.front?0.78+0.22*Math.sin(tSec*0.35*L.speed+L.phase):1;
-        states.push({ch:p.ch,tone:peel>0.5?L.tone:0,x:lx2,y:ly2,
-          size:Math.min(44,p.size*sScale)+(L.size-Math.min(44,p.size*sScale))*peel,
+        states.push({ch:p.ch,tone:peel>0.35?L.tone:0,x:lx2,y:ly2,
+          size:startSize+(L.size-startSize)*peel,
           alpha:streamAlpha+(L.alpha*gate-streamAlpha)*peel,
           leftover:true,front:L.front,idx:j,chalkSrc:p.chalkSrc});
         continue;
@@ -699,8 +731,8 @@
         var bTone=lf<0.78?3:4;
         /* Kein Crossfade: Partikel bleiben sichtbar, bis die Flaeche
            darunter deckend steht, und schrumpfen dann in sie hinein */
-        var gAlpha=bAlpha*(1-smooth(0.52,0.78,bt));
-        var bSize=p.size*(0.72+lf*0.03)*bScale*(1-smooth(0.45,0.75,bt)*0.55);
+        var gAlpha=bAlpha*(1-smooth(0.72,0.97,bf));
+        var bSize=p.size*(0.72+lf*0.03)*bScale*(1-smooth(0.55,0.90,bf)*0.55);
         if(bSize>44)bSize=44;
         states.push({ch:p.ch,tone:bTone,x:bx2,y:by2,size:bSize,alpha:gAlpha,leftover:false,front:false});
         continue;
@@ -768,7 +800,7 @@
       }
       drawChar(st.ch,st.tone,st.x,st.y,st.size,st.alpha);
     }
-    if(bt>0.02){
+    if(bf>0.01){
       for(var si2=0;si2<states.length;si2++)
         if(states[si2].leftover&&!states[si2].front
            &&!(ct>0.08&&states[si2].chalkSrc!==undefined&&states[si2].chalkSrc!==null))
@@ -778,11 +810,16 @@
     /* Tafel: ein einziges deckendes Rechteck mit Karo-Kreuzen und
        duennem, metallischem Rahmen. Keine Kreideablage, keine
        Scharniere, keine Fluegel. */
-    if(bt>0.02){
+    if(bf>0.01){
       ensureBoardTexture();
       /* Weicher Schatten unter der schwebenden Tafel */
-      var shC=projectBoard([0,boardHalfH+86,BOARD_Z]);
-      var shW=boardHalfW*shC[2]*1.14,shH=Math.max(14,boardHalfH*shC[2]*0.20);
+      /* Schattenpunkt morpht mit qBoard von der Silhouette zur
+         fertigen Tafel, statt waehrend des Sammelns schon an
+         der Endposition zu haengen. */
+      var shC=projectBoard([0,
+        (boardHalfH*0.675+40)+((boardHalfH+86)-(boardHalfH*0.675+40))*qBoard,
+        -1831+(BOARD_Z+1831)*qBoard]);
+      var shW=boardHalfW*shC[2]*0.99,shH=Math.max(14,boardHalfH*shC[2]*0.20);
       /* Gruenliche Reflexion unter der schwebenden Tafel */
       var glGrad=ctx.createRadialGradient(shC[0],shC[1],0,shC[0],shC[1],shW*1.15);
       glGrad.addColorStop(0,"rgba(52,140,96,"+(0.27*surface)+")");
@@ -798,16 +835,28 @@
       ctx.translate(-shC[0],-shC[1]);ctx.fillStyle=shGrad;
       ctx.beginPath();ctx.arc(shC[0],shC[1],shW,0,Math.PI*2);ctx.fill();
       ctx.restore();
-      var corners=[boardPoint(-1,-1),boardPoint(1,-1),boardPoint(1,1),boardPoint(-1,1)]
-        .map(projectBoard);
+      /* Ecken morphen mit qBoard von der exakten Partikel-
+         Silhouette (0,675 * Halbmass bei z=-1831, deckungs-
+         gleich mit den ankommenden gruenen Partikeln) zur
+         schraegen Tafel. Die Flaeche waechst so aus dem
+         Rechteck heraus, statt als groessere Ebene dahinter
+         einzublenden. */
+      function morphCorner(u,v,back){
+        var tgt=boardPoint(u,v,back);
+        return projectBoard([
+          u*boardHalfW*0.675+(tgt[0]-u*boardHalfW*0.675)*qBoard,
+          v*boardHalfH*0.675+(tgt[1]-v*boardHalfH*0.675)*qBoard,
+          -1831+(tgt[2]+1831)*qBoard]);
+      }
+      var corners=[morphCorner(-1,-1),morphCorner(1,-1),
+                   morphCorner(1,1),morphCorner(-1,1)];
       /* Tafeldicke: Seitenflaechen der Extrusion mit eigener
          Schattierung (eine Lichtquelle oben links), Rueckseite
          dunkel. Erst dadurch liest sich die Tafel als Koerper
          im Raum statt als flaches Rechteck. */
       var THICK=34;
-      var backCorners=[boardPoint(-1,-1,THICK),boardPoint(1,-1,THICK),
-                       boardPoint(1,1,THICK),boardPoint(-1,1,THICK)]
-        .map(projectBoard);
+      var backCorners=[morphCorner(-1,-1,THICK),morphCorner(1,-1,THICK),
+                       morphCorner(1,1,THICK),morphCorner(-1,1,THICK)];
       fillQuad(backCorners,"#10181a",surface);
       fillQuad([corners[0],corners[1],backCorners[1],backCorners[0]],
         "#495359",surface);            /* Oberkante, Licht */
@@ -857,7 +906,7 @@
          nur ein sehr weicher, radialer Lichtschimmer auf der Tafel
          selbst plus feiner Kreidestaub davor. */
       var bcx=(corners[0][0]+corners[2][0])/2,bcy=(corners[0][1]+corners[2][1])/2;
-      var glowR=boardHalfW*corners[0][2]*1.25;
+      var glowR=Math.max(60,(corners[1][0]-corners[0][0])*0.62);
       var boardGlow=ctx.createRadialGradient(
         bcx-glowR*0.35,bcy-glowR*0.30,0,bcx,bcy,glowR);
       boardGlow.addColorStop(0,"rgba(255,244,214,"+(0.10*surface)+")");
@@ -885,7 +934,7 @@
 
     for(var sj2=0;sj2<states.length;sj2++){
       var st2=states[sj2];
-      if(bt>0.02&&st2.leftover&&!st2.front)continue;
+      if(bf>0.01&&st2.leftover&&!st2.front)continue;
       if(ct>0.08&&st2.chalkSrc!==undefined&&st2.chalkSrc!==null)continue;
       drawState(st2);
     }
