@@ -825,7 +825,7 @@
            gedaempft, im Pool fangen sie das warme Licht. */
         var lu=(st.x-cx-viewShiftX)/(boardHalfW*boardScaleNow);
         var lv=(st.y-centerY-viewShiftY)/(boardHalfH*boardScaleNow);
-        a*=1-surface*(1-(0.38+0.62*clamp(lampI(lu,lv),0,1)));
+        a*=1-surface*(1-(0.28+0.72*clamp(lampI(lu,lv),0,1)));
       }
       if(st.trail>0.03){
         drawChar(st.ch,st.tone,
@@ -893,8 +893,8 @@
       var shCx=(corners[2][0]+corners[3][0])/2+perpX*shOff;
       var shCy=(corners[2][1]+corners[3][1])/2+perpY*shOff;
       var shW=botLen/2*0.99,shH=Math.max(14,boardHalfH*scaleAvg*0.20);
-      function groundGlow(rad,height,style0){
-        ctx.save();ctx.translate(shCx,shCy);ctx.rotate(botAng);
+      function groundGlow(rad,height,style0,offX,offY){
+        ctx.save();ctx.translate(shCx+(offX||0),shCy+(offY||0));ctx.rotate(botAng);
         ctx.scale(1,height/rad);
         var g=ctx.createRadialGradient(0,0,0,0,0,rad);
         g.addColorStop(0,style0);g.addColorStop(1,"rgba(0,0,0,0)");
@@ -921,28 +921,30 @@
       ctx.save();ctx.translate(poolC[0],poolC[1]);ctx.rotate(poolAng);
       ctx.scale(1,poolScaleY);
       var halo=ctx.createRadialGradient(0,0,0,0,0,poolHx*2.1);
-      halo.addColorStop(0,"rgba(255,205,145,"+(0.055*surface)+")");
+      halo.addColorStop(0,"rgba(255,205,145,"+(0.042*surface)+")");
       halo.addColorStop(0.55,"rgba(255,205,145,"+(0.02*surface)+")");
       halo.addColorStop(1,"rgba(255,205,145,0)");
       ctx.fillStyle=halo;
       ctx.beginPath();ctx.arc(0,0,poolHx*2.1,0,Math.PI*2);ctx.fill();
       ctx.restore();
       /* Warme Reflexion des beleuchteten Gruens, dann Schatten */
-      groundGlow(shW*1.15,shH*1.7,"rgba(104,148,102,"+(0.20*surface)+")");
-      groundGlow(shW,shH,"rgba(0,0,0,"+(0.80*surface)+")");
+      /* Reflexion schwach direkt unter der Tafel, Schatten von
+         der Lampe (oben links) weg nach unten rechts geworfen */
+      groundGlow(shW*1.08,shH*1.5,"rgba(96,138,96,"+(0.11*surface)+")",0,-shOff*0.25);
+      groundGlow(shW,shH,"rgba(0,0,0,"+(0.84*surface)+")",34*scaleAvg,10*scaleAvg);
       /* Tafeldicke: Seitenflaechen der Extrusion mit eigener
          Schattierung (eine Lichtquelle oben links), Rueckseite
          dunkel. Erst dadurch liest sich die Tafel als Koerper
          im Raum statt als flaches Rechteck. */
       fillQuad(backCorners,"#0d1214",surface);
       fillQuad([corners[0],corners[1],backCorners[1],backCorners[0]],
-        "#5c5c50",surface);            /* Oberkante, Lampenlicht */
+        "#49463a",surface);            /* Oberkante, warmes Lampenlicht */
       fillQuad([corners[3],corners[0],backCorners[0],backCorners[3]],
-        "#454a44",surface);            /* linke Kante, Lichtseite */
+        "#343a35",surface);            /* linke Kante, Lichtseite */
       fillQuad([corners[1],corners[2],backCorners[2],backCorners[1]],
-        "#242a2c",surface);            /* rechte Kante, abgewandt */
+        "#1c2124",surface);            /* rechte Kante, abgewandt */
       fillQuad([corners[2],corners[3],backCorners[3],backCorners[2]],
-        "#161b1d",surface);            /* Unterkante, dunkelste */
+        "#101517",surface);            /* Unterkante, dunkelste */
       drawBoardPanel(corners,morphCorner,surface);
       if(frameIn>0){
         /* Duenner dunkler Metallrahmen auf denselben Ecken:
@@ -988,14 +990,20 @@
       var poolR=poolHx*1.25*1.3;
       var darkG=ctx.createRadialGradient(0,0,0,0,0,poolR);
       darkG.addColorStop(0,"rgba(3,10,7,0)");
-      darkG.addColorStop(0.19,"rgba(3,10,7,"+(0.03*surface)+")");
-      darkG.addColorStop(0.35,"rgba(3,10,7,"+(0.20*surface)+")");
-      darkG.addColorStop(0.50,"rgba(3,10,7,"+(0.38*surface)+")");
-      darkG.addColorStop(0.65,"rgba(3,10,7,"+(0.52*surface)+")");
-      darkG.addColorStop(0.81,"rgba(3,10,7,"+(0.61*surface)+")");
-      darkG.addColorStop(1,"rgba(3,10,7,"+(0.66*surface)+")");
+      darkG.addColorStop(0.19,"rgba(3,10,7,"+(0.04*surface)+")");
+      darkG.addColorStop(0.35,"rgba(3,10,7,"+(0.26*surface)+")");
+      darkG.addColorStop(0.50,"rgba(3,10,7,"+(0.46*surface)+")");
+      darkG.addColorStop(0.65,"rgba(3,10,7,"+(0.60*surface)+")");
+      darkG.addColorStop(0.81,"rgba(3,10,7,"+(0.68*surface)+")");
+      darkG.addColorStop(1,"rgba(3,10,7,"+(0.74*surface)+")");
       ctx.fillStyle=darkG;
-      ctx.beginPath();ctx.arc(0,0,poolR,0,Math.PI*2);ctx.fill();
+      /* KEINE Kreisscheibe fuellen: Die Ecke unten rechts liegt
+         ausserhalb des Gradientenkreises und bekam dadurch gar
+         keine Abdunklung (helles gruenes Dreieck auf Natans
+         Screenshots). Ein grosses Rechteck im transformierten
+         Raum laesst den letzten Gradienten-Stop (Ambient-
+         Dunkelheit) bis in jede Ecke laufen. */
+      ctx.fillRect(-poolR*2.2,-poolR*2.2,poolR*4.4,poolR*4.4);
       var warmG=ctx.createRadialGradient(0,0,0,0,0,poolR);
       warmG.addColorStop(0,"rgba(255,205,145,"+(0.20*surface)+")");
       warmG.addColorStop(0.19,"rgba(255,205,145,"+(0.16*surface)+")");
@@ -1005,7 +1013,7 @@
       warmG.addColorStop(0.81,"rgba(255,205,145,"+(0.018*surface)+")");
       warmG.addColorStop(1,"rgba(255,205,145,"+(0.008*surface)+")");
       ctx.fillStyle=warmG;
-      ctx.beginPath();ctx.arc(0,0,poolR,0,Math.PI*2);ctx.fill();
+      ctx.fillRect(-poolR*2.2,-poolR*2.2,poolR*4.4,poolR*4.4);
       ctx.restore();
       ctx.setTransform(DPR,0,0,DPR,0,0);
       ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;
@@ -1084,6 +1092,17 @@
         ctx.strokeStyle="rgba(255,248,232,"+(0.62+0.33*clamp(lampI(0.68,0),0,1)).toFixed(3)+")";
         ctx.lineWidth=Math.max(2.2,boardHalfH*0.028*(focal/boardDist)/0.875);
         ctx.lineCap="round";ctx.lineJoin="round";ctx.stroke();
+        /* Koernung AUF dem Strich: bricht die glatte Linie auf,
+           Kreide-Abrieb statt Marker. Kein versetzter Doppel-
+           strich (Geist-Eins), nur Speckles auf derselben Linie. */
+        for(var gi2=0;gi2<90;gi2++){
+          var gp=onePointAt(writeP*((gi2*43)%100)/100);
+          var gs=uvScreen(gp[0]+Math.sin(gi2*71.3)*0.008,
+                          gp[1]+Math.cos(gi2*53.7)*0.014,2);
+          ctx.fillStyle=gi2%3===0?"rgba(20,50,38,0.16)"
+                                 :"rgba(255,250,238,0.20)";
+          ctx.fillRect(gs[0],gs[1],1.4,1.4);
+        }
         /* Kreidestaub entlang des geschriebenen Strichs */
         for(var di=0;di<70;di++){
           var dp=onePointAt(writeP*((di*37)%100)/100);
@@ -1150,8 +1169,8 @@
            nach unten rechts versetzt, Versatz und Weichheit
            wachsen mit dem Abstand lift zur Tafel, Radialverlauf
            statt harter Ellipse. */
-        var shCx2=(tip[0]+tailX)/2+(4+lift*0.5)*chalkScale;
-        var shCy2=(tip[1]+tailY)/2+(6+lift*0.75)*chalkScale;
+        var shCx2=(tip[0]+tailX)/2+(7+lift*0.65)*chalkScale;
+        var shCy2=(tip[1]+tailY)/2+(8+lift*0.85)*chalkScale;
         var shRx=chalkLen*0.58+lift*0.35*chalkScale;
         var shRy=chalkWid*(0.85+lift*0.03);
         ctx.save();ctx.translate(shCx2,shCy2);ctx.rotate(ang);
@@ -1163,38 +1182,123 @@
         ctx.fillStyle=chalkSh;
         ctx.beginPath();ctx.arc(0,0,shRx,0,Math.PI*2);ctx.fill();
         ctx.restore();
+        /* Kontaktschatten an der Spitze: klein und dunkler,
+           solange die Kreide die Tafel beruehrt (Schreiben),
+           loest sich mit wachsendem Abstand auf */
+        if(lift<16){
+          var contact=ctx.createRadialGradient(
+            tip[0]+5*chalkScale,tip[1]+6*chalkScale,0,
+            tip[0]+5*chalkScale,tip[1]+6*chalkScale,chalkWid*1.15);
+          contact.addColorStop(0,"rgba(0,0,0,"
+            +(0.34*(1-lift/16)).toFixed(3)+")");
+          contact.addColorStop(1,"rgba(0,0,0,0)");
+          ctx.fillStyle=contact;ctx.beginPath();
+          ctx.arc(tip[0]+5*chalkScale,tip[1]+6*chalkScale,
+                  chalkWid*1.15,0,Math.PI*2);ctx.fill();
+        }
+        /* Kreide-Material: matt, rau, koernig, KEIN Plastik.
+           Frueher: scharfe Glanzlinie, glatter Verlauf mit
+           hellem Band auf der Schattenseite (Gradient lief von
+           der lampenabgewandten Seite hell zur Lichtseite
+           dunkel) und spitze Bleistift-Form = glaenzender
+           Plastikstift. Jetzt: diffuse Schattierung, hell auf
+           der Lampenseite (oben links, -perp), schmaler
+           Tonwertbereich ohne Weiss-Band, stumpfe abgenutzte
+           Spitze, leicht unregelmaessige Kontur und Koernung. */
         var bodyGrad=ctx.createLinearGradient(
-          tip[0]+perpX*chalkWid,tip[1]+perpY*chalkWid,
-          tip[0]-perpX*chalkWid,tip[1]-perpY*chalkWid);
-        bodyGrad.addColorStop(0,shade(255,248,236));
-        bodyGrad.addColorStop(0.42,shade(244,236,220));
-        bodyGrad.addColorStop(0.78,shade(216,205,182));
-        bodyGrad.addColorStop(1,shade(179,167,143));
-        var tipBaseX=tip[0]+dirX*chalkLen*0.16,tipBaseY=tip[1]+dirY*chalkLen*0.16;
+          tip[0]-perpX*chalkWid,tip[1]-perpY*chalkWid,
+          tip[0]+perpX*chalkWid,tip[1]+perpY*chalkWid);
+        bodyGrad.addColorStop(0,shade(240,232,216));
+        bodyGrad.addColorStop(0.38,shade(228,219,201));
+        bodyGrad.addColorStop(0.74,shade(198,188,167));
+        bodyGrad.addColorStop(1,shade(164,154,135));
+        /* Kontur aus Stationen entlang der Achse: Radiusprofil
+           mit stumpfer Spitze (Radius am Schreibende klein,
+           aber nicht null: abgenutzte Flaeche statt Punkt) und
+           deterministischen kleinen Unregelmaessigkeiten, damit
+           keine perfekte Kunststoff-Kante entsteht. */
+        var stations=[[0,0.16],[0.035,0.33],[0.09,0.45],[0.16,0.50],
+          [0.30,0.485],[0.45,0.505],[0.60,0.49],[0.75,0.50],
+          [0.88,0.485],[1,0.47]];
+        function chalkPt(t,side){
+          var r=0.5;
+          for(var si4=0;si4<stations.length-1;si4++){
+            if(t<=stations[si4+1][0]||si4===stations.length-2){
+              var lt4=(t-stations[si4][0])/
+                Math.max(0.001,stations[si4+1][0]-stations[si4][0]);
+              lt4=clamp(lt4,0,1);
+              r=stations[si4][1]+(stations[si4+1][1]-stations[si4][1])*lt4;
+              break;
+            }
+          }
+          var wob=Math.sin(t*23.7)*chalkWid*0.018
+                 +Math.sin(t*57.3+1.7)*chalkWid*0.010;
+          return[tip[0]+dirX*chalkLen*t+perpX*(side*r*chalkWid+wob),
+                 tip[1]+dirY*chalkLen*t+perpY*(side*r*chalkWid+wob)];
+        }
         ctx.fillStyle=bodyGrad;ctx.beginPath();
-        ctx.moveTo(tip[0],tip[1]);
-        ctx.lineTo(tipBaseX+perpX*chalkWid*0.52,tipBaseY+perpY*chalkWid*0.52);
-        ctx.lineTo(tailX+perpX*chalkWid*0.5,tailY+perpY*chalkWid*0.5);
-        ctx.lineTo(tailX-perpX*chalkWid*0.5,tailY-perpY*chalkWid*0.5);
-        ctx.lineTo(tipBaseX-perpX*chalkWid*0.52,tipBaseY-perpY*chalkWid*0.52);
+        for(var stI=0;stI<stations.length;stI++){
+          var pp=chalkPt(stations[stI][0],-1);
+          if(stI===0)ctx.moveTo(pp[0],pp[1]);else ctx.lineTo(pp[0],pp[1]);
+        }
+        for(var stJ=stations.length-1;stJ>=0;stJ--){
+          var pq=chalkPt(stations[stJ][0],1);
+          ctx.lineTo(pq[0],pq[1]);
+        }
         ctx.closePath();ctx.fill();
-        /* Endflaeche */
-        ctx.fillStyle=shade(232,227,213);ctx.beginPath();
-        ctx.ellipse(tailX,tailY,chalkWid*0.5,chalkWid*0.34,ang+Math.PI/2,0,Math.PI*2);
+        /* Koernung nur auf dem Koerper: helle und dunkle
+           Speckles, feine Riefen in Laengsrichtung, kleine
+           Ausbrueche an der Kante. Geclippt auf dieselbe Kontur. */
+        ctx.save();ctx.clip();
+        for(var ti=0;ti<130;ti++){
+          var ta=((ti*37)%100)/100;
+          var tb=Math.sin(ti*12.3)*0.42+Math.sin(ti*4.7)*0.08;
+          var gx=tip[0]+dirX*chalkLen*ta+perpX*chalkWid*tb;
+          var gy=tip[1]+dirY*chalkLen*ta+perpY*chalkWid*tb;
+          ctx.fillStyle=ti%3===0
+            ?"rgba(255,252,244,"+(0.05+((ti*17)%40)/40*0.09)+")"
+            :"rgba(146,138,120,"+(0.05+((ti*23)%40)/40*0.11)+")";
+          ctx.fillRect(gx,gy,1.4,1.4);
+        }
+        ctx.lineCap="round";
+        for(var ri=0;ri<7;ri++){
+          var rt0=0.08+((ri*29)%70)/100,rb=Math.sin(ri*9.1)*0.34;
+          ctx.strokeStyle="rgba(150,142,124,"+(0.05+(ri%3)*0.025)+")";
+          ctx.lineWidth=0.8;ctx.beginPath();
+          ctx.moveTo(tip[0]+dirX*chalkLen*rt0+perpX*chalkWid*rb,
+                     tip[1]+dirY*chalkLen*rt0+perpY*chalkWid*rb);
+          ctx.lineTo(tip[0]+dirX*chalkLen*(rt0+0.16)
+                     +perpX*chalkWid*(rb+0.03),
+                     tip[1]+dirY*chalkLen*(rt0+0.16)
+                     +perpY*chalkWid*(rb+0.03));
+          ctx.stroke();
+        }
+        ctx.restore();
+        /* Endflaeche: matt, dunkler als der Koerper, ohne
+           scharfe Kontur, mit Koernung statt Plastik-Ring */
+        ctx.fillStyle=shade(214,207,190);ctx.beginPath();
+        ctx.ellipse(tailX,tailY,chalkWid*0.47,chalkWid*0.32,ang+Math.PI/2,0,Math.PI*2);
         ctx.fill();
-        ctx.strokeStyle="rgba(120,112,96,0.45)";ctx.lineWidth=1;ctx.stroke();
-        /* Glanzlinie und Kreide-Textur */
-        ctx.strokeStyle="rgba(255,250,238,"+(0.45+0.4*chalkI).toFixed(3)+")";
-        ctx.lineWidth=Math.max(1,chalkWid*0.14);ctx.lineCap="round";
-        ctx.beginPath();
-        ctx.moveTo(tipBaseX+perpX*chalkWid*0.28,tipBaseY+perpY*chalkWid*0.28);
-        ctx.lineTo(tailX-dirX*4+perpX*chalkWid*0.26,tailY-dirY*4+perpY*chalkWid*0.26);
-        ctx.stroke();
-        for(var ti=0;ti<46;ti++){
-          var ta=((ti*37)%100)/100,tb=Math.sin(ti*12.3)*0.36;
-          ctx.fillStyle="rgba(150,142,124,"+(0.05+((ti*17)%40)/40*0.10)+")";
-          ctx.fillRect(tip[0]+dirX*chalkLen*ta+perpX*chalkWid*tb,
-                       tip[1]+dirY*chalkLen*ta+perpY*chalkWid*tb,1.3,1.3);
+        ctx.strokeStyle="rgba(122,114,98,0.28)";ctx.lineWidth=0.8;ctx.stroke();
+        for(var ei=0;ei<22;ei++){
+          var ea=ei*2.39996,er=Math.sqrt((ei%9)/9)*0.8;
+          ctx.fillStyle=ei%3===0?"rgba(255,252,244,0.10)"
+                                 :"rgba(146,138,120,0.12)";
+          ctx.fillRect(tailX+Math.cos(ea)*er*chalkWid*0.42,
+                       tailY+Math.sin(ea)*er*chalkWid*0.28,1.3,1.3);
+        }
+        /* Kreidestaub an der stumpfen Spitze, dichter beim
+           Schreiben (lift klein), lose Wolke statt Glanz */
+        var dustN=lift<8?42:20;
+        for(var dti=0;dti<dustN;dti++){
+          var dta=((dti*41)%100)/100,dtr=Math.sin(dti*17.9)*0.5;
+          ctx.fillStyle="rgba(255,246,230,"
+            +((0.05+((dti*19)%50)/50*0.13)*chalkI).toFixed(3)+")";
+          ctx.fillRect(tip[0]+dirX*chalkLen*dta*0.14
+                       +perpX*chalkWid*dtr*(0.3+dta*0.7),
+                       tip[1]+dirY*chalkLen*dta*0.14
+                       +perpY*chalkWid*dtr*(0.3+dta*0.7)
+                       +dta*chalkWid*0.35,1.5,1.5);
         }
         ctx.restore();ctx.globalAlpha=1;
       }
