@@ -14,11 +14,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   body{background:#000;color:#f5f1ea;font-family:"Plus Jakarta Sans",system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-  .scroll-track{height:630vh;position:relative}
+  .scroll-track{height:850vh;position:relative}
   .stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#000}
   canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 90% 70% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
@@ -41,6 +41,7 @@
   .scroll-hint .label{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.42em;text-indent:.42em;color:rgba(165,215,250,.75)}
   @keyframes breathe{0%,100%{transform:scaleY(.35);opacity:.35}50%{transform:scaleY(1);opacity:1}}
   .chapter-label{position:absolute;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.42em;text-indent:.42em;color:rgba(165,215,250,.8);opacity:0;pointer-events:none;white-space:nowrap;will-change:opacity,transform}
+  .chalk-sentence{position:absolute;left:50%;top:78%;transform:translate(-50%,10px);z-index:6;width:min(88vw,760px);text-align:center;font-size:clamp(19px,2.6vw,30px);line-height:1.35;font-weight:500;color:rgba(245,241,234,.92);opacity:0;pointer-events:none;text-shadow:0 2px 24px rgba(0,0,0,.8);will-change:opacity,transform}
   @media(prefers-reduced-motion:reduce){.scroll-hint .wire{animation:none;transform:scaleY(.7)}}
 </style>
 </head>
@@ -61,6 +62,7 @@
       <p class="sentence" id="sentence">To understand why I work with data today, you have to see where I started.</p>
     </main>
     <div class="chapter-label" id="chapter" aria-hidden="true">01 · SCHOOL</div>
+    <p class="chalk-sentence" id="chalk-sentence" aria-hidden="true"></p>
     <div class="scroll-hint" id="hint" aria-hidden="true">
       <div class="wire"></div>
       <div class="label">SCROLL</div>
@@ -75,16 +77,23 @@
     de:"Um zu verstehen, warum ich heute mit Daten arbeite, musst du sehen, wo ich angefangen habe."
   };
   var CHAPTER={en:"01 \u00b7 SCHOOL",de:"01 \u00b7 SCHULE"};
+  var CHALK_TEXT={
+    en:["School didn't make sense to me. At first.","Math was the first thing that made sense to me."],
+    de:["Schule ergab f\u00fcr mich keinen Sinn. Am Anfang.","Mathematik war das Erste, das f\u00fcr mich Sinn ergab."]
+  };
+  var chalkSentenceState=0;
   var lang="en";
   try{var saved=localStorage.getItem("nk-lang");if(saved==="de"||saved==="en")lang=saved;}catch(e){}
   var sentenceEl=document.getElementById("sentence");
   var chapterEl=document.getElementById("chapter");
+  var chalkSentenceEl=document.getElementById("chalk-sentence");
   var btnDe=document.getElementById("btn-de"),btnEn=document.getElementById("btn-en");
   function setLang(l){
     lang=l;
     document.documentElement.lang=l;
     sentenceEl.textContent=TEXT[l];
     chapterEl.textContent=CHAPTER[l];
+    chalkSentenceEl.textContent=CHALK_TEXT[l][chalkSentenceState];
     btnDe.setAttribute("aria-pressed",l==="de"?"true":"false");
     btnEn.setAttribute("aria-pressed",l==="en"?"true":"false");
     try{localStorage.setItem("nk-lang",l);}catch(e){}
@@ -342,6 +351,29 @@
       ug.addColorStop(1,"rgba(0,0,0,0)");
       g.fillStyle=ug;g.beginPath();g.arc(ux,uy,ur,0,Math.PI*2);g.fill();
     }
+    /* Komische Gleichung schon auf der Tafel, Gleichheitszeichen
+       ohne Ergebnis dahinter. Die Eins kommt spaeter per Kreide
+       bei u=0.68 dazu. Kreide-Look: mehrfache leicht versetzte
+       Striche, unruhige Grundlinie. */
+    (function(){
+      var eq="\u222b (x\u00b2 + 7) / \u221a(\u03c0 \u2212 e) dx =";
+      var fs=TH*0.24;
+      g.textAlign="right";g.textBaseline="middle";
+      g.font="700 "+fs+"px Caveat,'Segoe Print','Bradley Hand',cursive";
+      var tw=g.measureText(eq).width,maxTw=TW*0.70;
+      if(tw>maxTw){fs*=maxTw/tw;g.font="700 "+fs+"px Caveat,'Segoe Print','Bradley Hand',cursive";}
+      g.save();g.translate(TW*0.775,TH*0.505);g.rotate(-0.008);
+      for(var pass=0;pass<4;pass++){
+        g.fillStyle="rgba(248,250,246,"+(pass===0?0.88:0.16)+")";
+        g.fillText(eq,(next()-0.5)*2.2,(next()-0.5)*2.2);
+      }
+      /* feiner Kreidestaub unter der Schrift */
+      for(var d=0;d<260;d++){
+        g.fillStyle="rgba(240,248,242,"+(next()*0.16)+")";
+        g.fillRect(-maxTw+next()*maxTw,fs*0.28+next()*fs*0.35,1.4,1.4);
+      }
+      g.restore();
+    })();
     /* Sanfte Vignette zu den Kanten */
     var vg=g.createRadialGradient(TW/2,TH*0.47,TH*0.45,TW/2,TH/2,TW*0.72);
     vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,0.22)");
@@ -421,13 +453,12 @@
     scrollSmooth+=(scrollTarget-scrollSmooth)*0.09;
     if(Math.abs(scrollTarget-scrollSmooth)<0.0004)scrollSmooth=scrollTarget;
     var cx=W/2,cy=H*0.46;
-    /* Strecke 630vh: Die ersten 350vh Scrollweg sind der abgenommene
-       Hero + Kamera-Uebergang (sp laeuft dort wie bisher 0-1, pro
-       Scrollpixel unveraendert), danach beginnt der Tafel-Abschnitt
-       (bt 0-1, ohne Aufklappen kuerzer als zuvor). */
-    var OLD_FRAC=350/530;
-    var sp=clamp(scrollSmooth/OLD_FRAC,0,1);
-    var bt=clamp((scrollSmooth-OLD_FRAC)/(1-OLD_FRAC),0,1);
+    /* Strecke 850vh (750vh Scrollweg): 350vh Hero + Kamera (sp),
+       180vh Tafel (bt), 220vh Kreide (ct). Die bisherigen Abschnitte
+       laufen pro Scrollpixel exakt wie abgenommen. */
+    var sp=clamp(scrollSmooth/(350/750),0,1);
+    var bt=clamp((scrollSmooth-350/750)/(180/750),0,1);
+    var ct=clamp((scrollSmooth-530/750)/(220/750),0,1);
     /* Scroll-Film, Phasen (sp = Scroll-Fortschritt 0-1):
        A 0.00-0.16: Der Name wird wieder zu Fragmenten (umgekehrte
          Verwandlung des Intros, deckungsgleich, nichts fliegt).
@@ -714,6 +745,158 @@
       drawState(st2);
     }
     ctx.globalAlpha=1;
+
+    /* Kreide-Abschnitt (ct 0-1), kurz gehalten:
+       0.08-0.30 Fragmente sammeln sich zur Kreide,
+       0.30-0.42 Kreide schwebt zum Gleichheitszeichen,
+       0.42-0.68 sie schreibt die Eins Strich fuer Strich,
+       0.68-0.84 sie schwebt zur Seite, Satz wechselt, Halten.
+       Reine Funktion von ct, also voll reversibel. */
+    if(bt>0.9){
+      var formP=smooth(0.08,0.30,ct);
+      var moveP=easeInOut(clamp((ct-0.30)/0.12,0,1));
+      var writeP=clamp((ct-0.42)/0.26,0,1);
+      var asideP=easeInOut(clamp((ct-0.68)/0.16,0,1));
+      /* Eins als Kreidepfad in Tafel-UV (u,v), passend zur
+         eingebackenen Gleichung (Gleichheitszeichen endet u~0.55) */
+      var onePath=[[0.615,-0.055],[0.675,-0.205],[0.685,0.205],[0.625,0.205],[0.745,0.205]];
+      var segLen=[],totalLen=0;
+      for(var qi=0;qi<onePath.length-1;qi++){
+        var qdx=onePath[qi+1][0]-onePath[qi][0],qdy=onePath[qi+1][1]-onePath[qi][1];
+        var ql=Math.sqrt(qdx*qdx+qdy*qdy);segLen.push(ql);totalLen+=ql;
+      }
+      function onePointAt(frac){
+        var target=frac*totalLen,acc=0;
+        for(var si3=0;si3<segLen.length;si3++){
+          if(acc+segLen[si3]>=target||si3===segLen.length-1){
+            var lt=segLen[si3]?clamp((target-acc)/segLen[si3],0,1):0;
+            return[onePath[si3][0]+(onePath[si3+1][0]-onePath[si3][0])*lt,
+                   onePath[si3][1]+(onePath[si3+1][1]-onePath[si3][1])*lt];
+          }
+          acc+=segLen[si3];
+        }
+        return onePath[onePath.length-1];
+      }
+      function uvScreen(u,v,lift){
+        var pt=boardPoint(u,v);pt[2]+=lift||0;
+        return projectBoard(pt);
+      }
+      /* Geschriebene Eins (sichtbarer Teil des Pfades) */
+      if(writeP>0){
+        var steps=Math.max(2,Math.round(writeP*90));
+        for(var pass2=0;pass2<3;pass2++){
+          ctx.beginPath();
+          for(var wi=0;wi<=steps;wi++){
+            var wp=onePointAt(writeP*wi/steps);
+            var jitter=pass2===0?0:0.0035;
+            var ws=uvScreen(wp[0]+Math.sin(wi*12.9898+pass2*7)*jitter,
+                            wp[1]+Math.cos(wi*7.233+pass2*3)*jitter,2);
+            if(wi===0)ctx.moveTo(ws[0],ws[1]);else ctx.lineTo(ws[0],ws[1]);
+          }
+          ctx.strokeStyle="rgba(248,250,246,"+(pass2===0?0.92:0.18)+")";
+          ctx.lineWidth=Math.max(2.2,boardHalfH*0.028)*(pass2===0?1:1.9);
+          ctx.lineCap="round";ctx.lineJoin="round";ctx.stroke();
+        }
+        /* Kreidestaub entlang des geschriebenen Strichs */
+        for(var di=0;di<70;di++){
+          var dp=onePointAt(writeP*((di*37)%100)/100);
+          var ds=uvScreen(dp[0]+Math.sin(di*91.7)*0.012,
+                          dp[1]+0.02+((di*53)%40)/40*0.09,2);
+          ctx.fillStyle="rgba(240,248,242,"+(0.05+((di*29)%50)/50*0.13)+")";
+          ctx.fillRect(ds[0],ds[1],1.5,1.5);
+        }
+      }
+      /* Kreide-Position: Formationspunkt rechts vor der Tafel,
+         dann Schreibspitze, dann ruhig zur Seite */
+      var tipUV;
+      if(writeP>0&&asideP<=0)tipUV=onePointAt(writeP);
+      else if(asideP>0){
+        var endUV=onePath[onePath.length-1];
+        tipUV=[endUV[0]+(0.88-endUV[0])*asideP,endUV[1]+(0.52-endUV[1])*asideP];
+      }else{
+        var startUV=onePath[0];
+        tipUV=[0.86+(startUV[0]-0.86)*moveP,0.42+(startUV[1]-0.42)*moveP];
+      }
+      var lift=26*(1-smooth(0.40,0.46,ct))+30*asideP+14*(1-formP);
+      if(writeP>0&&writeP<1)lift=3;
+      var tip=uvScreen(tipUV[0],tipUV[1],lift);
+      var chalkScale=tip[2];
+      var chalkLen=clamp(boardHalfW*0.34,64,150)*chalkScale;
+      var chalkWid=clamp(boardHalfW*0.055,11,24)*chalkScale;
+      var ang=-0.72+Math.sin(now*0.0006)*0.03*(reduced?0:1)-asideP*0.18;
+      var dirX=Math.cos(ang),dirY=Math.sin(ang);
+      var perpX=-dirY,perpY=dirX;
+      var tailX=tip[0]+dirX*chalkLen,tailY=tip[1]+dirY*chalkLen;
+      /* Fragmente, die sich zur Kreide sammeln */
+      if(formP>0&&formP<1){
+        for(var fi=0;fi<42;fi++){
+          var fa=fi*2.39996,fr=90+((fi*67)%180);
+          var fx0=tip[0]+Math.cos(fa)*fr,fy0=tip[1]+Math.sin(fa)*fr*0.72;
+          var along=(fi%14)/14;
+          var fx1=tip[0]+dirX*chalkLen*along+perpX*Math.sin(fi*7.1)*chalkWid*0.4;
+          var fy1=tip[1]+dirY*chalkLen*along+perpY*Math.sin(fi*7.1)*chalkWid*0.4;
+          var fe=easeInOut(clamp((formP-(fi%10)*0.035)/0.65,0,1));
+          drawChar((fi*7)%CHARS.length,fi%3?0:1,
+            fx0+(fx1-fx0)*fe,fy0+(fy1-fy0)*fe,
+            8+((fi*31)%9),0.75*(1-smooth(0.78,1,formP))*smooth(0,0.12,formP));
+        }
+      }
+      /* Realistische 3D-Kreide: Schatten auf der Tafel, Koerper
+         mit Lichtverlauf, Spitze, Endflaeche, feine Textur */
+      if(formP>0.25){
+        var ca=smooth(0.25,0.55,formP);
+        ctx.save();ctx.globalAlpha=ca;
+        ctx.fillStyle="rgba(0,0,0,0.34)";
+        ctx.beginPath();
+        ctx.ellipse(tip[0]+chalkLen*0.34,tip[1]+chalkWid*1.15,
+          chalkLen*0.52,chalkWid*0.62,ang,0,Math.PI*2);ctx.fill();
+        var bodyGrad=ctx.createLinearGradient(
+          tip[0]+perpX*chalkWid,tip[1]+perpY*chalkWid,
+          tip[0]-perpX*chalkWid,tip[1]-perpY*chalkWid);
+        bodyGrad.addColorStop(0,"#ffffff");bodyGrad.addColorStop(0.42,"#f2efe6");
+        bodyGrad.addColorStop(0.78,"#cfc9ba");bodyGrad.addColorStop(1,"#a9a294");
+        var tipBaseX=tip[0]+dirX*chalkLen*0.16,tipBaseY=tip[1]+dirY*chalkLen*0.16;
+        ctx.fillStyle=bodyGrad;ctx.beginPath();
+        ctx.moveTo(tip[0],tip[1]);
+        ctx.lineTo(tipBaseX+perpX*chalkWid*0.52,tipBaseY+perpY*chalkWid*0.52);
+        ctx.lineTo(tailX+perpX*chalkWid*0.5,tailY+perpY*chalkWid*0.5);
+        ctx.lineTo(tailX-perpX*chalkWid*0.5,tailY-perpY*chalkWid*0.5);
+        ctx.lineTo(tipBaseX-perpX*chalkWid*0.52,tipBaseY-perpY*chalkWid*0.52);
+        ctx.closePath();ctx.fill();
+        /* Endflaeche */
+        ctx.fillStyle="#e8e3d5";ctx.beginPath();
+        ctx.ellipse(tailX,tailY,chalkWid*0.5,chalkWid*0.34,ang+Math.PI/2,0,Math.PI*2);
+        ctx.fill();
+        ctx.strokeStyle="rgba(120,112,96,0.45)";ctx.lineWidth=1;ctx.stroke();
+        /* Glanzlinie und Kreide-Textur */
+        ctx.strokeStyle="rgba(255,255,255,0.85)";
+        ctx.lineWidth=Math.max(1,chalkWid*0.14);ctx.lineCap="round";
+        ctx.beginPath();
+        ctx.moveTo(tipBaseX+perpX*chalkWid*0.28,tipBaseY+perpY*chalkWid*0.28);
+        ctx.lineTo(tailX-dirX*4+perpX*chalkWid*0.26,tailY-dirY*4+perpY*chalkWid*0.26);
+        ctx.stroke();
+        for(var ti=0;ti<46;ti++){
+          var ta=((ti*37)%100)/100,tb=Math.sin(ti*12.3)*0.36;
+          ctx.fillStyle="rgba(150,142,124,"+(0.05+((ti*17)%40)/40*0.10)+")";
+          ctx.fillRect(tip[0]+dirX*chalkLen*ta+perpX*chalkWid*tb,
+                       tip[1]+dirY*chalkLen*ta+perpY*chalkWid*tb,1.3,1.3);
+        }
+        ctx.restore();ctx.globalAlpha=1;
+      }
+    }
+    /* Satz unter der Tafel: erst Schule, nach der Eins Mathematik */
+    var sentState=ct>0.70?1:0;
+    if(sentState!==chalkSentenceState){
+      chalkSentenceState=sentState;
+      chalkSentenceEl.textContent=CHALK_TEXT[lang][sentState];
+    }
+    var sentAlpha=smooth(0.55,0.85,bt)*(1-smooth(0.62,0.70,ct))
+                 +smooth(0.72,0.84,ct);
+    chalkSentenceEl.style.opacity=clamp(sentAlpha,0,1).toFixed(3);
+    chalkSentenceEl.style.visibility=sentAlpha>0.01?"visible":"hidden";
+    var boardBottom=H*0.47+boardHalfH*(focal/800)+34;
+    chalkSentenceEl.style.top=Math.min(H-92,boardBottom)+"px";
+    chalkSentenceEl.style.transform="translate(-50%,"+((1-clamp(sentAlpha,0,1))*10)+"px)";
 
     nameEl.style.opacity=nameAlpha.toFixed(3);
     /* Kein Versatz/Skalieren beim Scrollen: Schrift und Fragmente
