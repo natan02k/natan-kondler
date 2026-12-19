@@ -18,7 +18,7 @@
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   body{background:#000;color:#f5f1ea;font-family:"Plus Jakarta Sans",system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-  .scroll-track{height:1130vh;position:relative}
+  .scroll-track{height:1040vh;position:relative}
   .stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#000}
   canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 90% 70% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
@@ -461,25 +461,27 @@
     scrollSmooth+=(scrollTarget-scrollSmooth)*0.09;
     if(Math.abs(scrollTarget-scrollSmooth)<0.0004)scrollSmooth=scrollTarget;
     var cx=W/2,cy=H*0.46;
-    /* Strecke 710vh (610vh Scrollweg): 350vh Hero + Kamera (sp),
-       40vh Tafel (bt), 160vh Kreide (ct). Der Stand der fertigen
-       Tafel war auch nach der ersten Verkuerzung noch zu lang:
-       Jetzt steht die Tafel bei ca. 24vh, der Satz fliegt
-       11-23vh ein und die Kreide formt sich ab ca. 43vh. */
-    var sp=clamp(scrollSmooth/(350/1030),0,1);
-    var bt=clamp((scrollSmooth-350/1030)/(40/1030),0,1);
-    var ct=clamp((scrollSmooth-390/1030)/(160/1030),0,1);
+    /* Strecke 1040vh (940vh Scrollweg): 350vh Hero + Kamera (sp)
+       unveraendert, 30vh Tafel (bt), Kreide (ct) startet schon
+       bei 365vh, waehrend die Tafel noch steht/ausklingt, und
+       laeuft 110vh. Kein Haltezustand: Tafel steht ca. 368vh,
+       Kreide formt sich ab 365vh, schreibt ab ca. 400vh, Satz
+       wechselt direkt danach, Strasse (dt) ab 455vh. Frueher
+       Tafel->Strasse 200vh, jetzt 105vh. */
+    var sp=clamp(scrollSmooth/(350/940),0,1);
+    var bt=clamp((scrollSmooth-350/940)/(30/940),0,1);
+    var ct=clamp((scrollSmooth-365/940)/(110/940),0,1);
     /* Uebergang Tafel -> Polizei (dt, 240vh): Brueckensatz,
        Kreide/Tafel zerfallen in Fragmente, nur der Eins-Strich
        bleibt, Kamera kippt nach unten und fliegt tief nach vorn,
        Strich wird Mittellinie der Nachtstrasse, Blaulicht. */
-    var dt=clamp((scrollSmooth-550/1030)/(240/1030),0,1);
+    var dt=clamp((scrollSmooth-455/940)/(240/940),0,1);
     /* Umweg-Finale (et, 180vh): Dieselbe Linie, die als
        Mittellinie durchs Blaulicht gefahren ist, hebt sich von
        der Fahrbahn ab und wird zur Herzschlag-Linie (Pflege).
        Kein Szenenwechsel: Das Band selbst verwandelt sich,
        die Strasse sinkt darunter ins Dunkel. */
-    var et=clamp((scrollSmooth-790/1030)/(180/1030),0,1);
+    var et=clamp((scrollSmooth-695/940)/(180/940),0,1);
     var ecgP=smooth(0.04,0.86,et);
     var dissolve=smooth(0.12,0.46,dt);
     var roadP=smooth(0.30,0.62,dt);
@@ -603,10 +605,10 @@
        Nickwinkel) und schwebt dezent, statt flach-parallel zur
        Kamera zu stehen. Danach Halten. Kein Aufklappen. */
     /* Kamera-Annäherung: Während die Kreide die Eins schreibt
-       (ct 0.28-0.68), fährt die Kamera langsam näher heran und
+       (ct 0.24-0.60), fährt die Kamera langsam näher heran und
        schwenkt leicht zur Eins, bis sie groß im Bild steht.
        Reine Funktion von ct, also reversibel. */
-    var approach=easeInOut(clamp((ct-0.28)/0.40,0,1))*(1-smooth(0.08,0.52,dt)*0.82);
+    var approach=easeInOut(clamp((ct-0.24)/0.36,0,1))*(1-smooth(0.08,0.52,dt)*0.82);
     /* EIN monotoner Formungsparameter fuer den ganzen Tafel-
        Abschnitt: Kamera-Rueckzug, Partikel-Verdichtung und
        Mittelpunkts-Wanderung laufen auf derselben Kurve qBoard.
@@ -619,7 +621,7 @@
        (Start- und Endfaktor beide 0,875, Zaehler und Tiefe
        wachsen proportional), nur der Tilt morpht sie zur
        schraegen Tafel. */
-    var qBoard=smooth(0,0.6,bt); /* Tafel steht bei ca. 24vh */
+    var qBoard=smooth(0,0.6,bt); /* Tafel steht bei ca. 18vh nach bt-Start */
     /* EIN durchgehender Formungsprozess ohne Haltezustand:
        bf beginnt schon, waehrend die Partikel sich sammeln und
        gruen werden (sp 0,82, noch vor dem fertigen Rechteck),
@@ -631,7 +633,7 @@
        startete die Flaeche erst bei bt 0,30: Das gruene
        Rechteck stand 54vh Scrollweg still, dann verstreuten
        sich die blauen Uebrig-Fragmente, erst dann kam die Tafel. */
-    var bf=clamp(((sp-0.82)*350+bt*40)/110,0,1);
+    var bf=clamp(((sp-0.82)*350+bt*30)/110,0,1);
     var boardDist=609+(800-609)*qBoard-approach*290;
     /* Mittelpunkt wandert mit derselben Kurve von der Strom-
        Mitte (0,46H, Anschluss an sp) zur Tafel-Mitte (0,47H),
@@ -773,7 +775,7 @@
            und sitzen vor dem fertigen Rechteck (350vh) schon
            auf ihren Schwebeplaetzen. Kein erneutes Verstreuen
            blauer Partikel nach dem gruenen Rechteck. */
-        var scrollVh=sp*350+bt*40;
+        var scrollVh=sp*350+bt*30;
         var peel=easeInOut(clamp((scrollVh-245-L.delay*40)/85,0,1));
         /* Start = exakte Bildschirmposition am Ende des Kameraflugs
            (sp=1, Kamera hinter dem Strom), nahtloser Anschluss */
@@ -1629,16 +1631,18 @@
     ctx.globalAlpha=1;
 
     /* Kreide-Abschnitt (ct 0-1), kurz gehalten:
-       0.03-0.28 Fragmente sammeln sich zur Kreide,
-       0.30-0.42 Kreide schwebt zum Gleichheitszeichen,
-       0.42-0.68 sie schreibt die Eins Strich fuer Strich,
-       0.68-0.84 sie schwebt zur Seite, Satz wechselt, Halten.
+       0.02-0.22 Fragmente sammeln sich zur Kreide (parallel
+         zum Tafel-Ausklang, ct startet vor bt-Ende),
+       0.22-0.32 Kreide schwebt zum Gleichheitszeichen,
+       0.32-0.62 sie schreibt die Eins Strich fuer Strich,
+       0.62-0.76 sie schwebt zur Seite, Satz wechselt direkt,
+         danach ohne Halten in den Strassen-Uebergang.
        Reine Funktion von ct, also voll reversibel. */
-    if(bt>0.9){
-      var formP=smooth(0.03,0.28,ct)*(1-smooth(0.06,0.28,dt)); /* Kreide zerfaellt zurueck in ihre Fragmente */
-      var moveP=easeInOut(clamp((ct-0.30)/0.12,0,1));
-      var writeP=clamp((ct-0.42)/0.26,0,1);
-      var asideP=easeInOut(clamp((ct-0.68)/0.16,0,1));
+    if(bt>0.3){
+      var formP=smooth(0.02,0.22,ct)*(1-smooth(0.06,0.28,dt)); /* Kreide zerfaellt zurueck in ihre Fragmente */
+      var moveP=easeInOut(clamp((ct-0.22)/0.10,0,1));
+      var writeP=clamp((ct-0.32)/0.30,0,1);
+      var asideP=easeInOut(clamp((ct-0.62)/0.14,0,1));
       /* Eins als Kreidepfad in Tafel-UV (u,v), passend zur
          eingebackenen Gleichung (Gleichheitszeichen endet u~0.55) */
       var onePath=[[0.615,-0.055],[0.675,-0.205],[0.685,0.205],[0.625,0.205],[0.745,0.205]];
@@ -1707,7 +1711,7 @@
         var startUV=onePath[0];
         tipUV=[0.86+(startUV[0]-0.86)*moveP,0.42+(startUV[1]-0.42)*moveP];
       }
-      var lift=26*(1-smooth(0.40,0.46,ct))+30*asideP+14*(1-formP);
+      var lift=26*(1-smooth(0.28,0.34,ct))+30*asideP+14*(1-formP);
       if(writeP>0&&writeP<1)lift=3;
       var tip=uvScreen(tipUV[0],tipUV[1],lift);
       var chalkScale=tip[2];
@@ -1887,13 +1891,13 @@
       }
     }
     /* Satz unter der Tafel: erst Schule, nach der Eins Mathematik */
-var sentState=et>0.42?3:(dt>0.10?2:(ct>0.70?1:0));
+var sentState=et>0.42?3:(dt>0.10?2:(ct>0.58?1:0));
     if(sentState!==chalkSentenceState){
       chalkSentenceState=sentState;
       chalkSentenceEl.textContent=CHALK_TEXT[lang][sentState];
     }
-    var sentAlpha=smooth(0.28,0.58,bt)*(1-smooth(0.62,0.70,ct))
-                 +smooth(0.72,0.84,ct);
+    var sentAlpha=smooth(0.28,0.58,bt)*(1-smooth(0.50,0.58,ct))
+                 +smooth(0.60,0.72,ct);
     if(dt>0){
       sentAlpha=(1-smooth(0.03,0.10,dt))
         +smooth(0.13,0.22,dt)*(1-smooth(0.72,0.92,dt))
