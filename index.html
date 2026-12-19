@@ -18,7 +18,7 @@
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   body{background:#000;color:#f5f1ea;font-family:"Plus Jakarta Sans",system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-  .scroll-track{height:950vh;position:relative}
+  .scroll-track{height:1130vh;position:relative}
   .stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#000}
   canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 90% 70% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
@@ -76,11 +76,11 @@
     en:"To understand why I work with data today, you have to see where I started.",
     de:"Um zu verstehen, warum ich heute mit Daten arbeite, musst du sehen, wo ich angefangen habe."
   };
-  var CHAPTER={en:["01 \u00b7 SCHOOL","02 \u00b7 POLICE"],de:["01 \u00b7 SCHULE","02 \u00b7 POLIZEI"]};
+  var CHAPTER={en:["01 \u00b7 SCHOOL"],de:["01 \u00b7 SCHULE"]};
   var chapterState=0;
   var CHALK_TEXT={
-    en:["School didn't make sense to me. At first.","Math was the first thing that made sense.","I just didn't know where it led yet.","Half my family wore the uniform. So I tried it too."],
-    de:["Schule ergab f\u00fcr mich keinen Sinn. Am Anfang.","Mathematik war das Erste, das Sinn ergab.","Ich wusste nur noch nicht, wohin es f\u00fchrt.","Die H\u00e4lfte meiner Familie trug die Uniform. Also habe ich es auch versucht."]
+    en:["School didn't make sense to me. At first.","Math was the first thing that made sense.","I just didn't know where it led yet.","I tried other paths first. None of them was the puzzle I was looking for."],
+    de:["Schule ergab f\u00fcr mich keinen Sinn. Am Anfang.","Mathematik war das Erste, das Sinn ergab.","Ich wusste nur noch nicht, wohin es f\u00fchrt.","Ich habe zuerst andere Wege versucht. Keiner davon war das R\u00e4tsel, das ich gesucht habe."]
   };
   var chalkSentenceState=0;
   var lang="en";
@@ -466,19 +466,26 @@
        Tafel war auch nach der ersten Verkuerzung noch zu lang:
        Jetzt steht die Tafel bei ca. 24vh, der Satz fliegt
        11-23vh ein und die Kreide formt sich ab ca. 43vh. */
-    var sp=clamp(scrollSmooth/(350/850),0,1);
-    var bt=clamp((scrollSmooth-350/850)/(40/850),0,1);
-    var ct=clamp((scrollSmooth-390/850)/(160/850),0,1);
+    var sp=clamp(scrollSmooth/(350/1030),0,1);
+    var bt=clamp((scrollSmooth-350/1030)/(40/1030),0,1);
+    var ct=clamp((scrollSmooth-390/1030)/(160/1030),0,1);
     /* Uebergang Tafel -> Polizei (dt, 240vh): Brueckensatz,
        Kreide/Tafel zerfallen in Fragmente, nur der Eins-Strich
        bleibt, Kamera kippt nach unten und fliegt tief nach vorn,
        Strich wird Mittellinie der Nachtstrasse, Blaulicht. */
-    var dt=clamp((scrollSmooth-550/850)/(240/850),0,1);
+    var dt=clamp((scrollSmooth-550/1030)/(240/1030),0,1);
+    /* Umweg-Finale (et, 180vh): Dieselbe Linie, die als
+       Mittellinie durchs Blaulicht gefahren ist, hebt sich von
+       der Fahrbahn ab und wird zur Herzschlag-Linie (Pflege).
+       Kein Szenenwechsel: Das Band selbst verwandelt sich,
+       die Strasse sinkt darunter ins Dunkel. */
+    var et=clamp((scrollSmooth-790/1030)/(180/1030),0,1);
+    var ecgP=smooth(0.08,0.72,et);
     var dissolve=smooth(0.12,0.46,dt);
     var roadP=smooth(0.30,0.62,dt);
     var morphP=smooth(0.24,0.56,dt);
     var gapP=smooth(0.54,0.74,dt);
-    var envP=smooth(0.36,0.60,dt);
+    var envP=smooth(0.36,0.60,dt)*(1-smooth(0.15,0.65,et));
     /* EIN Weltmodell fuer die Strasse: driveDist ist die einzige
        Fahrstrecke. Mittellinien-Striche, Asphaltkoernung, Flecken
        und die Datenfragmente in der Luft haengen alle an festen
@@ -493,10 +500,10 @@
        340 Einheiten hinter der Kamera), sodass die Strasse im
        Bild erst wegkippt und die Kamera dann mitschwenkt. */
     var driveX=clamp((dt-0.50)/0.50,0,1);
-    var driveDist=3400*(0.18*driveX+0.82*driveX*driveX*(3-2*driveX));
+    var driveDist=3400*(0.18*driveX+0.82*driveX*driveX*(3-2*driveX))+2100*(et*et*(3-2*et));
     var roadRW=clamp(W*0.40,300,560);
     var roadF=clamp(W*0.72,430,760);
-    var roadHorizon=H*(0.46-0.06*roadP);
+    var roadHorizon=H*(0.46-0.06*roadP+0.02*ecgP);
     var roadZNear=340,roadZFar=6500;
     var roadCamH=(H*1.10-roadHorizon)*roadZNear/roadF;
     var curveAmp=roadRW*0.46,curveLen=9000,curvePhase=-0.6;
@@ -512,7 +519,8 @@
     var yawSlope=roadCenterSlope(camS-340)*curveP;
     function roadProject(z,lat,height){
       var relLat=(roadCenterX(camS+z)-camLat-z*yawSlope)*curveP+(lat||0);
-      return[cx+roadF*relLat/z,
+      var camRoll=Math.sin(driveDist*0.00045)*W*0.006*roadP*(1-ecgP);
+      return[cx+camRoll+roadF*relLat/z,
              roadHorizon+roadF*(roadCamH-(height||0))/z,
              roadF/z];
     }
@@ -1148,10 +1156,10 @@
        Lichtspuren links/rechts, KEIN Koordinaten-Gitter im
        Asphalt: wirklich nur die Strasse, Umgebung schwarz. */
     if(dt>0.235){
-      var bluePulse=Math.exp(-Math.pow((dt-0.64)/0.028,2))
-                   +0.85*Math.exp(-Math.pow((dt-0.70)/0.028,2))
-                   +0.7*Math.exp(-Math.pow((dt-0.86)/0.04,2))
-                   +0.45*smooth(0.78,1,dt);
+      var bluePulse=(Math.exp(-Math.pow((dt-0.64)/0.028,2))
+                   +0.9*Math.exp(-Math.pow((dt-0.70)/0.028,2))
+                   +0.85*Math.exp(-Math.pow((dt-0.86)/0.04,2))
+                   +0.6*smooth(0.78,1,dt))*(1-smooth(0.05,0.55,et));
       var widthP=0.02+0.98*Math.pow(roadP,0.8);
       var markHalf=clamp(roadRW*0.016,4.8,8.5);
       function quadPts(a,b,c,d,style){
@@ -1168,16 +1176,16 @@
         /* Fahrbahn in Welt-Segmenten: Jedes Segment hat eine feste
            s-Position, seine Schattierung wandert mit der Fahrt
            auf die Kamera zu statt bildschirmfest zu kleben. */
-        var segLen=170;
+        var segLen=85;
         var firstS=Math.floor((camS+roadZNear)/segLen)*segLen;
-        for(var sg=0;sg<40;sg++){
+        for(var sg=0;sg<80;sg++){
           var s0=firstS+sg*segLen,s1=s0+segLen;
           var z0=Math.max(s0-camS,roadZNear),z1=s1-camS;
           if(z1<=roadZNear||z0>roadZFar)continue;
           var zMid=(z0+z1)/2;
           var fog=roadFog(zMid),light=roadLight(zMid);
           var segIdx=Math.floor(s0/segLen);
-          var shade=0.85+hashN(segIdx)*0.3;
+          var shade=0.93+hashN(segIdx)*0.14;
           /* Schulter: fast schwarzer Boden, Strasse sitzt im Dunkeln */
           var shL0=roadProject(z0,-roadRW*2.7*widthP,0),
               shR0=roadProject(z0,roadRW*2.7*widthP,0),
@@ -1280,6 +1288,29 @@
           ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
         }
       }
+      if(bluePulse>0.03&&roadP>0.01){
+        var bpPt=roadProject(roadZFar*0.92,0,roadCamH*0.55);
+        for(var bc=-1;bc<=1;bc+=2){
+          var bcx=bpPt[0]+bc*W*0.055,bcR=W*0.16;
+          var bcg=ctx.createRadialGradient(bcx,bpPt[1],0,bcx,bpPt[1],bcR);
+          var bcA=0.30*bluePulse*roadP*(bc<0?1:0.72);
+          bcg.addColorStop(0,"rgba(120,180,255,"+bcA+")");
+          bcg.addColorStop(0.35,"rgba(59,130,246,"+(bcA*0.55)+")");
+          bcg.addColorStop(1,"rgba(37,99,235,0)");
+          ctx.fillStyle=bcg;ctx.fillRect(bcx-bcR,bpPt[1]-bcR,bcR*2,bcR*2);
+        }
+      }
+      /* Strasse sinkt ins Dunkel, waehrend die Linie sich hebt:
+         Abdunklung liegt UNTER dem Band, die Linie selbst
+         bleibt hell und verwandelt sich weiter. */
+      if(ecgP>0.01){
+        ctx.fillStyle="rgba(0,0,0,"+(0.94*smooth(0.18,0.78,et))+")";
+        ctx.fillRect(0,0,W,H);
+        var warmGlow=ctx.createRadialGradient(cx,H*0.46,0,cx,H*0.46,W*0.55);
+        warmGlow.addColorStop(0,"rgba(255,150,90,"+(0.10*ecgP)+")");
+        warmGlow.addColorStop(1,"rgba(255,150,90,0)");
+        ctx.fillStyle=warmGlow;ctx.fillRect(0,0,W,H);
+      }
       /* Das Eins-Band wird zur Mittellinie: ein Band, ein Profil.
          q laeuft von der Spitze der Eins (fern) zum Fuss (nah);
          jeder Bandpunkt blendet von seiner Tafelposition auf die
@@ -1292,12 +1323,34 @@
       var dashPeriod=460,dashFrac=0.44;
       var cSeg=46,cFirst=Math.floor((camS+roadZNear)/cSeg)*cSeg;
       var logNear=Math.log(roadZNear),logFar=Math.log(roadZFar);
+      function ecgWave(u){
+        /* Zwei Herzschlaege ueber die Breite: P-Welle, scharfer
+           QRS-Komplex, T-Welle. Reine Gauss-Formen, weich. */
+        var ph=(u*2)%1;
+        function g(c,w,a){var d=ph-c;return a*Math.exp(-d*d/(w*w));}
+        return g(0.18,0.035,-0.10)+g(0.30,0.012,0.14)
+              +g(0.335,0.014,-1)+g(0.37,0.012,0.22)
+              +g(0.52,0.045,-0.20);
+      }
       function bandPoint(z){
         var rp=roadProject(z,0,0);
         var q=clamp((logFar-Math.log(Math.max(z,roadZNear)))/(logFar-logNear),0,1);
         var bx=oneTop[0]+(oneBot[0]-oneTop[0])*q;
         var by=oneTop[1]+(oneBot[1]-oneTop[1])*q;
-        return[bx+(rp[0]-bx)*morphP,by+(rp[1]-by)*morphP,q];
+        var mx=bx+(rp[0]-bx)*morphP,my=by+(rp[1]-by)*morphP;
+        if(ecgP>0){
+          /* Verwandlung laeuft als Welle ueber die Linie:
+             ferne Punkte heben sich zuerst, nahe folgen, sodass
+             die Linie sich von der Strasse abrollt statt zu
+             springen. Ziel: Herzschlag-Linie quer durchs Bild,
+             Amplitude atmet dezent mit der Zeit. */
+          var lp=smooth((1-q)*0.35,(1-q)*0.35+0.65,ecgP);
+          var breathe=reduced?1:1+0.05*Math.sin(now*0.0016);
+          var ex=W*(0.05+0.90*q);
+          var ey=H*0.46+ecgWave(q)*Math.min(H*0.16,150)*breathe;
+          mx+=(ex-mx)*lp;my+=(ey-my)*lp;
+        }
+        return[mx,my,q];
       }
       for(var cs=0;cs<140;cs++){
         var cs0=cFirst+cs*cSeg,cz0=Math.max(cs0-camS,roadZNear),cz1=cs0+cSeg-camS;
@@ -1306,7 +1359,7 @@
         var phase=((sMid%dashPeriod)+dashPeriod)%dashPeriod/dashPeriod;
         var profile=1;
         if(phase>=dashFrac){
-          profile=1-gapP*smooth(dashFrac,dashFrac+0.10,phase)
+          profile=1-gapP*(1-ecgP)*smooth(dashFrac,dashFrac+0.10,phase)
                        *(1-smooth(0.92,1,phase));
         }
         if(profile<0.01)continue;
@@ -1317,16 +1370,28 @@
         var roadHalf=markHalf*roadF/czMid;
         var halfW=(chalkHalf+(roadHalf-chalkHalf)*morphP)
                   *(0.25+0.75*profile);
+        halfW+=(2.1-halfW)*ecgP;
         if(halfW<0.35)halfW=0.35;
         var worn=0.82+hashN(Math.floor(cs0/cSeg)*7+31)*0.18;
         var bandA=(0.55+0.40*morphP)*profile*worn
-                  *(0.25+0.75*roadLight(czMid)+0.35*(1-morphP));
+                  *(0.25+0.75*Math.max(roadLight(czMid),ecgP)+0.35*(1-morphP));
         if(bandA>0.96)bandA=0.96;
+        var bandCol="rgba("+Math.round(240+15*ecgP)+","
+          +Math.round(234-72*ecgP)+","+Math.round(216-116*ecgP)
+          +","+bandA+")";
+        if(ecgP>0.02){
+          var gw=halfW*(2.6*ecgP+0.4);
+          quadPts([bpA[0]+nx*gw,bpA[1]+ny*gw],
+                  [bpA[0]-nx*gw,bpA[1]-ny*gw],
+                  [bpB[0]-nx*gw,bpB[1]-ny*gw],
+                  [bpB[0]+nx*gw,bpB[1]+ny*gw],
+                  "rgba(255,120,70,"+(0.13*ecgP*bandA)+")");
+        }
         quadPts([bpA[0]+nx*halfW,bpA[1]+ny*halfW],
                 [bpA[0]-nx*halfW,bpA[1]-ny*halfW],
                 [bpB[0]-nx*halfW,bpB[1]-ny*halfW],
                 [bpB[0]+nx*halfW,bpB[1]+ny*halfW],
-                "rgba(240,234,216,"+bandA+")");
+                bandCol);
       }
       /* Haken und Fuss der Eins ziehen sich in den Hauptstrich
          zurueck, waehrend er sich dehnt: keine Reste, kein
@@ -1622,7 +1687,7 @@
       }
     }
     /* Satz unter der Tafel: erst Schule, nach der Eins Mathematik */
-var sentState=dt>0.70?3:(dt>0.10?2:(ct>0.70?1:0));
+var sentState=et>0.42?3:(dt>0.10?2:(ct>0.70?1:0));
     if(sentState!==chalkSentenceState){
       chalkSentenceState=sentState;
       chalkSentenceEl.textContent=CHALK_TEXT[lang][sentState];
@@ -1631,14 +1696,14 @@ var sentState=dt>0.70?3:(dt>0.10?2:(ct>0.70?1:0));
                  +smooth(0.72,0.84,ct);
     if(dt>0){
       sentAlpha=(1-smooth(0.03,0.10,dt))
-        +smooth(0.13,0.22,dt)*(1-smooth(0.56,0.66,dt))
-        +smooth(0.74,0.86,dt);
+        +smooth(0.13,0.22,dt)*(1-smooth(0.72,0.92,dt))
+        +smooth(0.48,0.68,et);
     }
     chalkSentenceEl.style.opacity=clamp(sentAlpha,0,1).toFixed(3);
     chalkSentenceEl.style.visibility=sentAlpha>0.01?"visible":"hidden";
     var boardBottom=(boardBottomY!==null?boardBottomY
       :H*0.47+viewShiftY+boardHalfH*(focal/boardDist))+34;
-    chalkSentenceEl.style.top=Math.min(H-92,boardBottom)+"px";
+    chalkSentenceEl.style.top=(et>0.01?Math.min(H-92,H*0.46+Math.min(H*0.16,150)+64):Math.min(H-92,boardBottom))+"px";
     chalkSentenceEl.style.transform="translate(-50%,"+((1-clamp(sentAlpha,0,1))*10)+"px)";
 
     nameEl.style.opacity=nameAlpha.toFixed(3);
@@ -1649,13 +1714,13 @@ var sentState=dt>0.70?3:(dt>0.10?2:(ct>0.70?1:0));
     sentenceEl.style.opacity=(sentIn*(1-clamp(sp/0.05,0,1))).toFixed(3);
     sentenceEl.style.transform="translateY("+((1-sentIn)*14-sp*28)+"px)";
     hintEl.style.opacity=(smooth(0.94,1,intro)*(1-clamp(sp/0.035,0,1))).toFixed(3);
-    var chState=dt>0.64?1:0;
+    var chState=0;
     if(chState!==chapterState){
       chapterState=chState;
       chapterEl.textContent=CHAPTER[lang][chapterState];
     }
     var chapterIn=smooth(0.90,0.98,sp)*(1-smooth(0.04,0.32,bt));
-    if(dt>0)chapterIn=smooth(0.66,0.78,dt);
+    if(dt>0)chapterIn=0; /* kein eigenes Polizei-Kapitel */
     chapterEl.style.opacity=chapterIn.toFixed(3);
     chapterEl.style.visibility=chapterIn>0.01?"visible":"hidden";
     chapterEl.style.transform="translate(-50%,"+((1-chapterIn)*10)+"px)";
