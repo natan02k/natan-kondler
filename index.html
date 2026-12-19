@@ -139,6 +139,64 @@
       x-size/2,y-size/2,size,size);
   }
 
+  /* Prozedurale, nahtlose Asphalt-Textur (einmalig erzeugt):
+     mehrstufiges periodisches Wert-Rauschen (dunkel/mittel) plus
+     wenige helle Mineral-Koerner. Periodisch in beiden Achsen,
+     damit sie entlang der Fahrbahn endlos scrollen kann, ohne
+     sichtbare Naht. Ersetzt tausende Einzel-Rechtecke pro Frame. */
+  var asphaltTex=null;
+  function buildAsphaltTexture(){
+    var S=512,c=document.createElement("canvas");
+    c.width=S;c.height=S;
+    var g=c.getContext("2d"),img=g.createImageData(S,S),d=img.data;
+    var seed=1234567;
+    function rnd(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;}
+    /* Periodische Gitter je Oktave */
+    var octaves=[4,8,16,32,64,128],grids=[];
+    for(var oi=0;oi<octaves.length;oi++){
+      var n=octaves[oi],grid=[];
+      for(var gi=0;gi<n*n;gi++)grid.push(rnd());
+      grids.push(grid);
+    }
+    function noise(u,v,oi){
+      var n=octaves[oi],grid=grids[oi];
+      var x=u*n,y=v*n,x0=Math.floor(x),y0=Math.floor(y);
+      var fx=x-x0,fy=y-y0;
+      fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);
+      var x1=(x0+1)%n,y1=(y0+1)%n;x0%=n;y0%=n;
+      var a=grid[y0*n+x0],b=grid[y0*n+x1],cc=grid[y1*n+x0],dd=grid[y1*n+x1];
+      return a+(b-a)*fx+(cc-a)*fy+(a-b-cc+dd)*fx*fy;
+    }
+    for(var y=0;y<S;y++)for(var x=0;x<S;x++){
+      var u=x/S,v=y/S;
+      var val=noise(u,v,0)*0.30+noise(u,v,1)*0.24+noise(u,v,2)*0.18
+             +noise(u,v,3)*0.13+noise(u,v,4)*0.09+noise(u,v,5)*0.06;
+      /* Dunkle, leicht kuehle Asphalt-Masse, Flecken statt Flaeche */
+      var base=7+val*34;
+      var idx=(y*S+x)*4;
+      d[idx]=base*0.96;d[idx+1]=base;d[idx+2]=base*1.05;d[idx+3]=255;
+    }
+    g.putImageData(img,0,0);
+    /* Mineral-Koerner: viele dunkle, mittlere, ganz wenige helle.
+       An den Raendern gespiegelt gezeichnet = nahtlos. */
+    for(var k=0;k<9000;k++){
+      var gx=rnd()*S,gy=rnd()*S,t=rnd(),sz=t>0.985?2:(rnd()<0.25?2:1);
+      g.fillStyle=t>0.985?"rgba(196,194,184,0.85)"
+        :(t>0.72?"rgba(112,113,110,0.55)"
+        :(t>0.38?"rgba(52,53,54,0.60)":"rgba(0,0,0,0.65)"));
+      for(var ox=-S;ox<=S;ox+=S)for(var oy=-S;oy<=S;oy+=S)
+        g.fillRect(gx+ox,gy+oy,sz,sz);
+    }
+    /* Feine Poren/Vertiefungen */
+    for(var q=0;q<2600;q++){
+      var px=rnd()*S,py=rnd()*S;
+      g.fillStyle="rgba(0,0,0,0.5)";
+      for(var ox2=-S;ox2<=S;ox2+=S)for(var oy2=-S;oy2<=S;oy2+=S)
+        g.fillRect(px+ox2,py+oy2,1,1);
+    }
+    asphaltTex=c;
+  }
+
   /* Zielpunkte exakt aus der echten Namensform: gemessene Position und
      Schriftgroesse des DOM-h1, damit Partikel und Schrift deckungsgleich
      sind und die Verwandlung ohne Naht wirkt. */
@@ -176,6 +234,7 @@
     glowGrad.addColorStop(0.55,"rgba(2,132,199,0.045)");
     glowGrad.addColorStop(1,"rgba(0,0,0,0)");
     if(!atlas.length)buildAtlas();
+    if(!asphaltTex)buildAsphaltTexture();
     /* Kreidestaub vor der Tafel: Punkte einmal erzeugt, pro Frame
        nur guenstig gezeichnet; sichtbar nur im Lampenlicht
        (Alpha aus dem Lichtmodell lampI). */
@@ -1257,30 +1316,42 @@
            als durchgehende weiche Baender entlang der Kurve. */
         ctx.save();
         roadPath(-roadRW*widthP,roadRW*widthP);ctx.clip();
-        var poolPt=roadProject(1150,0,0);
-        var pool=ctx.createRadialGradient(poolPt[0],poolPt[1],0,
-                                          poolPt[0],poolPt[1],W*0.62);
-        pool.addColorStop(0,"rgba(215,210,198,"+(0.13*roadP)+")");
-        pool.addColorStop(0.45,"rgba(190,188,180,"+(0.05*roadP)+")");
-        pool.addColorStop(1,"rgba(190,188,180,0)");
-        ctx.fillStyle=pool;ctx.fillRect(0,0,W,H);
-        /* Nasse Einsatzlicht-Reflexion: Blau links, Rot rechts,
-           langgezogen zum Fluchtpunkt, weich auslaufend */
-        var wetPt=roadProject(roadZFar*0.80,0,0);
-        function wetGlow(cxOff,rgb,pulse){
-          if(pulse<0.02)return;
-          var wg=ctx.createRadialGradient(
-            wetPt[0]+cxOff,wetPt[1]+H*0.10,0,
-            wetPt[0]+cxOff,wetPt[1]+H*0.10,W*0.46);
-          wg.addColorStop(0,"rgba("+rgb+","+(0.34*pulse*roadP)+")");
-          wg.addColorStop(0.5,"rgba("+rgb+","+(0.13*pulse*roadP)+")");
-          wg.addColorStop(1,"rgba("+rgb+",0)");
-          ctx.fillStyle=wg;ctx.fillRect(0,0,W,H);
+        /* Asphalt-Textur perspektivisch als Slices entlang z:
+           Jede Scheibe ist ein drawImage-Ausschnitt der einmalig
+           erzeugten nahtlosen Textur, Quelle scrollt mit
+           driveDist (Weltposition camS+z), Ziel folgt Kurve und
+           Perspektive ueber roadProject. ~80 drawImage statt
+           4.100 fillRect: zusammenhaengende raue Masse, 60 FPS. */
+        if(asphaltTex){
+          var TEX_WORLD=2600,SLICES=84;
+          for(var sl=0;sl<SLICES;sl++){
+            var zA=roadZNear*Math.pow(roadZFar/roadZNear,sl/SLICES);
+            var zB=roadZNear*Math.pow(roadZFar/roadZNear,(sl+1)/SLICES);
+            var lA=roadProject(zA,-roadRW*widthP,0),rA=roadProject(zA,roadRW*widthP,0);
+            var lB=roadProject(zB,-roadRW*widthP,0),rB=roadProject(zB,roadRW*widthP,0);
+            var dTop=Math.min(lB[1],rB[1]),dBot=Math.max(lA[1],rA[1]);
+            if(dBot<roadHorizon-4||dTop>H+4)continue;
+            var dCx=(lA[0]+rA[0]+lB[0]+rB[0])/4;
+            var dHalf=Math.max((rA[0]-lA[0])/2,(rB[0]-lB[0])/2)+2;
+            var srcY=((camS+zA)%TEX_WORLD)/TEX_WORLD*512;
+            var srcH=(zB-zA)/TEX_WORLD*512;
+            ctx.globalAlpha=clamp(0.92*roadP*(0.35+0.65*roadLight((zA+zB)/2)),0,1);
+            if(srcY+srcH<=512){
+              ctx.drawImage(asphaltTex,0,srcY,512,srcH,
+                dCx-dHalf,dTop,dHalf*2,Math.max(1,dBot-dTop+1));
+            }else{
+              var firstH=512-srcY,frac=firstH/srcH;
+              var splitY=dTop+(dBot-dTop)*frac;
+              ctx.drawImage(asphaltTex,0,srcY,512,firstH,
+                dCx-dHalf,dTop,dHalf*2,Math.max(1,splitY-dTop+1));
+              ctx.drawImage(asphaltTex,0,0,512,srcH-firstH,
+                dCx-dHalf,splitY,dHalf*2,Math.max(1,dBot-splitY+1));
+            }
+          }
+          ctx.globalAlpha=1;
         }
-        wetGlow(-W*0.10,"70,130,250",bluePulse);
-        wetGlow( W*0.10,"240,60,55",redPulse);
-        /* Reifenspuren: zwei durchgehende, weich begrenzte
-           polierte Streifen (Verlauf quer zur Fahrbahn) */
+        /* Reifenspuren: dunkle polierte Baender (Basis), ihr
+           Glanz kommt unten additiv dazu. */
         if(widthP>0.5){
           for(var ts=-1;ts<=1;ts+=2){
             roadPath(ts<0?-roadRW*0.72:roadRW*0.20,
@@ -1292,26 +1363,45 @@
             ctx.fillStyle=tg;ctx.fill();
           }
         }
-        /* Geteerte Oberflaeche statt Farbflaeche: Splitt-
-           Koernung, Risse und Teernaehte an festen Welt-
-           positionen, perspektivisch groesser/heller im
-           Scheinwerferbereich, fern im Nebel verlierend.
-           Alles neutral grau, matt, keine Blautoene. */
-        for(var ag=0;ag<2600;ag++){
-          var aBase=(ag*613)%6800;
-          var aZ=(aBase-driveDist)%6800;if(aZ<0)aZ+=6800;
-          if(aZ<roadZNear||aZ>6000)continue;
-          var aLat=(hashN(ag*7+101)*2-1)*roadRW*0.99;
-          if(Math.abs(aLat)>roadRW*widthP)continue;
-          var ap=roadProject(aZ,aLat,0);
-          if(ap[0]<-6||ap[0]>W+6||ap[1]<roadHorizon-2||ap[1]>H+6)continue;
-          var aSz=clamp(roadF*(0.9+hashN(ag*11+103)*1.6)/aZ,0.35,3.4);
-          var aA=(0.05+hashN(ag*13+107)*0.20)*roadP*roadLight(aZ);
-          var aTone=hashN(ag*17+109);
-          ctx.fillStyle=aTone>0.62?"rgba(168,166,158,"+aA+")"
-            :(aTone>0.30?"rgba(96,97,98,"+(aA*0.9)+")"
-                        :"rgba(0,0,0,"+(aA*1.5)+")");
-          ctx.fillRect(ap[0],ap[1],aSz,aSz*0.72);
+        /* Organische Pfuetzen an festen Weltpositionen: flach,
+           unregelmaessig, innen fast tiefschwarz, scharfer Rand.
+           Die starke Blau/Rot-Spiegelung folgt additiv unten. */
+        var PUDDLES=[
+          {base:900,lat:-0.42,len:520,wid:0.30},{base:2100,lat:0.48,len:640,wid:0.34},
+          {base:3400,lat:-0.15,len:460,wid:0.26},{base:4600,lat:0.30,len:720,wid:0.38},
+          {base:5700,lat:-0.55,len:540,wid:0.28},{base:1500,lat:0.08,len:380,wid:0.22},
+          {base:2900,lat:0.62,len:500,wid:0.26},{base:6300,lat:-0.30,len:600,wid:0.32}];
+        function puddlePath(pd,pz){
+          var minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
+          ctx.beginPath();
+          for(var pi=0;pi<=16;pi++){
+            var ang=pi/16*Math.PI*2;
+            var wob=0.72+hashN(pd.base+pi*17)*0.45;
+            var plat=pd.lat*roadRW+Math.cos(ang)*pd.wid*roadRW*wob;
+            var pzz=pz+Math.sin(ang)*pd.len*0.5*wob;
+            if(pzz<roadZNear*0.8)pzz=roadZNear*0.8;
+            var pp=roadProject(pzz,plat,0);
+            if(pi===0)ctx.moveTo(pp[0],pp[1]);else ctx.lineTo(pp[0],pp[1]);
+            if(pp[0]<minX)minX=pp[0];if(pp[0]>maxX)maxX=pp[0];
+            if(pp[1]<minY)minY=pp[1];if(pp[1]>maxY)maxY=pp[1];
+          }
+          ctx.closePath();
+          return[minX,minY,maxX,maxY];
+        }
+        var puddleBoxes=[];
+        if(widthP>0.55){
+          for(var pu=0;pu<PUDDLES.length;pu++){
+            var pd0=PUDDLES[pu];
+            var pz0=(pd0.base-driveDist)%6800;if(pz0<0)pz0+=6800;
+            if(pz0<roadZNear||pz0>roadZFar)continue;
+            if(Math.abs(pd0.lat)+pd0.wid>widthP)continue;
+            var box=puddlePath(pd0,pz0);
+            ctx.fillStyle="rgba(2,3,5,"+(0.88*roadP)+")";ctx.fill();
+            ctx.strokeStyle="rgba(185,195,205,"
+              +(0.20*roadP*roadLight(pz0))+")";
+            ctx.lineWidth=1;ctx.stroke();
+            puddleBoxes.push({pd:pd0,z:pz0,box:box});
+          }
         }
         /* Risse: dunkle, unregelmaessige Linien laengs der
            Fahrbahn, an Weltpositionen verankert */
@@ -1357,46 +1447,117 @@
         sideG.addColorStop(0.78,"rgba(0,0,0,0)");
         sideG.addColorStop(1,"rgba(0,0,0,"+(0.55*roadP)+")");
         ctx.fillStyle=sideG;ctx.fillRect(0,0,W,H);
+        /* ===== Additives Licht (screen/lighter) =====
+           Alles Licht addiert sich auf den dunklen Asphalt wie
+           im Film, statt als graue Flaeche darueberzuliegen. */
+        ctx.save();
+        ctx.globalCompositeOperation="screen";
+        /* Zwei versetzte, asymmetrische Scheinwerferkegel wie
+           bei einem echten Auto: warm-weisser Kern unten/Mitte,
+           weicher Abfall nach oben, kein harter Kreis. */
+        function headlight(latFrac,radius,coreA){
+          var hp=roadProject(1080,latFrac*roadRW,0);
+          ctx.save();ctx.translate(hp[0],hp[1]);ctx.scale(0.78,1.28);
+          var hg=ctx.createRadialGradient(0,0,0,0,0,radius);
+          hg.addColorStop(0,"rgba(255,244,220,"+(coreA*roadP)+")");
+          hg.addColorStop(0.38,"rgba(240,232,210,"+(coreA*0.42*roadP)+")");
+          hg.addColorStop(0.72,"rgba(210,205,190,"+(coreA*0.13*roadP)+")");
+          hg.addColorStop(1,"rgba(210,205,190,0)");
+          ctx.fillStyle=hg;ctx.beginPath();
+          ctx.arc(0,0,radius,0,Math.PI*2);ctx.fill();ctx.restore();
+        }
+        headlight(-0.40,W*0.40,0.30);
+        headlight( 0.44,W*0.46,0.24);
+        /* Nasse Reflexion als langgezogene, schmale Streifen
+           zum Betrachter, durch Rauheit aufgebrochen: Welt-
+           Segmente mit wechselnder Staerke und Aussetzern. */
+        ctx.globalCompositeOperation="lighter";
+        function wetStreak(latFrac,widFrac,rgb,pulse,strength){
+          if(pulse<0.02)return;
+          var segLen=300;
+          var firstSeg=Math.floor((camS+420)/segLen);
+          for(var sg=0;sg<22;sg++){
+            var wSeg=firstSeg+sg;
+            var sz0=wSeg*segLen-camS,sz1=sz0+segLen;
+            if(sz1<420||sz0>roadZFar)continue;
+            var rough=hashN(wSeg*13+Math.round(latFrac*100));
+            if(rough<0.18)continue;
+            var fade=roadLight((sz0+sz1)/2);
+            var a=strength*pulse*roadP*fade*(0.35+0.65*rough);
+            if(a<0.004)continue;
+            var latC=latFrac*roadRW,half=widFrac*roadRW*(0.7+0.5*rough);
+            var q1=roadProject(Math.max(sz0,roadZNear),latC-half,0);
+            var q2=roadProject(Math.max(sz0,roadZNear),latC+half,0);
+            var q3=roadProject(sz1,latC+half*0.82,0);
+            var q4=roadProject(sz1,latC-half*0.82,0);
+            quadPts(q1,q2,q3,q4,"rgba("+rgb+","+a+")");
+          }
+        }
+        /* Einsatzlicht-Streifen links blau, rechts rot */
+        wetStreak(-0.46,0.13,"70,140,255",bluePulse,0.30);
+        wetStreak( 0.46,0.13,"255,70,60",redPulse,0.30);
+        wetStreak(-0.78,0.07,"70,140,255",bluePulse,0.16);
+        wetStreak( 0.78,0.07,"255,70,60",redPulse,0.16);
+        wetStreak(-0.16,0.06,"90,160,255",bluePulse,0.13);
+        wetStreak( 0.16,0.06,"255,90,75",redPulse,0.13);
+        /* Polierte Reifenspuren reflektieren am staerksten:
+           lange weiche Glanzbahnen in den Spuren selbst. */
+        wetStreak(-0.46,0.24,"120,180,255",bluePulse,0.20);
+        wetStreak( 0.46,0.24,"255,120,105",redPulse,0.20);
+        /* Pfuetzen-Spiegelung: extrem stark und farbsatt,
+           Blau von links, Rot von rechts in derselben Pfuetze. */
+        for(var pb=0;pb<puddleBoxes.length;pb++){
+          var item=puddleBoxes[pb],bb=item.box;
+          ctx.save();puddlePath(item.pd,item.z);ctx.clip();
+          var pg2=ctx.createLinearGradient(bb[0],0,bb[2],0);
+          pg2.addColorStop(0,"rgba(60,130,255,"+(0.55*bluePulse*roadP)+")");
+          pg2.addColorStop(0.5,"rgba(140,150,190,"
+            +(0.16*Math.max(bluePulse,redPulse)*roadP)+")");
+          pg2.addColorStop(1,"rgba(255,55,45,"+(0.55*redPulse*roadP)+")");
+          ctx.fillStyle=pg2;
+          ctx.fillRect(bb[0],bb[1],bb[2]-bb[0],bb[3]-bb[1]);
+          /* Scheinwerfer-Glanz in der Pfuetze */
+          var sheen=ctx.createLinearGradient(0,bb[1],0,bb[3]);
+          sheen.addColorStop(0,"rgba(255,246,225,0)");
+          sheen.addColorStop(1,"rgba(255,246,225,"
+            +(0.20*roadP*roadLight(item.z))+")");
+          ctx.fillStyle=sheen;
+          ctx.fillRect(bb[0],bb[1],bb[2]-bb[0],bb[3]-bb[1]);
+          ctx.restore();
+        }
+        /* Specular Glints: winzige nasse Steinchen, NUR wo
+           Scheinwerfer- oder Strobe-Licht trifft, in dessen
+           Farbe, blitzen beim Vorbeiziehen mit driveDist. */
+        for(var gl=0;gl<280;gl++){
+          var gBase2=(gl*104729)%6800;
+          var gz=(gBase2-driveDist)%6800;if(gz<0)gz+=6800;
+          if(gz<roadZNear||gz>5800)continue;
+          var glat=(hashN(gl*7+301)*2-1)*roadRW*0.96;
+          if(Math.abs(glat)>roadRW*widthP)continue;
+          var head=Math.exp(-gz/1500)
+            *Math.exp(-Math.pow(Math.abs(glat)/roadRW-0.42,2)/0.18);
+          var strobe=(glat<0?bluePulse:redPulse)*smooth(900,3200,gz);
+          var twinkle=Math.pow(0.5+0.5*Math.sin(driveDist*0.05+gl*2.39),6);
+          var gA=Math.max(head*0.85,strobe*0.9)*twinkle*roadP;
+          if(gA<0.05)continue;
+          var gp3=roadProject(gz,glat,0);
+          if(gp3[0]<-4||gp3[0]>W+4||gp3[1]<roadHorizon||gp3[1]>H+4)continue;
+          var gCol=strobe>head?(glat<0?"150,200,255":"255,150,140")
+                              :"255,248,230";
+          var gSz2=clamp(roadF*1.1/gz,0.7,2.2);
+          ctx.fillStyle="rgba("+gCol+","+clamp(gA,0,0.95)+")";
+          ctx.fillRect(gp3[0]-gSz2/2,gp3[1]-gSz2/2,gSz2,gSz2);
+          ctx.fillStyle="rgba("+gCol+","+clamp(gA*0.45,0,0.6)+")";
+          ctx.fillRect(gp3[0]-gSz2*1.6,gp3[1]-0.4,gSz2*3.2,0.8);
+        }
         ctx.restore();
-        /* Reparatur-Flecken im Asphalt, feste Weltpositionen */
-        for(var pt2=0;pt2<36;pt2++){
-          var pBase=(pt2*1733)%6800;
-          var pZ=(pBase-driveDist)%6800;if(pZ<0)pZ+=6800;
-          var pLen=240+hashN(pt2*3+1)*420;
-          if(pZ<roadZNear||pZ+pLen>roadZFar)continue;
-          var pLat=(hashN(pt2*5+2)*2-1)*roadRW*0.72;
-          var pWid=roadRW*(0.14+hashN(pt2*7+3)*0.30);
-          if(Math.abs(pLat)+pWid>roadRW*widthP)continue;
-          var pA=(0.09+hashN(pt2*11+4)*0.11)*roadP*roadLight(pZ);
-          var pc=roadProject(pZ+pLen/2,pLat,0);
-          var pRx=Math.max(6,roadF*pWid/(pZ+pLen/2));
-          var pRy=Math.max(2,(roadProject(pZ,pLat,0)[1]
-                              -roadProject(pZ+pLen,pLat,0)[1])/2);
-          var pg=ctx.createRadialGradient(pc[0],pc[1],0,pc[0],pc[1],pRx);
-          var pCol=hashN(pt2*13+5)>0.5?"0,0,0":"128,127,120";
-          pg.addColorStop(0,"rgba("+pCol+","+pA+")");
-          pg.addColorStop(1,"rgba("+pCol+",0)");
-          ctx.save();ctx.translate(pc[0],pc[1]);
-          ctx.scale(1,Math.max(0.12,pRy/pRx));ctx.translate(-pc[0],-pc[1]);
-          ctx.fillStyle=pg;ctx.beginPath();
-          ctx.arc(pc[0],pc[1],pRx,0,Math.PI*2);ctx.fill();ctx.restore();
-        }
-        /* Asphaltkoernung: Punkte an festen Weltpositionen, kommen
-           mit exakt der Fahrgeschwindigkeit entgegen */
-        for(var gr=0;gr<1500;gr++){
-          var gBase=(gr*997)%6800;
-          var gZ=(gBase-driveDist)%6800;if(gZ<0)gZ+=6800;
-          if(gZ<roadZNear||gZ>6200)continue;
-          var gLat=(hashN(gr*3+7)*2-1)*roadRW*0.97;
-          if(Math.abs(gLat)>roadRW*widthP)continue;
-          var gp2=roadProject(gZ,gLat,0);
-          if(gp2[0]<-10||gp2[0]>W+10||gp2[1]<roadHorizon-4||gp2[1]>H+10)continue;
-          var gSize=clamp(roadF*1.7/gZ,0.4,2.6);
-          var gA=(0.06+hashN(gr*17+9)*0.16)*roadP*roadLight(gZ);
-          ctx.fillStyle=hashN(gr*19+11)>0.45
-            ?"rgba(165,163,155,"+gA+")":"rgba(0,0,0,"+(gA*1.5)+")";
-          ctx.fillRect(gp2[0],gp2[1],gSize,gSize);
-        }
+        /* Leichte Abdunklung ganz nah am unteren Bildrand
+           (Motorhauben-Schatten / Licht faellt vor dem Auto ab) */
+        var nearG=ctx.createLinearGradient(0,H*0.82,0,H);
+        nearG.addColorStop(0,"rgba(0,0,0,0)");
+        nearG.addColorStop(1,"rgba(0,0,0,"+(0.38*roadP)+")");
+        ctx.fillStyle=nearG;ctx.fillRect(0,H*0.82,W,H*0.18);
+        ctx.restore();
         /* Randlinien: abgenutzt, erscheinen erst, wenn die
            Fahrbahn fast ihre Breite hat */
         var edgeP=smooth(0.55,0.90,roadP);
@@ -1412,13 +1573,36 @@
               if(ez1<=roadZNear||ez0>roadZFar)continue;
               var eWear=hashN(Math.floor(es0/130)*13+(sd>0?71:37));
               if(eWear<0.16)continue;
-              var epA=roadProject(ez0,eLat,0),epB=roadProject(ez1,eLat,0);
-              var eW=Math.max(0.6,2*eHalf*roadF/((ez0+ez1)/2));
-              ctx.strokeStyle="rgba(205,204,196,"
-                +(0.34*edgeP*eWear*roadLight((ez0+ez1)/2))+")";
-              ctx.lineWidth=eW;ctx.lineCap="round";
-              ctx.beginPath();ctx.moveTo(epA[0],epA[1]);
-              ctx.lineTo(epB[0],epB[1]);ctx.stroke();
+              /* Rauhe, durchbrochene Farbe: drei versetzte
+                 Teilstriche mit Jitter statt glattem Strich */
+              var eMidZ=(ez0+ez1)/2;
+              var eW=Math.max(0.6,2*eHalf*roadF/eMidZ);
+              ctx.lineCap="round";
+              for(var sub=0;sub<3;sub++){
+                var subWear=hashN(Math.floor(es0/130)*29+sub*7+(sd>0?71:37));
+                if(subWear<0.22)continue;
+                var jit=(subWear-0.5)*eHalf*0.9;
+                var sA=roadProject(ez0+(ez1-ez0)*sub/3,eLat+jit,0);
+                var sB=roadProject(ez0+(ez1-ez0)*(sub+0.82)/3,eLat-jit*0.6,0);
+                ctx.strokeStyle="rgba(205,204,196,"
+                  +(0.30*edgeP*eWear*subWear*roadLight(eMidZ))+")";
+                ctx.lineWidth=eW*(0.55+0.4*subWear);
+                ctx.beginPath();ctx.moveTo(sA[0],sA[1]);
+                ctx.lineTo(sB[0],sB[1]);ctx.stroke();
+              }
+              /* Retroreflexion: Scheinwerfer hellt die Linie
+                 warm auf, wo sein Licht sie trifft */
+              var retro=Math.exp(-eMidZ/1700)*edgeP*eWear;
+              if(retro>0.03){
+                ctx.save();
+                ctx.globalCompositeOperation="lighter";
+                var rA=roadProject(ez0,eLat,0),rB=roadProject(ez1,eLat,0);
+                ctx.strokeStyle="rgba(255,246,225,"+(0.34*retro)+")";
+                ctx.lineWidth=eW*0.8;
+                ctx.beginPath();ctx.moveTo(rA[0],rA[1]);
+                ctx.lineTo(rB[0],rB[1]);ctx.stroke();
+                ctx.restore();
+              }
             }
           }
         }
@@ -1435,6 +1619,23 @@
            wie Lichtbalken hinter der Kurve (Theater-Licht) */
         if(bluePulse>0.02||redPulse>0.02){
           var farPt=roadProject(roadZFar*0.92,0,roadCamH*0.55);
+          ctx.save();
+          ctx.globalCompositeOperation="screen";
+          /* Breiter Dunst-Schleier (Haze): feuchte Nachtluft,
+             die Strassenkante verschwindet komplett im Nebel */
+          function haze(off,rgb,pulse){
+            if(pulse<0.02)return;
+            ctx.save();ctx.translate(farPt[0]+off,farPt[1]+H*0.03);
+            ctx.scale(1,0.30);
+            var hz=ctx.createRadialGradient(0,0,0,0,0,W*0.85);
+            hz.addColorStop(0,"rgba("+rgb+","+(0.20*pulse*roadP)+")");
+            hz.addColorStop(0.55,"rgba("+rgb+","+(0.08*pulse*roadP)+")");
+            hz.addColorStop(1,"rgba("+rgb+",0)");
+            ctx.fillStyle=hz;ctx.beginPath();
+            ctx.arc(0,0,W*0.85,0,Math.PI*2);ctx.fill();ctx.restore();
+          }
+          haze(-W*0.06,"70,140,255",bluePulse);
+          haze( W*0.06,"255,80,70",redPulse);
           function farGlow(off,rgb,pulse){
             if(pulse<0.02)return;
             var fg=ctx.createRadialGradient(farPt[0]+off,farPt[1],0,
@@ -1446,9 +1647,11 @@
           }
           farGlow(-W*0.055,"59,130,246",bluePulse);
           farGlow( W*0.055,"235,45,45",redPulse);
+          ctx.restore();
         }
       }
       if((bluePulse>0.03||redPulse>0.03)&&roadP>0.01){
+        ctx.save();ctx.globalCompositeOperation="screen";
         var bpPt=roadProject(roadZFar*0.92,0,roadCamH*0.55);
         for(var bc=-1;bc<=1;bc+=2){
           var bcx=bpPt[0]+bc*W*0.055,bcR=W*0.16;
@@ -1463,6 +1666,7 @@
           bcg.addColorStop(1,"rgba("+bRgb2+",0)");
           ctx.fillStyle=bcg;ctx.fillRect(bcx-bcR,bpPt[1]-bcR,bcR*2,bcR*2);
         }
+        ctx.restore();
       }
       /* Strasse sinkt ins Dunkel, waehrend die Linie sich hebt:
          Abdunklung liegt UNTER dem Band, die Linie selbst
